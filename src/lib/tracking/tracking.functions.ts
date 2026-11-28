@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getDrivingRules } from "@/lib/fleet/driving-rules";
-import { detectGpsAnomalies } from "@/lib/tracking/gps-anomaly";
+import { detectGpsAnomalies, OUT_OF_ZONE_THRESHOLD_PCT } from "@/lib/tracking/gps-anomaly";
 import { recomputeTrustScore } from "@/lib/tracking/control-photo";
 import { getOwnerProfileId } from "@/lib/fleet/owner-profile";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -234,7 +234,17 @@ export const pushPositionBatch = createServerFn({ method: "POST" })
         speed: r.speed ?? null,
         recorded_at: r.recorded_at ?? new Date().toISOString(),
       }));
-      const { flags } = detectGpsAnomalies(anomalyPoints);
+      const { flags: baseFlags } = detectGpsAnomalies(anomalyPoints);
+      // Augmente out_of_zone via les métriques PostGIS agrégées (per-point in_zone absent)
+      const flags = [...baseFlags];
+      if (
+        metrics &&
+        metrics.points_total >= 10 &&
+        !flags.includes("out_of_zone")
+      ) {
+        const outPct = (metrics.points_total - metrics.points_in_zone) / metrics.points_total;
+        if (outPct >= OUT_OF_ZONE_THRESHOLD_PCT) flags.push("out_of_zone");
+      }
       if (flags.length > 0) {
         const { supabaseAdmin: adminForAnomalies } =
           await import("@/integrations/supabase/client.server");
