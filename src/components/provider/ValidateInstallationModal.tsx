@@ -64,7 +64,25 @@ interface ValidateInstallationModalProps {
   payeeUserId: string;
   onSuccess: () => void;
   onCancel: () => void;
+  adFormat?: string | null;
+  emplacementSupport?: string | null;
 }
+
+const EMPLACEMENT_LABELS: Record<string, string> = {
+  flancs_complets: "Flancs latéraux (gauche + droite)",
+  portiere_gauche: "Portière gauche — côté conducteur",
+  portiere_droite: "Portière droite — côté passager",
+  hayon_vitre_arriere: "Hayon / vitre arrière micro-perforée",
+  capot: "Capot avant",
+};
+
+const AD_FORMAT_LABELS: Record<string, string> = {
+  covering_total: "Covering total",
+  demi_covering: "Demi-covering",
+  stickers: "Stickers",
+  affiche: "Affiche",
+  boxled: "Écran LED/Vidéo",
+};
 
 export function ValidateInstallationModal({
   missionId,
@@ -72,6 +90,8 @@ export function ValidateInstallationModal({
   payeeUserId,
   onSuccess,
   onCancel,
+  adFormat,
+  emplacementSupport,
 }: ValidateInstallationModalProps) {
   const [slots, setSlots] = useState<Record<PhotoSlotKey, SlotState>>({
     face_avant: emptySlot(),
@@ -230,6 +250,23 @@ export function ValidateInstallationModal({
         </div>
 
         <div className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+          {/* Emplacement commandé */}
+          {emplacementSupport && (
+            <div className="rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-600 p-4 text-sm">
+              <p className="font-bold text-amber-800 dark:text-amber-300 mb-0.5">
+                📍 Emplacement commandé par l&apos;annonceur
+              </p>
+              <p className="text-amber-900 dark:text-amber-200 font-semibold text-base">
+                {EMPLACEMENT_LABELS[emplacementSupport] ?? emplacementSupport}
+              </p>
+              {adFormat && (
+                <p className="text-amber-700 dark:text-amber-400 text-xs mt-1">
+                  Format : {AD_FORMAT_LABELS[adFormat] ?? adFormat}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Consigne */}
           <div className="rounded-xl border border-blue-300 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700 p-4 text-sm text-blue-800 dark:text-blue-300">
             <p className="font-semibold mb-1">Instructions</p>
@@ -237,6 +274,9 @@ export function ValidateInstallationModal({
               Photographiez le véhicule sous les <strong>4 angles obligatoires</strong> pour prouver
               la bonne pose du vinyl. Toutes les photos doivent montrer clairement l'intégralité du
               marquage.
+              {emplacementSupport && (
+                <> Vérifiez que l&apos;adhésif est bien posé sur <strong>{EMPLACEMENT_LABELS[emplacementSupport] ?? emplacementSupport}</strong> comme commandé.</>
+              )}
             </p>
           </div>
 

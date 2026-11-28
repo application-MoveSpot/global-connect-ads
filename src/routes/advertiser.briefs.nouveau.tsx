@@ -26,7 +26,9 @@ import {
   BOXLED_INCOMPATIBLE,
   CAMION_LED_SPEC,
   isFormatIncompatible,
+  EMPLACEMENTS_SUPPORT,
   type AdFormat,
+  type EmplacementSupport,
   type VehicleKey,
 } from "@/components/advertiser/ad-formats";
 import { RouteError } from "@/components/app/RouteError";
@@ -227,6 +229,7 @@ function NewBriefPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [autreVehicleNote, setAutreVehicleNote] = useState("");
   const [adFormat, setAdFormat] = useState<AdFormat | null>(null);
+  const [emplacementSupport, setEmplacementSupport] = useState<EmplacementSupport | null>(null);
   const [euCountry, setEuCountry] = useState<EuCountryCode>("FR");
   const [euCity, setEuCity] = useState("");
   const [contentCategory, setContentCategory] = useState("");
@@ -283,6 +286,7 @@ function NewBriefPage() {
       if (d.audience) setAudience(d.audience as string);
       if (d.autreVehicleNote) setAutreVehicleNote(d.autreVehicleNote as string);
       if (d.adFormat) setAdFormat(d.adFormat as typeof adFormat);
+      if (d.emplacementSupport) setEmplacementSupport(d.emplacementSupport as typeof emplacementSupport);
       if (d.brandColor) setBrandColor(d.brandColor as string);
       // Market is now always EU — restore country sub-selection
       if (d.euCountry && TARGET_COUNTRIES.some((c) => c.id === d.euCountry)) {
@@ -325,6 +329,7 @@ function NewBriefPage() {
           audience,
           autreVehicleNote,
           adFormat,
+          emplacementSupport,
           brandColor,
           euCountry,
           euCity,
@@ -693,6 +698,7 @@ function NewBriefPage() {
           zone_polygon: zonePolygon ? (polygonToEwkt(zonePolygon.coordinates) as never) : null,
           zone_area_km2: zonePolygon?.areaKm2 ?? null,
           ad_format: adFormat ?? null,
+          emplacement_support: emplacementSupport ?? null,
         },
       ])
       .select("id")
@@ -1018,6 +1024,7 @@ function NewBriefPage() {
                 setAudience("");
                 setAutreVehicleNote("");
                 setAdFormat(null);
+                setEmplacementSupport(null);
                 setBrandColor("#3B82F6");
                 setDraftRestored(false);
               }}
@@ -1503,7 +1510,12 @@ function NewBriefPage() {
                     }
                     onClick={() => {
                       if (incompatible) return;
-                      setAdFormat((cur) => (cur === f.v ? null : f.v));
+                      setAdFormat((cur) => {
+                        const next = cur === f.v ? null : f.v;
+                        // Si on passe à covering_total, l'emplacement n'a plus de sens
+                        if (next === "covering_total") setEmplacementSupport(null);
+                        return next;
+                      });
                     }}
                     className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                       incompatible
@@ -1524,6 +1536,35 @@ function NewBriefPage() {
               </p>
             )}
           </Field>
+
+          {/* Emplacement exact — conditionnel (masqué pour covering_total) */}
+          {adFormat && adFormat !== "covering_total" && (
+            <Field label="Emplacement exact du support (optionnel)">
+              <div className="flex flex-wrap gap-2">
+                {EMPLACEMENTS_SUPPORT.map((e) => (
+                  <button
+                    type="button"
+                    key={e.v}
+                    onClick={() =>
+                      setEmplacementSupport((cur) => (cur === e.v ? null : e.v))
+                    }
+                    className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
+                      emplacementSupport === e.v
+                        ? "bg-amber-500 text-white border-amber-500"
+                        : "bg-card border-border hover:bg-secondary"
+                    }`}
+                  >
+                    {e.l}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Précisez sur quelle surface du véhicule l&apos;adhésif doit être posé. Cette
+                information sera transmise au poseur et vérifiée par l&apos;IA lors de la
+                validation des photos.
+              </p>
+            </Field>
+          )}
 
           <Field label={t("advertiser.briefs.nouveau.field_zone_map")}>
             <ZoneSelector

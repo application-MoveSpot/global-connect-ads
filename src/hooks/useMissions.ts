@@ -62,7 +62,10 @@ export function useMyMissions(payeeUserId: string) {
     queryFn: async (): Promise<InstallationMission[]> => {
       const { data, error } = await db
         .from("installation_missions")
-        .select("*")
+        .select(`
+          *,
+          campaign:campaign_requests!campaign_request_id ( title, ad_format, emplacement_support )
+        `)
         .eq("payee_user_id", payeeUserId)
         .not("status", "in", '("cancelled","validated")')
         .order("scheduled_date", { ascending: true });
@@ -367,7 +370,10 @@ export function useAvailableMissions(payeeUserId: string) {
       // où le poseur figure dans mission_dispatch_log avec response='pending'
       const { data, error } = await db
         .from("installation_missions")
-        .select("*")
+        .select(`
+          *,
+          campaign:campaign_requests!campaign_request_id ( title, ad_format, emplacement_support )
+        `)
         .eq("status", "dispatched")
         .order("scheduled_date", { ascending: true });
 
