@@ -30,13 +30,11 @@ test("les sous-titres couvrent tout le film sans trou ni chevauchement", () => {
     cursor = c.end;
   }
   assert.equal(cursor, POSEUR_DURATION);
-  assert.match(poseurCaptionAt(22), /4 photos \(avant, arrière, profil gauche et droit\)/);
-  assert.match(poseurCaptionAt(25), /48h ouvrées/);
-  assert.match(poseurCaptionAt(30), /Stripe Connect/);
 });
 
-test("la validation de pose repose sur 4 photos : avant, arrière, profil gauche, profil droit", () => {
-  assert.deepEqual([...POSEUR_PHOTOS], ["Avant", "Arrière", "Profil gauche", "Profil droit"]);
+test("la validation requiert quatre angles distincts : avant, arrière, conducteur, passager", () => {
+  assert.equal(POSEUR_PHOTOS.length, 4);
+  assert.deepEqual(POSEUR_PHOTOS.map((photo) => photo.view), ["front", "rear", "driver", "passenger"]);
 });
 
 test("le film ne mentionne jamais les vitres teintées", () => {

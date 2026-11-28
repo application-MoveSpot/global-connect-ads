@@ -24,14 +24,13 @@ export const POSEUR_CAPTIONS = [
   { start: 9, end: 12, text: "MoveSpot t'envoie les missions de pose dans ta zone" },
   { start: 12, end: 14.5, text: "avec honoraire affiché, adresse et créneau." },
   { start: 14.5, end: 16, text: "Acceptation en 1 clic." },
-  { start: 16, end: 18, text: "Pose validée par 4 photos." },
-  { start: 18, end: 21, text: "Tu poses l'adhésif publicitaire sur carrosserie" },
+  { start: 16, end: 20, text: "Tu poses l'adhésif publicitaire sur carrosserie" },
   {
-    start: 21,
-    end: 24.5,
-    text: "et tu valides avec 4 photos (avant, arrière, profil gauche et droit)",
+    start: 20,
+    end: 23.5,
+    text: "et tu valides avec 4 photos (avant, arrière,",
   },
-  { start: 24.5, end: 27, text: "sous 48h ouvrées." },
+  { start: 23.5, end: 27, text: "côté conducteur et côté passager) sous 48h ouvrées." },
   { start: 27, end: 29, text: "Virement Stripe Connect + dépose." },
   { start: 29, end: 31, text: "Virement automatique sur ton RIB via Stripe Connect," },
   { start: 31, end: 33.5, text: "plus la mission de dépose rémunérée en fin de campagne." },
@@ -40,7 +39,12 @@ export const POSEUR_CAPTIONS = [
 
 export const POSEUR_DOCUMENTS = ["SIRET", "Kbis", "RC Pro"] as const;
 
-export const POSEUR_PHOTOS = ["Avant", "Arrière", "Profil gauche", "Profil droit"] as const;
+export const POSEUR_PHOTOS = [
+  { view: "front", label: "1. Avant", detail: "Capot / pare-brise" },
+  { view: "rear", label: "2. Arrière", detail: "Hayon / portes arrière" },
+  { view: "driver", label: "3. Côté conducteur", detail: "" },
+  { view: "passenger", label: "4. Côté passager", detail: "" },
+] as const;
 
 export function clampPoseurTime(time: number): number {
   return Math.min(POSEUR_DURATION, Math.max(0, time));
@@ -55,5 +59,5 @@ export function poseurSequenceAt(time: number): PoseurSequenceId {
 export function poseurCaptionAt(time: number): string {
   const t = clampPoseurTime(time);
   const found = POSEUR_CAPTIONS.find((c) => t >= c.start && t < c.end);
-  return found ? found.text : POSEUR_CAPTIONS[POSEUR_CAPTIONS.length - 1]!.text;
+  return found?.text ?? "Rejoins move-spot.com";
 }

@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { PoseurPhotoDiagram } from "@/components/provider/PoseurPhotoDiagram";
 import { isAdmin } from "@/lib/admin/isAdmin";
 import { isPreviewHostname } from "@/lib/preview-host";
 import { downloadBlob, exportFilm } from "@/lib/promo/film-export";
@@ -307,23 +308,14 @@ function SceneMissions({ t }: { t: number }) {
 }
 
 /* ── Séquence 3 : la pose et ses 4 photos ───────────────────────────────── */
-/** Cadrage de chaque photo de validation dans le cliché du fourgon. */
-const SHOTS = [
-  { position: "0% 60%", mirror: false, scale: 2.1 },
-  { position: "100% 60%", mirror: false, scale: 2.1 },
-  { position: "50% 50%", mirror: false, scale: 1 },
-  { position: "50% 50%", mirror: true, scale: 1 },
-] as const;
-/** Largeur intérieure d'une vignette : (960 − 3 × 16) / 4, moins sa bordure. */
-const THUMB_WIDTH = 220;
-const SHOT_START = 21.2;
-const SHOT_GAP = 0.75;
+const SHOT_START = 20;
+const SHOT_GAP = 0.9;
 
 function SceneValidation({ t }: { t: number }) {
   // Éclair d'appareil photo à chaque prise de vue.
   const flash = Math.max(
     0,
-    ...SHOTS.map((_, i) => {
+    ...POSEUR_PHOTOS.map((_, i) => {
       const d = t - (SHOT_START + i * SHOT_GAP);
       return d >= 0 && d < 0.3 ? 0.75 * (1 - d / 0.3) : 0;
     }),
@@ -340,52 +332,38 @@ function SceneValidation({ t }: { t: number }) {
           Pose validée par 4&nbsp;photos.
         </h2>
       </div>
-      <div className="absolute" style={{ left: 60, top: 620, opacity: prog(t, 16.4, 17.2) }}>
-        <VanPhoto width={960} cover={prog(t, 18, 20.6)} flash={flash}>
+      <div className="absolute" style={{ left: 180, top: 600, opacity: prog(t, 16.4, 17.2) }}>
+        <VanPhoto width={720} cover={prog(t, 18, 20)} flash={flash}>
           <div
             className="absolute flex items-center rounded-full bg-foreground font-display font-bold text-background"
-            style={{ right: 24, top: 24, gap: 14, fontSize: 36, padding: "12px 28px", ...rise(verdict, -30) }}
+            style={{ right: 16, top: 16, gap: 10, fontSize: 28, padding: "10px 18px", ...rise(verdict, -30) }}
           >
             <Check className="text-primary" style={{ width: 44, height: 44 }} strokeWidth={3.5} />
             Validation sous 48&nbsp;h ouvrées
           </div>
         </VanPhoto>
       </div>
-      <div className="absolute grid grid-cols-4" style={{ left: 60, right: 60, top: 1290, gap: 16 }}>
-        {POSEUR_PHOTOS.map((label, i) => {
-          const shot = SHOTS[i]!;
+      <div className="absolute grid grid-cols-2" style={{ left: 60, right: 60, top: 1100, gap: 16 }}>
+        {POSEUR_PHOTOS.map(({ view, label, detail }, i) => {
           const p = prog(t, SHOT_START + i * SHOT_GAP, SHOT_START + i * SHOT_GAP + 0.4);
           return (
             <div key={label} style={{ opacity: 0.35 + 0.65 * p }}>
               <div
                 className="relative overflow-hidden rounded-2xl border-4"
-                style={{ height: THUMB_WIDTH * VAN_RATIO + 8, borderColor: p > 0.5 ? "var(--primary)" : INK(30) }}
+                style={{ height: 120, borderColor: p > 0.5 ? "var(--primary)" : INK(30) }}
               >
-                <div
-                  style={{
-                    opacity: p,
-                    transformOrigin: shot.position,
-                    transform: `scale(${shot.mirror ? -shot.scale : shot.scale}, ${shot.scale})`,
-                  }}
-                >
-                  <VanPhoto width={THUMB_WIDTH} cover={1} lettering={false} />
-                </div>
+                <PoseurPhotoDiagram view={view} />
                 <span
                   className="absolute grid place-items-center rounded-full bg-primary text-primary-foreground"
                   style={{ right: 8, bottom: 8, width: 44, height: 44, opacity: p, transform: `scale(${0.4 + 0.6 * p})` }}
                 >
                   <Check style={{ width: 30, height: 30 }} strokeWidth={4} />
                 </span>
-                <span
-                  className="absolute font-mono font-bold"
-                  style={{ left: 12, top: 6, fontSize: 28, color: p > 0.5 ? "var(--primary)" : INK(45) }}
-                >
-                  {i + 1}/4
-                </span>
               </div>
               <div className="text-center font-display font-bold" style={{ fontSize: 28, marginTop: 8 }}>
                 {label}
               </div>
+              {detail && <div className="text-center text-muted-foreground" style={{ fontSize: 24 }}>{detail}</div>}
             </div>
           );
         })}
@@ -598,7 +576,7 @@ function PoseurFilm() {
         renderAt: (t) => flushSync(() => setTime(t)),
         onProgress: setExportProgress,
         assetUrls: [officialLogo.url, vanPhoto],
-        fontFamilies: ["Space Grotesk", "Inter", "JetBrains Mono"],
+        fontFamilies: ["Space Grotesk", "Inter", "JetBrains Mono", "Syne"],
         signal: abort.signal,
       });
       const name = `movespot-poseurs-facebook.${extension}`;

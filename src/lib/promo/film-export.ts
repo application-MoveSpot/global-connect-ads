@@ -81,7 +81,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function exportFilm(options: FilmExportOptions): Promise<FilmExportResult> {
+async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExportResult> {
   const { element, width, height, fps, duration, renderAt, onProgress, signal } = options;
   const {
     BufferTarget,
@@ -154,6 +154,85 @@ export async function exportFilm(options: FilmExportOptions): Promise<FilmExport
   const buffer = output.target.buffer;
   if (!buffer) throw new Error("Fichier vidéo vide");
   return { blob: new Blob([buffer], { type: `video/${chosen.extension}` }), extension: chosen.extension };
+}
+
+/** Prépare les images sans perte de cadence, puis enregistre le canvas à 30 fps avec l'API native. */
+export async function exportFilm(options: FilmExportOptions): Promise<FilmExportResult> {
+  if (typeof MediaRecorder === "undefined") throw new Error("Essayez avec Chrome ou Edge pour télécharger la vidéo.");
+  const mimeType = ["video/mp4;codecs=avc1.42001f", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8"]
+    .find((type) => MediaRecorder.isTypeSupported(type));
+  if (!mimeType) throw new Error("Ce navigateur ne permet pas l'enregistrement vidéo.");
+  const prepared = await renderFilmOffline({ ...options, onProgress: (p) => options.onProgress(p * 0.75) });
+  if (options.signal?.aborted) throw new DOMException("Export annulé", "AbortError");
+  const url = URL.createObjectURL(prepared.blob);
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  const canvas = document.createElement("canvas");
+  canvas.width = options.width;
+  canvas.height = options.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { URL.revokeObjectURL(url); throw new Error("Canvas indisponible"); }
+  let stream: MediaStream | null = null;
+  let raf = 0;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const abort = () => reject(new DOMException("Export annulé", "AbortError"));
+      const clear = () => options.signal?.removeEventListener("abort", abort);
+      video.onloadeddata = () => { clear(); resolve(); };
+      video.onerror = () => { clear(); reject(new Error("Lecture du film préparé impossible")); };
+      options.signal?.addEventListener("abort", abort, { once: true });
+      video.src = url;
+    });
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    stream = canvas.captureStream(30);
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
+    const chunks: Blob[] = [];
+    return await new Promise<FilmExportResult>((resolve, reject) => {
+      let failure: Error | DOMException | null = null;
+      const stop = (error?: Error | DOMException) => {
+        failure = error ?? failure;
+        video.pause();
+        cancelAnimationFrame(raf);
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+      const abort = () => stop(new DOMException("Export annulé", "AbortError"));
+      recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      recorder.onerror = () => stop(new Error("Enregistrement vidéo interrompu"));
+      recorder.onstop = () => {
+        options.signal?.removeEventListener("abort", abort);
+        if (failure) { reject(failure); return; }
+        const extension = mimeType.startsWith("video/mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: recorder.mimeType });
+        if (!blob.size) { reject(new Error("Fichier vidéo vide")); return; }
+        options.onProgress(1);
+        resolve({ blob, extension });
+      };
+      const draw = () => {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        options.onProgress(0.75 + Math.min(video.currentTime / options.duration, 1) * 0.25);
+        raf = requestAnimationFrame(draw);
+      };
+      options.signal?.addEventListener("abort", abort, { once: true });
+      video.onended = () => stop();
+      recorder.start(1000);
+      if (options.signal?.aborted) { abort(); return; }
+      void video.play().then(draw).catch(() => stop(new Error("Lecture vidéo refusée par ce navigateur")));
+    });
+  } catch (error) {
+    if (options.signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) throw error;
+    // Certains navigateurs encodent le H.264 mais ne savent pas le relire : le fichier préparé reste complet.
+    options.onProgress(1);
+    return prepared;
+  } finally {
+    cancelAnimationFrame(raf);
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    stream?.getTracks().forEach((track) => track.stop());
+    URL.revokeObjectURL(url);
+  }
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
