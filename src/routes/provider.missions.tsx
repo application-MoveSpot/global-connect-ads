@@ -8,7 +8,7 @@
 
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag } from "lucide-react";
+import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag, Images, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { LogoLink } from "@/components/app/LogoLink";
@@ -16,7 +16,7 @@ import { RouteError } from "@/components/app/RouteError";
 import { PoseImpossibleModal } from "@/components/provider/PoseImpossibleModal";
 import { ValidateInstallationModal } from "@/components/provider/ValidateInstallationModal";
 import { ProviderVinylIncidents } from "@/components/provider/ProviderVinylIncidents";
-import { useMyMissions, useAvailableMissions, useAcceptMission } from "@/hooks/useMissions";
+import { useMyMissions, useAvailableMissions, useAcceptMission, useMissionProofs } from "@/hooks/useMissions";
 import {
   MISSION_STATUS_LABELS,
   MISSION_STATUS_COLORS,
@@ -387,6 +387,109 @@ function AvailableMissionCard({
   );
 }
 
+const PROOF_TYPE_LABELS: Record<string, string> = {
+  face_avant: "Face avant",
+  face_arriere: "Face arrière",
+  profil_gauche: "Côté conducteur",
+  profil_droit: "Côté passager",
+  avant: "Avant",
+  pendant: "Pendant",
+  apres: "Après",
+};
+
+function PhotoReviewPanel({ missionId }: { missionId: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
+  const { data: proofs, isLoading } = useMissionProofs(missionId);
+
+  useEffect(() => {
+    if (!proofs?.length || !expanded) return;
+    async function refresh() {
+      const entries = await Promise.all(
+        (proofs ?? []).map(async (p) => {
+          const { data } = await supabase.storage
+            .from("installation-validations")
+            .createSignedUrl(p.storage_path, 3600);
+          return [p.id, data?.signedUrl ?? p.storage_url ?? ""] as [string, string];
+        }),
+      );
+      setSignedUrls(Object.fromEntries(entries));
+    }
+    void refresh();
+  }, [proofs, expanded]);
+
+  return (
+    <div className="border-t border-border pt-3 mt-1">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        <Images className="h-4 w-4 shrink-0" />
+        Voir mes 4 photos envoyées
+        <span className="text-[10px] ml-auto">{expanded ? "▲" : "▼"}</span>
+      </button>
+
+      {expanded && (
+        <div className="mt-3 space-y-3">
+          {isLoading && (
+            <p className="text-xs text-muted-foreground">Chargement des photos…</p>
+          )}
+          {!isLoading && proofs && proofs.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              Aucune photo enregistrée pour cette mission.
+            </p>
+          )}
+          {proofs && proofs.length > 0 && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                {proofs.map((p) => {
+                  const url = signedUrls[p.id] || p.storage_url;
+                  return (
+                    <div key={p.id} className="flex flex-col gap-1">
+                      <p className="text-[10px] font-semibold text-muted-foreground">
+                        {PROOF_TYPE_LABELS[p.proof_type] ?? p.proof_type}
+                      </p>
+                      {url ? (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="relative block group"
+                        >
+                          <img
+                            src={url}
+                            alt={PROOF_TYPE_LABELS[p.proof_type] ?? p.proof_type}
+                            className="w-full aspect-[4/3] object-cover rounded-lg border border-border group-hover:border-orange-400 transition"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = "none";
+                            }}
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 rounded-lg transition">
+                            <ExternalLink className="h-5 w-5 text-white" />
+                          </div>
+                        </a>
+                      ) : (
+                        <div className="aspect-[4/3] rounded-lg border border-dashed border-border flex items-center justify-center text-[10px] text-muted-foreground">
+                          Lien expiré
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                Cliquez sur une photo pour l'ouvrir en grand · Liens valides 1h
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MissionCard({
   mission,
   onReportImpossible,
@@ -540,6 +643,11 @@ function MissionCard({
             📸 Valider la pose (4 photos)
           </button>
         </div>
+      )}
+
+      {/* Photos envoyées — consultables après soumission */}
+      {(mission.status === "pending_validation" || mission.status === "validated") && (
+        <PhotoReviewPanel missionId={mission.id} />
       )}
     </div>
     </>
