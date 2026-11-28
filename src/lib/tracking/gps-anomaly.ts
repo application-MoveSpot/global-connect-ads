@@ -9,7 +9,7 @@ export type GpsAnomalyFlag =
 
 // Seuils ajustables
 const ZERO_SPEED_THRESHOLD_MIN = 15;
-const OUT_OF_ZONE_THRESHOLD_PCT = 0.8; // 80 % des points hors zone
+export const OUT_OF_ZONE_THRESHOLD_PCT = 0.8; // 80 % des points hors zone
 const REGULAR_INTERVAL_JITTER_MS = 500; // si écart-type < 500 ms → suspicion
 const STATIC_THRESHOLD_MIN = 20;
 

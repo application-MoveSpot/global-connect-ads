@@ -5,11 +5,30 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { point as turfPoint, polygon as turfPolygon, booleanPointInPolygon } from "@turf/turf";
 
 export type MatchingReport = {
   ownersNotified: number;
   matchesFound: number;
 };
+
+function ewktToTurfPolygon(ewkt: unknown): ReturnType<typeof turfPolygon> | null {
+  if (!ewkt || typeof ewkt !== "string") return null;
+  const m = ewkt.match(/POLYGON\s*\(\((.+?)\)\)/i);
+  if (!m?.[1]) return null;
+  try {
+    const coords = m[1].split(",").map((pair) => {
+      const parts = pair.trim().split(/\s+/);
+      return [parseFloat(parts[0] ?? ""), parseFloat(parts[1] ?? "")] as [number, number];
+    });
+    if (coords.length < 3 || coords.some(([lng, lat]) => isNaN(lng) || isNaN(lat))) return null;
+    if (coords[0]?.[0] !== coords[coords.length - 1]?.[0] || coords[0]?.[1] !== coords[coords.length - 1]?.[1])
+      coords.push(coords[0]!);
+    return turfPolygon([coords]);
+  } catch {
+    return null;
+  }
+}
 
 export const runBriefMatching = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -29,7 +48,7 @@ export const runBriefMatching = createServerFn({ method: "POST" })
 
     const { data: briefs } = await supabaseAdmin
       .from("advertiser_briefs")
-      .select("id, title, vehicle_types, zones, start_date, budget_max")
+      .select("id, title, vehicle_types, zones, start_date, budget_max, zone_polygon")
       .gte("created_at", sevenDaysAgo.toISOString())
       .order("created_at", { ascending: false });
 
@@ -49,6 +68,7 @@ export const runBriefMatching = createServerFn({ method: "POST" })
       name: string;
       vehicleTypes: Set<string>;
       zones: Set<string>;
+      vehicleIds: Set<string>;
     };
     const ownerMap = new Map<string, OwnerEntry>();
 
@@ -65,11 +85,32 @@ export const runBriefMatching = createServerFn({ method: "POST" })
           name: prof.full_name ?? "Propriétaire",
           vehicleTypes: new Set(),
           zones: new Set(),
+          vehicleIds: new Set(),
         });
       }
       const entry = ownerMap.get(uid)!;
       entry.vehicleTypes.add(String(v.type));
+      entry.vehicleIds.add(String(v.id));
       for (const z of (v.zones as string[] | null) ?? []) entry.zones.add(z.toLowerCase());
+    }
+
+    // Dernières positions GPS par véhicule pour le matching spatial (7 jours)
+    const sevenDaysAgoPos = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const { data: recentPositions } = await supabaseAdmin
+      .from("vehicle_positions")
+      .select("vehicle_id, lat, lng")
+      .gte("recorded_at", sevenDaysAgoPos)
+      .order("recorded_at", { ascending: false })
+      .limit(5000);
+    const lastPosByVehicle = new Map<string, { lat: number; lng: number }>();
+    for (const p of (recentPositions ?? []) as Array<{
+      vehicle_id: string;
+      lat: number;
+      lng: number;
+    }>) {
+      if (!lastPosByVehicle.has(p.vehicle_id)) {
+        lastPosByVehicle.set(p.vehicle_id, { lat: p.lat, lng: p.lng });
+      }
     }
 
     const { sendWebPushToUser } = await import("@/lib/notifications/push-send.server");
@@ -87,12 +128,29 @@ export const runBriefMatching = createServerFn({ method: "POST" })
       const ownerHasAutre = owner.vehicleTypes.has("autre");
       const ownerStrictTypes = new Set([...owner.vehicleTypes].filter((t) => t !== "autre"));
       const compatible = briefs.filter((b) => {
+        // ── Type check ───────────────────────────────────────────────────────
         const bTypes = (b.vehicle_types as string[] | null) ?? [];
-        if (!bTypes.length) return true; // no type constraint → open to all
-        if (bTypes.includes("autre") && ownerHasAutre) return true; // explicit "autre" match
-        if (ownerStrictTypes.size > 0 && bTypes.some((t) => ownerStrictTypes.has(t))) return true; // direct type match
-        // "autre"-only owner should NOT match briefs requiring specific types they don't have
-        return false;
+        const typeOk =
+          !bTypes.length ||
+          (bTypes.includes("autre") && ownerHasAutre) ||
+          (ownerStrictTypes.size > 0 && bTypes.some((t) => ownerStrictTypes.has(t)));
+        if (!typeOk) return false;
+
+        // ── Spatial check via zone_polygon (PostGIS EWKT → Turf.js) ─────────
+        const zonePoly = ewktToTurfPolygon((b as Record<string, unknown>).zone_polygon);
+        if (zonePoly) {
+          const vids = [...owner.vehicleIds];
+          const withPos = vids.filter((vid) => lastPosByVehicle.has(vid));
+          if (withPos.length > 0) {
+            return withPos.some((vid) => {
+              const pos = lastPosByVehicle.get(vid)!;
+              return booleanPointInPolygon(turfPoint([pos.lng, pos.lat]), zonePoly);
+            });
+          }
+          // No recent GPS data → accept (fall back to string match)
+        }
+
+        return true;
       });
 
       if (!compatible.length) continue;

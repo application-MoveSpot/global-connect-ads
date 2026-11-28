@@ -29,6 +29,7 @@ export const DENSE_METROS: Metro[] = [
   { name: "Grenoble", bbox: [5.66, 45.14, 5.78, 45.21] },
   // DOM-TOM
   { name: "Pointe-à-Pitre", bbox: [-61.56, 16.21, -61.52, 16.25] },
+  { name: "Jarry / Baie-Mahault", bbox: [-61.61, 16.22, -61.55, 16.27] },
   { name: "Basse-Terre", bbox: [-61.74, 15.99, -61.7, 16.02] },
   { name: "Fort-de-France", bbox: [-61.09, 14.59, -61.03, 14.63] },
   { name: "Saint-Denis (La Réunion)", bbox: [55.42, -20.93, 55.48, -20.88] },
