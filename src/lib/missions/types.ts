@@ -28,6 +28,12 @@ export interface InstallationMission {
   payee_id: string | null;
   payee_user_id: string | null;
   status: MissionStatus;
+  // Infos campagne jointes (optionnelles selon la query)
+  campaign?: {
+    title?: string | null;
+    ad_format?: string | null;
+    emplacement_support?: string | null;
+  } | null;
   location_lat: number | null;
   location_lng: number | null;
   location_address: string | null;

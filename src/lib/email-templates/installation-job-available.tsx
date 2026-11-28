@@ -20,9 +20,27 @@ interface Props {
   startDate?: string;
   endDate?: string;
   spaceUrl?: string;
+  adFormat?: string;
+  emplacementSupport?: string;
 }
 
-const Email = ({ fullName, spotName, company, startDate, endDate, spaceUrl }: Props) => (
+const AD_FORMAT_LABELS: Record<string, string> = {
+  covering_total: "Covering total",
+  demi_covering: "Demi-covering",
+  stickers: "Stickers",
+  affiche: "Affiche",
+  boxled: "Écran LED/Vidéo",
+};
+
+const EMPLACEMENT_LABELS: Record<string, string> = {
+  flancs_complets: "Flancs latéraux (gauche + droite)",
+  portiere_gauche: "Portière gauche (côté conducteur)",
+  portiere_droite: "Portière droite (côté passager)",
+  hayon_vitre_arriere: "Hayon / vitre arrière micro-perforée",
+  capot: "Capot avant",
+};
+
+const Email = ({ fullName, spotName, company, startDate, endDate, spaceUrl, adFormat, emplacementSupport }: Props) => (
   <Html lang="fr" dir="ltr">
     <Head />
     <Preview>Une nouvelle campagne attend son covering</Preview>
@@ -52,6 +70,17 @@ const Email = ({ fullName, spotName, company, startDate, endDate, spaceUrl }: Pr
               <strong>
                 {startDate} → {endDate}
               </strong>
+            </Text>
+          ) : null}
+          {adFormat ? (
+            <Text style={row}>
+              Format : <strong>{AD_FORMAT_LABELS[adFormat] ?? adFormat}</strong>
+            </Text>
+          ) : null}
+          {emplacementSupport ? (
+            <Text style={{ ...row, color: "#b45309", fontWeight: "700" }}>
+              📍 Emplacement commandé :{" "}
+              <strong>{EMPLACEMENT_LABELS[emplacementSupport] ?? emplacementSupport}</strong>
             </Text>
           ) : null}
         </Section>
@@ -89,6 +118,8 @@ export const template = {
     startDate: "12/08/2026",
     endDate: "12/09/2026",
     spaceUrl: "https://move-spot.com/chauffeur/espace",
+    adFormat: "demi_covering",
+    emplacementSupport: "portiere_droite",
   },
 } satisfies TemplateEntry;
 

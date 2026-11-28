@@ -109,6 +109,12 @@ const ValidateInstallationInput = z.object({
     right: z.object({ base64: z.string().max(2_000_000), mimeType: z.string().max(50) }),
     rear: z.object({ base64: z.string().max(2_000_000), mimeType: z.string().max(50) }),
   }),
+  context: z
+    .object({
+      ad_format: z.string().max(50).nullable().optional(),
+      emplacement_support: z.string().max(100).nullable().optional(),
+    })
+    .optional(),
 });
 
 export type InstallationPhotoResult = {
@@ -132,15 +138,42 @@ export const validateInstallationPhotos = createServerFn({ method: "POST" })
       rear: "Vue arrière",
     };
 
+    const adFormatLabels: Record<string, string> = {
+      covering_total: "Covering total (habillage complet)",
+      demi_covering: "Demi-covering (moitié inférieure)",
+      stickers: "Stickers / autocollants ciblés",
+      affiche: "Panneau affiche",
+      boxled: "Écran LED/Vidéo",
+    };
+    const emplacementLabels: Record<string, string> = {
+      flancs_complets: "flancs latéraux gauche et droite",
+      portiere_gauche: "portière latérale gauche (côté conducteur)",
+      portiere_droite: "portière latérale droite (côté passager)",
+      hayon_vitre_arriere: "hayon ou vitre arrière (adhésif micro-perforé)",
+      capot: "capot avant",
+    };
+    const adFmt = data.context?.ad_format;
+    const empl = data.context?.emplacement_support;
+    const placementContext = [
+      adFmt ? `Format commandé : ${adFormatLabels[adFmt] ?? adFmt}.` : "",
+      empl
+        ? `Emplacement commandé : ${emplacementLabels[empl] ?? empl}. Vérifie EXPLICITEMENT que le vinyle est posé à cet endroit précis et non ailleurs. Si l'adhésif est visible sur un autre panneau, signale un écart d'emplacement.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     const results = await Promise.allSettled(
       views.map(async (view) => {
         const { base64, mimeType } = data.photos[view];
         const prompt = `Tu analyses une photo de ${labels[view]} d'un véhicule publicitaire juste après pose d'un covering/sticker.
+${placementContext ? `\nCONTEXTE CAMPAGNE : ${placementContext}\n` : ""}
 Vérifie :
 1. Le covering/sticker est bien visible et positionné
 2. Pas de bulles d'air, décollements, plis majeurs
 3. Le visuel publicitaire est lisible
 4. Le véhicule entier est dans le champ
+${empl ? `5. L'adhésif est bien sur l'emplacement commandé (${emplacementLabels[empl] ?? empl}) — signale tout écart d'emplacement dans la note.` : ""}
 
 Réponds UNIQUEMENT en JSON strict :
 { "ok": true, "note": "Pose correcte, sticker bien positionné." }

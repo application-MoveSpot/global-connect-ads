@@ -89,6 +89,7 @@ export type Database = {
           creative_files: string[]
           days_count: number | null
           description: string
+          emplacement_support: string | null
           end_date: string
           id: string
           poseur_fee: number | null
@@ -111,6 +112,7 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description: string
+          emplacement_support?: string | null
           end_date: string
           id?: string
           poseur_fee?: number | null
@@ -133,6 +135,7 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description?: string
+          emplacement_support?: string | null
           end_date?: string
           id?: string
           poseur_fee?: number | null
@@ -625,6 +628,7 @@ export type Database = {
           depose_status: string | null
           depose_stripe_transfer_id: string | null
           email: string
+          emplacement_support: string | null
           end_date: string | null
           estimated_impressions_per_day: number | null
           id: string
@@ -696,6 +700,7 @@ export type Database = {
           depose_status?: string | null
           depose_stripe_transfer_id?: string | null
           email: string
+          emplacement_support?: string | null
           end_date?: string | null
           estimated_impressions_per_day?: number | null
           id?: string
@@ -767,6 +772,7 @@ export type Database = {
           depose_status?: string | null
           depose_stripe_transfer_id?: string | null
           email?: string
+          emplacement_support?: string | null
           end_date?: string | null
           estimated_impressions_per_day?: number | null
           id?: string

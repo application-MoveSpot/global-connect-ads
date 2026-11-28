@@ -8,12 +8,13 @@
 
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
 import { PoseImpossibleModal } from "@/components/provider/PoseImpossibleModal";
+import { ValidateInstallationModal } from "@/components/provider/ValidateInstallationModal";
 import { ProviderVinylIncidents } from "@/components/provider/ProviderVinylIncidents";
 import { useMyMissions, useAvailableMissions, useAcceptMission } from "@/hooks/useMissions";
 import {
@@ -264,6 +265,42 @@ function ProviderMissionsPage() {
   );
 }
 
+const EMPLACEMENT_LABELS: Record<string, string> = {
+  flancs_complets: "Flancs lat. G+D",
+  portiere_gauche: "Portière gauche (conducteur)",
+  portiere_droite: "Portière droite (passager)",
+  hayon_vitre_arriere: "Hayon / vitre arrière",
+  capot: "Capot avant",
+};
+
+const AD_FORMAT_LABELS: Record<string, string> = {
+  covering_total: "Covering total",
+  demi_covering: "Demi-covering",
+  stickers: "Stickers",
+  affiche: "Affiche",
+  boxled: "Écran LED",
+};
+
+function CampaignPlacementBadge({ mission }: { mission: InstallationMission }) {
+  const camp = mission.campaign;
+  if (!camp?.ad_format && !camp?.emplacement_support) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-2">
+      {camp.ad_format && (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary text-muted-foreground border border-border">
+          <Tag className="h-3 w-3" />
+          {AD_FORMAT_LABELS[camp.ad_format] ?? camp.ad_format}
+        </span>
+      )}
+      {camp.emplacement_support && (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+          📍 {EMPLACEMENT_LABELS[camp.emplacement_support] ?? camp.emplacement_support}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function AvailableMissionCard({
   mission,
   onAccept,
@@ -282,6 +319,11 @@ function AvailableMissionCard({
           <div className="font-semibold text-sm">
             {typeLabel} — <span className="font-mono text-xs">{mission.id.slice(0, 8)}</span>
           </div>
+          {mission.campaign?.title && (
+            <div className="text-xs font-medium text-foreground/80 mt-0.5">
+              {mission.campaign.title}
+            </div>
+          )}
           {mission.location_address && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
               <MapPin className="h-3 w-3 shrink-0" />
@@ -289,6 +331,7 @@ function AvailableMissionCard({
               {mission.location_city && `, ${mission.location_city}`}
             </div>
           )}
+          <CampaignPlacementBadge mission={mission} />
         </div>
         <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
           À saisir
@@ -351,6 +394,10 @@ function MissionCard({
   mission: InstallationMission;
   onReportImpossible: ((m: InstallationMission) => void) | null;
 }) {
+  const [validateOpen, setValidateOpen] = useState(false);
+  const { data: authData } = { data: { session: null } };
+  void authData;
+
   const isWithin24h = (): boolean => {
     if (!mission.scheduled_date) return true;
     const day = new Date(mission.scheduled_date);
@@ -368,13 +415,33 @@ function MissionCard({
   const statusColor = MISSION_STATUS_COLORS[mission.status] ?? "text-gray-600 bg-gray-100";
   const typeLabel = MISSION_TYPE_LABELS[mission.mission_type] ?? mission.mission_type;
 
+  const canValidate =
+    mission.status === "in_progress" && mission.mission_type === "pose";
+
   return (
+    <>
+    {validateOpen && (
+      <ValidateInstallationModal
+        missionId={mission.id}
+        missionType={mission.mission_type}
+        payeeUserId={mission.payee_user_id ?? ""}
+        adFormat={mission.campaign?.ad_format}
+        emplacementSupport={mission.campaign?.emplacement_support}
+        onSuccess={() => setValidateOpen(false)}
+        onCancel={() => setValidateOpen(false)}
+      />
+    )}
     <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-start gap-3 justify-between mb-3">
         <div className="min-w-0">
           <div className="font-semibold text-sm">
             {typeLabel} — <span className="font-mono text-xs">{mission.id.slice(0, 8)}</span>
           </div>
+          {mission.campaign?.title && (
+            <div className="text-xs font-medium text-foreground/80 mt-0.5">
+              {mission.campaign.title}
+            </div>
+          )}
           {mission.location_address && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
               <MapPin className="h-3 w-3 shrink-0" />
@@ -382,6 +449,7 @@ function MissionCard({
               {mission.location_city && `, ${mission.location_city}`}
             </div>
           )}
+          <CampaignPlacementBadge mission={mission} />
         </div>
         <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}>
           {statusLabel}
@@ -461,6 +529,19 @@ function MissionCard({
             </p>
           </div>
         )}
+
+      {/* Bouton valider la pose */}
+      {canValidate && (
+        <div className="border-t border-border pt-3 mt-1">
+          <button
+            onClick={() => setValidateOpen(true)}
+            className="w-full sm:w-auto rounded-lg bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 text-sm font-semibold transition"
+          >
+            📸 Valider la pose (4 photos)
+          </button>
+        </div>
+      )}
     </div>
+    </>
   );
 }

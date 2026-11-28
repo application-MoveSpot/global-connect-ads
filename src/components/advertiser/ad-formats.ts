@@ -58,3 +58,24 @@ export const VEHICLE_FORMATS: Partial<Record<VehicleKey, AdFormat[]>> = {
 };
 
 export const SCREEN_VEHICLE_TYPES: VehicleKey[] = ["camion_led", "sac_a_dos_lcd"];
+
+// ─── Emplacement exact du support publicitaire ────────────────────────────────
+export type EmplacementSupport =
+  | "flancs_complets"
+  | "portiere_gauche"
+  | "portiere_droite"
+  | "hayon_vitre_arriere"
+  | "capot";
+
+export const EMPLACEMENTS_SUPPORT: { v: EmplacementSupport; l: string }[] = [
+  { v: "flancs_complets", l: "Flancs latéraux (gauche + droite)" },
+  { v: "portiere_gauche", l: "Portière latérale gauche (côté conducteur)" },
+  { v: "portiere_droite", l: "Portière latérale droite (côté passager)" },
+  { v: "hayon_vitre_arriere", l: "Hayon / vitre arrière (adhésif micro-perforé publicitaire)" },
+  { v: "capot", l: "Capot avant" },
+];
+
+export function emplacementLabel(v: string | null | undefined): string | null {
+  if (!v) return null;
+  return EMPLACEMENTS_SUPPORT.find((e) => e.v === v)?.l ?? v;
+}
