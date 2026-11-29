@@ -106,6 +106,35 @@ function ContratCreatifs() {
           renouvelée chaque année. MoveSpot se réserve le droit de suspendre le compte du
           Prestataire en l'absence d'attestation valide.
         </p>
+        <p className="mt-3">
+          <strong>
+            Dérogation — Micro-entrepreneurs exerçant exclusivement des prestations créatives (sans
+            pose de covering).
+          </strong>{" "}
+          Par dérogation à l'alinéa précédent, le Prestataire inscrit en qualité de{" "}
+          <strong>micro-entrepreneur</strong> n'ayant sélectionné{" "}
+          <strong>aucun service de pose physique de covering ou de vinyle sur véhicule</strong> peut,
+          en lieu et place d'une attestation d'assurance RC Pro, fournir à MoveSpot une{" "}
+          <strong>attestation sur l'honneur</strong> (formulaire disponible dans son espace
+          Prestataire) déclarant :
+        </p>
+        <ul className="list-disc pl-6 space-y-1 mt-2 text-sm">
+          <li>
+            qu'il assume personnellement l'entière responsabilité civile de ses créations (fichiers
+            graphiques, vidéos, montages) livrées aux Annonceurs ;
+          </li>
+          <li>
+            qu'il s'engage à souscrire une assurance RC Pro dès lors que son chiffre d'affaires
+            annuel dépasse le seuil réglementaire applicable à son activité, ou qu'il commence à
+            réaliser des prestations de pose physique sur véhicule.
+          </li>
+        </ul>
+        <p className="mt-2 text-sm text-muted-foreground">
+          MoveSpot se réserve le droit d'exiger une attestation d'assurance RC Pro à tout moment si
+          elle l'estime nécessaire, notamment en cas d'évolution du volume ou de la nature des
+          missions du Prestataire. La dérogation ci-dessus ne s'applique pas aux missions impliquant
+          un déplacement physique chez un Annonceur ou sur un véhicule.
+        </p>
       </LegalSection>
 
       {/* ── Article 4 ────────────────────────────────────────────────────── */}
@@ -193,7 +222,9 @@ function ContratCreatifs() {
       {/* ── Article 6 ────────────────────────────────────────────────────── */}
       <LegalSection title="Article 6 — Cession des droits de propriété intellectuelle">
         <p>
-          Dès validation de la livraison finale par l'Annonceur, le Prestataire cède à{" "}
+          Dès validation de la livraison finale par l'Annonceur via la Plateforme et confirmation
+          du paiement effectif de la mission créative (statut « payée » de la mission dans le
+          système MoveSpot), le Prestataire cède à{" "}
           <strong>l'Annonceur</strong> (et non à MoveSpot) les droits de propriété intellectuelle
           sur la création livrée, dans les conditions suivantes :
         </p>
