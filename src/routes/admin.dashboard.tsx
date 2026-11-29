@@ -1094,19 +1094,19 @@ function AdminDashboard() {
                         {/* Assurance auto — statut et bouton de vérification rapide */}
                         <div
                           className={`mt-1 flex flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 text-xs ${
-                            (v as any).auto_insurance_verified
+                            v.auto_insurance_verified
                               ? "bg-green-500/10 text-green-700 dark:text-green-400"
                               : "bg-red-500/10 text-red-700 dark:text-red-400"
                           }`}
                         >
                           <span>
-                            {(v as any).auto_insurance_verified
+                            {v.auto_insurance_verified
                               ? "✅ Assurance auto vérifiée"
                               : "❌ Assurance auto non vérifiée"}
-                            {(v as any).auto_insurance_expires_at &&
-                              ` · expire ${new Date((v as any).auto_insurance_expires_at).toLocaleDateString("fr-FR")}`}
+                            {v.auto_insurance_expires_at &&
+                              ` · expire ${new Date(v.auto_insurance_expires_at).toLocaleDateString("fr-FR")}`}
                           </span>
-                          {!(v as any).auto_insurance_verified && v.status !== "rejected" && (
+                          {!v.auto_insurance_verified && v.status !== "rejected" && (
                             <button
                               onClick={() => verifyVehicleInsuranceMut.mutate(v.id)}
                               disabled={verifyVehicleInsuranceMut.isPending}
@@ -1713,19 +1713,19 @@ function AdminDashboard() {
                       {/* RC Pro biens confiés — statut et bouton de vérification rapide */}
                       <div
                         className={`mt-1 flex flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 text-xs ${
-                          (p as any).rcpro_verified
+                          p.rcpro_verified
                             ? "bg-green-500/10 text-green-700 dark:text-green-400"
                             : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                         }`}
                       >
                         <span>
-                          {(p as any).rcpro_verified
+                          {p.rcpro_verified
                             ? '✅ RC Pro "biens confiés" vérifiée'
                             : '⚠ RC Pro "biens confiés" non vérifiée'}
-                          {(p as any).rcpro_expires_at &&
-                            ` · expire ${new Date((p as any).rcpro_expires_at).toLocaleDateString("fr-FR")}`}
+                          {p.rcpro_expires_at &&
+                            ` · expire ${new Date(p.rcpro_expires_at).toLocaleDateString("fr-FR")}`}
                         </span>
-                        {!(p as any).rcpro_verified && p.certification_status === "certified" && (
+                        {!p.rcpro_verified && p.certification_status === "certified" && (
                           <button
                             onClick={() => verifyInstallerRCProMut.mutate(p.id)}
                             disabled={verifyInstallerRCProMut.isPending}
