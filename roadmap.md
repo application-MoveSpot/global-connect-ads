@@ -1,4 +1,5 @@
 - [x] Généraliser la bande blanche et le logo officiel complet à toutes les pages, connexion incluse, sans doubler les en-têtes ; affichage vérifié sur 10 pages et 2 vues téléphone.
+- [x] Aligner le film Poseurs sur les quatre angles PR #537 et le sous-titre demandé : affichage ordinateur/téléphone et téléchargement MP4 H.264 1080×1920, 30 fps, 35 s vérifiés ; 7 tests réussis, aucun lien public. Accès aperçu/admin conservé ; enregistrement natif avec repli MP4 préparé si le navigateur ne peut pas relire H.264. Sans publication ni vérification de session admin en production.
 - [x] Corriger les erreurs restantes de compilation : cache des résumés créé avec lecture limitée au propriétaire et typage des ajustements de dates ; compilation OK et tests existants réussis.
 - [x] Créer la vidéo du raton avec le script commerciaux expérimentés et une voix masculine posée.
 - [x] Corriger les liens de photos refusés par l’IA et vérifier l’analyse d’un véhicule.

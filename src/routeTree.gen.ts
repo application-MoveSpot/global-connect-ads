@@ -23,6 +23,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as PitchRouteImport } from './routes/pitch'
+import { Route as PromoPoseurRouteImport } from './routes/promo-poseur'
 import { Route as PromoShortRouteImport } from './routes/promo-short'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecuriteRouteImport } from './routes/securite'
@@ -37,6 +38,7 @@ import { Route as PublicCguRouteImport } from './routes/_public.cgu'
 import { Route as PublicCommencerRouteImport } from './routes/_public.commencer'
 import { Route as PublicCommentCaMarcheRouteImport } from './routes/_public.comment-ca-marche'
 import { Route as PublicDevenirPartenaireRouteImport } from './routes/_public.devenir-partenaire'
+import { Route as PublicDevenirPoseurRouteImport } from './routes/_public.devenir-poseur'
 import { Route as PublicPourquoiMovespotRouteImport } from './routes/_public.pourquoi-movespot'
 import { Route as PublicPrevisionnelRouteImport } from './routes/_public.previsionnel'
 import { Route as PublicPubliciteVoitureGuadeloupeRouteImport } from './routes/_public.publicite-voiture-guadeloupe'
@@ -210,6 +212,11 @@ const PitchRoute = PitchRouteImport.update({
   path: '/pitch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PromoPoseurRoute = PromoPoseurRouteImport.update({
+  id: '/promo-poseur',
+  path: '/promo-poseur',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PromoShortRoute = PromoShortRouteImport.update({
   id: '/promo-short',
   path: '/promo-short',
@@ -281,6 +288,11 @@ const PublicCommentCaMarcheRoute = PublicCommentCaMarcheRouteImport.update({
 const PublicDevenirPartenaireRoute = PublicDevenirPartenaireRouteImport.update({
   id: '/devenir-partenaire',
   path: '/devenir-partenaire',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicDevenirPoseurRoute = PublicDevenirPoseurRouteImport.update({
+  id: '/devenir-poseur',
+  path: '/devenir-poseur',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicPourquoiMovespotRoute = PublicPourquoiMovespotRouteImport.update({
@@ -833,6 +845,7 @@ export interface FileRoutesByFullPath {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/parametres': typeof ParametresRoute
   '/pitch': typeof PitchRoute
+  '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
@@ -846,6 +859,7 @@ export interface FileRoutesByFullPath {
   '/commencer': typeof PublicCommencerRoute
   '/comment-ca-marche': typeof PublicCommentCaMarcheRoute
   '/devenir-partenaire': typeof PublicDevenirPartenaireRoute
+  '/devenir-poseur': typeof PublicDevenirPoseurRoute
   '/pourquoi-movespot': typeof PublicPourquoiMovespotRoute
   '/previsionnel': typeof PublicPrevisionnelRoute
   '/publicite-voiture-guadeloupe': typeof PublicPubliciteVoitureGuadeloupeRoute
@@ -964,6 +978,7 @@ export interface FileRoutesByTo {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/parametres': typeof ParametresRoute
   '/pitch': typeof PitchRoute
+  '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
@@ -977,6 +992,7 @@ export interface FileRoutesByTo {
   '/commencer': typeof PublicCommencerRoute
   '/comment-ca-marche': typeof PublicCommentCaMarcheRoute
   '/devenir-partenaire': typeof PublicDevenirPartenaireRoute
+  '/devenir-poseur': typeof PublicDevenirPoseurRoute
   '/pourquoi-movespot': typeof PublicPourquoiMovespotRoute
   '/previsionnel': typeof PublicPrevisionnelRoute
   '/publicite-voiture-guadeloupe': typeof PublicPubliciteVoitureGuadeloupeRoute
@@ -1097,6 +1113,7 @@ export interface FileRoutesById {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/parametres': typeof ParametresRoute
   '/pitch': typeof PitchRoute
+  '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
@@ -1110,6 +1127,7 @@ export interface FileRoutesById {
   '/_public/commencer': typeof PublicCommencerRoute
   '/_public/comment-ca-marche': typeof PublicCommentCaMarcheRoute
   '/_public/devenir-partenaire': typeof PublicDevenirPartenaireRoute
+  '/_public/devenir-poseur': typeof PublicDevenirPoseurRoute
   '/_public/pourquoi-movespot': typeof PublicPourquoiMovespotRoute
   '/_public/previsionnel': typeof PublicPrevisionnelRoute
   '/_public/publicite-voiture-guadeloupe': typeof PublicPubliciteVoitureGuadeloupeRoute
@@ -1232,6 +1250,7 @@ export interface FileRouteTypes {
     | '/mentions-legales'
     | '/parametres'
     | '/pitch'
+    | '/promo-poseur'
     | '/promo-short'
     | '/reset-password'
     | '/securite'
@@ -1245,6 +1264,7 @@ export interface FileRouteTypes {
     | '/commencer'
     | '/comment-ca-marche'
     | '/devenir-partenaire'
+    | '/devenir-poseur'
     | '/pourquoi-movespot'
     | '/previsionnel'
     | '/publicite-voiture-guadeloupe'
@@ -1363,6 +1383,7 @@ export interface FileRouteTypes {
     | '/mentions-legales'
     | '/parametres'
     | '/pitch'
+    | '/promo-poseur'
     | '/promo-short'
     | '/reset-password'
     | '/securite'
@@ -1376,6 +1397,7 @@ export interface FileRouteTypes {
     | '/commencer'
     | '/comment-ca-marche'
     | '/devenir-partenaire'
+    | '/devenir-poseur'
     | '/pourquoi-movespot'
     | '/previsionnel'
     | '/publicite-voiture-guadeloupe'
@@ -1495,6 +1517,7 @@ export interface FileRouteTypes {
     | '/mentions-legales'
     | '/parametres'
     | '/pitch'
+    | '/promo-poseur'
     | '/promo-short'
     | '/reset-password'
     | '/securite'
@@ -1508,6 +1531,7 @@ export interface FileRouteTypes {
     | '/_public/commencer'
     | '/_public/comment-ca-marche'
     | '/_public/devenir-partenaire'
+    | '/_public/devenir-poseur'
     | '/_public/pourquoi-movespot'
     | '/_public/previsionnel'
     | '/_public/publicite-voiture-guadeloupe'
@@ -1629,6 +1653,7 @@ export interface RootRouteChildren {
   MentionsLegalesRoute: typeof MentionsLegalesRoute
   ParametresRoute: typeof ParametresRoute
   PitchRoute: typeof PitchRoute
+  PromoPoseurRoute: typeof PromoPoseurRoute
   PromoShortRoute: typeof PromoShortRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SecuriteRoute: typeof SecuriteRoute
@@ -1816,6 +1841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PitchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/promo-poseur': {
+      id: '/promo-poseur'
+      path: '/promo-poseur'
+      fullPath: '/promo-poseur'
+      preLoaderRoute: typeof PromoPoseurRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/promo-short': {
       id: '/promo-short'
       path: '/promo-short'
@@ -1912,6 +1944,13 @@ declare module '@tanstack/react-router' {
       path: '/devenir-partenaire'
       fullPath: '/devenir-partenaire'
       preLoaderRoute: typeof PublicDevenirPartenaireRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/devenir-poseur': {
+      id: '/_public/devenir-poseur'
+      path: '/devenir-poseur'
+      fullPath: '/devenir-poseur'
+      preLoaderRoute: typeof PublicDevenirPoseurRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/pourquoi-movespot': {
@@ -2645,6 +2684,7 @@ interface PublicRouteChildren {
   PublicCommencerRoute: typeof PublicCommencerRoute
   PublicCommentCaMarcheRoute: typeof PublicCommentCaMarcheRoute
   PublicDevenirPartenaireRoute: typeof PublicDevenirPartenaireRoute
+  PublicDevenirPoseurRoute: typeof PublicDevenirPoseurRoute
   PublicPourquoiMovespotRoute: typeof PublicPourquoiMovespotRoute
   PublicPrevisionnelRoute: typeof PublicPrevisionnelRoute
   PublicPubliciteVoitureGuadeloupeRoute: typeof PublicPubliciteVoitureGuadeloupeRoute
@@ -2665,6 +2705,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicCommencerRoute: PublicCommencerRoute,
   PublicCommentCaMarcheRoute: PublicCommentCaMarcheRoute,
   PublicDevenirPartenaireRoute: PublicDevenirPartenaireRoute,
+  PublicDevenirPoseurRoute: PublicDevenirPoseurRoute,
   PublicPourquoiMovespotRoute: PublicPourquoiMovespotRoute,
   PublicPrevisionnelRoute: PublicPrevisionnelRoute,
   PublicPubliciteVoitureGuadeloupeRoute: PublicPubliciteVoitureGuadeloupeRoute,
@@ -2754,6 +2795,7 @@ const rootRouteChildren: RootRouteChildren = {
   MentionsLegalesRoute: MentionsLegalesRoute,
   ParametresRoute: ParametresRoute,
   PitchRoute: PitchRoute,
+  PromoPoseurRoute: PromoPoseurRoute,
   PromoShortRoute: PromoShortRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SecuriteRoute: SecuriteRoute,

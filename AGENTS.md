@@ -1,9 +1,12 @@
 # Project architecture rules
 
 - Incident administration must verify has_role through the authenticated client before privileged reads or updates; incident email alerts use a fixed admin recipient and event-derived idempotency, and email failures must never prevent report persistence.
+- Admin insurance-lock queries cast only the lagging column names and payloads (`as never`) while generated types lack `auto_insurance_verified` / `rcpro_verified`; remove the casts once the columns exist and types are regenerated, never edit generated types by hand.
 - Legacy financial query results use scoped PostgREST overrideTypes when generated types lag existing migrations; keep generated clients untouched and preserve the selected fields and charging rules during type-only repairs.
 - Legacy function helpers use the imported SupabaseClient type and native promises before catch; normalize to-one relations with singleRelation and reject missing or ambiguous assigned profiles, because query builders and embedded cardinality are not ordinary promises or guaranteed objects.
 - The standalone /promo-short studio omits site chrome but retains BetaGuard; an AudioContext clock drives a client-only R3F scene composited with aligned captions onto one 1080×1920 canvas. MediaRecorder combines its video track with a Web Audio destination, so export includes the same picture and audio as preview in the actual supported format; saved narration is reused without page-load regeneration. Studio vinyl uses DecalGeometry projected onto body triangles, avoiding floating panels and wheel/glass coverage.
+
+- Standalone promo films live at `/promo-*` routes (root omits site chrome for that prefix, BetaGuard stays); `/promo-poseur` is a deterministic 1080×1920 DOM film driven by one clock and `src/lib/promo/poseur-timeline.ts`. It is internal: `beforeLoad` permits preview hosts or a signed-in admin (`isAdmin`), else `notFound()`; never link to it publicly. Its download prepares frames offline through mediabunny, then plays the prepared film onto `canvas.captureStream(30)` for native MediaRecorder export, because live DOM rasterisation cannot sustain 30 fps. Validation previews use four distinct schematic orientations, never zooms of one photograph, to distinguish front, rear, driver and passenger views.
 
 - Public provider listings use the restricted public_provider_profiles view with approved status and Stripe active/trialing filtering; its explicit public-field allowlist permits anonymous reads without exposing private profile fields.
 
@@ -25,6 +28,8 @@
 - AI brief actions return typed error results for expired sessions or provider failures, because thrown HTTP responses can escape TanStack server functions and blank the page.
 
 - `vehicles.owner_id` references `owner_profiles.id`, never `auth.users.id`: queries that scope vehicles to their owner must resolve the profile first with `getOwnerProfileId()` from `src/lib/fleet/owner-profile.ts`, because filtering on the authenticated id silently returns no rows. `vehicle_positions.owner_id` is the opposite — it stores the authenticated id, so position inserts keep `auth.uid()`.
+
+- Provider plan prices and trial length live in `src/lib/providers/provider-plans.ts`; public installer pages (`/devenir-poseur`) import them and the `setup-fee.ts` constants instead of restating amounts, so marketing copy cannot drift from what is charged.
 
 ## Règle absolue — témoignages et avis utilisateurs
 
