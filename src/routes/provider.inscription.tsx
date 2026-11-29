@@ -62,6 +62,7 @@ function ProviderSignupPage() {
   const [rcProExpiry, setRcProExpiry] = useState("");
   const [docRib, setDocRib] = useState<DocUploadState>(null);
   const [docIdDoc, setDocIdDoc] = useState<DocUploadState>(null);
+  const [rcProHonorAttestation, setRcProHonorAttestation] = useState(false);
   const toggleService = (k: ProviderServiceKey) =>
     setServices((prev) => (prev.includes(k) ? prev.filter((s) => s !== k) : [...prev, k]));
   const [website, setWebsite] = useState("");
@@ -267,11 +268,16 @@ function ProviderSignupPage() {
       return;
     }
     const isProduction = import.meta.env.VITE_APP_MODE === "production";
+    const isCreativeOnly = services.length > 0 && services.every((s) => s !== "covering_vehicule");
     if (isProduction) {
       if (!docKbis) { setError(t("provider.inscription.error.missing_kbis")); return; }
-      if (!docRcPro) { setError(t("provider.inscription.error.missing_rc_pro")); return; }
-      if (!rcProExpiry) { setError(t("provider.inscription.error.missing_rc_pro_expiry")); return; }
-      if (new Date(rcProExpiry) < new Date()) { setError(t("provider.inscription.error.rc_pro_expired")); return; }
+      if (!isCreativeOnly) {
+        if (!docRcPro) { setError(t("provider.inscription.error.missing_rc_pro")); return; }
+        if (!rcProExpiry) { setError(t("provider.inscription.error.missing_rc_pro_expiry")); return; }
+        if (new Date(rcProExpiry) < new Date()) { setError(t("provider.inscription.error.rc_pro_expired")); return; }
+      } else if (!rcProHonorAttestation) {
+        setError("Cochez l'attestation sur l'honneur concernant votre responsabilité civile professionnelle."); return;
+      }
       if (!docRib) { setError(t("provider.inscription.error.missing_rib")); return; }
     }
     const phoneTrim = phone.trim();
@@ -567,7 +573,13 @@ function ProviderSignupPage() {
                 maxLength={1500}
                 rows={4}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2"
-                placeholder="Expertise, machines, types de covering, délais habituels…"
+                placeholder={
+                  services.every((s) => s !== "covering_vehicule") && services.length > 0
+                    ? services.includes("video_publicitaire")
+                      ? "Vos équipements vidéo, références clients, délais de livraison habituel…"
+                      : "Vos outils graphiques, styles livrés (AI, SVG, PNG), délais habituels…"
+                    : "Expertise, machines, types de covering, délais habituels…"
+                }
               />
             </Field>
             <Field label={t("provider.inscription.coverage_label")}>
@@ -700,29 +712,52 @@ function ProviderSignupPage() {
                   value={docKbis}
                   onChange={setDocKbis}
                 />
-                <ProviderDocUpload
-                  label={t("provider.inscription.doc_rc_pro_label")}
-                  hint={t("provider.inscription.doc_rc_pro_hint")}
-                  docType="rc-pro"
-                  userId={sessionEmail}
-                  value={docRcPro}
-                  onChange={setDocRcPro}
-                />
-                <div className="space-y-1">
-                  <label className="text-sm font-medium">
-                    {t("provider.inscription.doc_rc_pro_expiry_label")}
-                  </label>
-                  <p className="text-xs text-muted-foreground">
-                    {t("provider.inscription.doc_rc_pro_expiry_hint")}
-                  </p>
-                  <input
-                    type="date"
-                    value={rcProExpiry}
-                    onChange={(e) => setRcProExpiry(e.target.value)}
-                    min={new Date().toISOString().slice(0, 10)}
-                    className="rounded-lg border border-border bg-background px-3 py-2 text-sm w-full"
-                  />
-                </div>
+                {services.includes("covering_vehicule") ? (
+                  <>
+                    <ProviderDocUpload
+                      label={t("provider.inscription.doc_rc_pro_label")}
+                      hint={t("provider.inscription.doc_rc_pro_hint")}
+                      docType="rc-pro"
+                      userId={sessionEmail}
+                      value={docRcPro}
+                      onChange={setDocRcPro}
+                    />
+                    <div className="space-y-1">
+                      <label className="text-sm font-medium">
+                        {t("provider.inscription.doc_rc_pro_expiry_label")}
+                      </label>
+                      <p className="text-xs text-muted-foreground">
+                        {t("provider.inscription.doc_rc_pro_expiry_hint")}
+                      </p>
+                      <input
+                        type="date"
+                        value={rcProExpiry}
+                        onChange={(e) => setRcProExpiry(e.target.value)}
+                        min={new Date().toISOString().slice(0, 10)}
+                        className="rounded-lg border border-border bg-background px-3 py-2 text-sm w-full"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+                    <p className="text-xs font-semibold text-foreground mb-2">
+                      RC Pro — Attestation sur l'honneur (micro-entrepreneur)
+                    </p>
+                    <label className="flex items-start gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={rcProHonorAttestation}
+                        onChange={(e) => setRcProHonorAttestation(e.target.checked)}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <span className="text-xs text-muted-foreground leading-relaxed">
+                        J'atteste sur l'honneur disposer d'une couverture en responsabilité civile
+                        professionnelle adaptée à mon activité (création graphique / vidéo). Je
+                        m'engage à fournir l'attestation complète sur demande de MoveSpot.
+                      </span>
+                    </label>
+                  </div>
+                )}
                 <ProviderDocUpload
                   label={t("provider.inscription.doc_rib_label")}
                   hint={t("provider.inscription.doc_rib_hint")}
