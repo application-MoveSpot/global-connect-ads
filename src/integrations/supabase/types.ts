@@ -984,6 +984,83 @@ export type Database = {
         }
         Relationships: []
       }
+      creative_missions: {
+        Row: {
+          accepted_at: string
+          advertiser_id: string
+          amount_cents: number
+          created_at: string
+          deliverable_notes: string | null
+          deliverable_urls: string[]
+          delivered_at: string | null
+          id: string
+          payout_status: string
+          payout_transferred_at: string | null
+          platform_fee_cents: number
+          provider_id: string
+          provider_payout_cents: number
+          quote_id: string
+          revision_note: string | null
+          service_type: string
+          status: string
+          stripe_transfer_id: string | null
+          updated_at: string
+          validated_at: string | null
+        }
+        Insert: {
+          accepted_at?: string
+          advertiser_id: string
+          amount_cents?: number
+          created_at?: string
+          deliverable_notes?: string | null
+          deliverable_urls?: string[]
+          delivered_at?: string | null
+          id?: string
+          payout_status?: string
+          payout_transferred_at?: string | null
+          platform_fee_cents?: number
+          provider_id: string
+          provider_payout_cents?: number
+          quote_id: string
+          revision_note?: string | null
+          service_type: string
+          status?: string
+          stripe_transfer_id?: string | null
+          updated_at?: string
+          validated_at?: string | null
+        }
+        Update: {
+          accepted_at?: string
+          advertiser_id?: string
+          amount_cents?: number
+          created_at?: string
+          deliverable_notes?: string | null
+          deliverable_urls?: string[]
+          delivered_at?: string | null
+          id?: string
+          payout_status?: string
+          payout_transferred_at?: string | null
+          platform_fee_cents?: number
+          provider_id?: string
+          provider_payout_cents?: number
+          quote_id?: string
+          revision_note?: string | null
+          service_type?: string
+          status?: string
+          stripe_transfer_id?: string | null
+          updated_at?: string
+          validated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creative_missions_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "service_quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           created_at: string
@@ -1824,6 +1901,9 @@ export type Database = {
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           stripe_subscription_period_end: string | null
+          showreel_url: string | null
+          stripe_connect_id: string | null
+          stripe_connect_onboarded: boolean
           stripe_subscription_status: string | null
           updated_at: string
           user_id: string
@@ -1855,6 +1935,9 @@ export type Database = {
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          showreel_url?: string | null
+          stripe_connect_id?: string | null
+          stripe_connect_onboarded?: boolean
           stripe_subscription_period_end?: string | null
           stripe_subscription_status?: string | null
           updated_at?: string
@@ -1887,6 +1970,9 @@ export type Database = {
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          showreel_url?: string | null
+          stripe_connect_id?: string | null
+          stripe_connect_onboarded?: boolean
           stripe_subscription_period_end?: string | null
           stripe_subscription_status?: string | null
           updated_at?: string

@@ -8,7 +8,7 @@
 
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag, Images, ExternalLink } from "lucide-react";
+import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag, Images, ExternalLink, Palette } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { LogoLink } from "@/components/app/LogoLink";
@@ -17,11 +17,17 @@ import { PoseImpossibleModal } from "@/components/provider/PoseImpossibleModal";
 import { ValidateInstallationModal } from "@/components/provider/ValidateInstallationModal";
 import { ProviderVinylIncidents } from "@/components/provider/ProviderVinylIncidents";
 import { useMyMissions, useAvailableMissions, useAcceptMission, useMissionProofs } from "@/hooks/useMissions";
+import { useMyCreativeMissions, useStartCreativeMission, useDeliverCreativeMission } from "@/hooks/useCreativeMissions";
+import { DeliverCreativeModal } from "@/components/provider/DeliverCreativeModal";
 import {
   MISSION_STATUS_LABELS,
   MISSION_STATUS_COLORS,
   MISSION_TYPE_LABELS,
+  CREATIVE_STATUS_LABELS,
+  CREATIVE_STATUS_COLORS,
+  CREATIVE_SERVICE_LABELS,
   type InstallationMission,
+  type CreativeMission,
 } from "@/lib/missions/types";
 import { toast } from "sonner";
 
@@ -33,7 +39,7 @@ export const Route = createFileRoute("/provider/missions")({
   errorComponent: ({ error }: { error: Error }) => <RouteError error={error} />,
 });
 
-type Tab = "available" | "mine";
+type Tab = "available" | "mine" | "creative";
 
 function ProviderMissionsPage() {
   const navigate = useNavigate();
@@ -60,7 +66,10 @@ function ProviderMissionsPage() {
     userId ?? "",
   );
   const { data: myMissions = [], isLoading: myLoading, refetch } = useMyMissions(userId ?? "");
+  const { data: creativeMissions = [], isLoading: creativeLoading } = useMyCreativeMissions(userId ?? "");
   const acceptMutation = useAcceptMission();
+  const startCreativeMutation = useStartCreativeMission();
+  const [deliverModal, setDeliverModal] = useState<CreativeMission | null>(null);
 
   if (!authReady || !userId) {
     return (
@@ -163,6 +172,22 @@ function ProviderMissionsPage() {
               </span>
             )}
           </button>
+          <button
+            onClick={() => setActiveTab("creative")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              activeTab === "creative"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Palette className="h-4 w-4" />
+            Missions créatives
+            {creativeMissions.filter((m) => ["accepted", "in_progress", "revision_requested"].includes(m.status)).length > 0 && (
+              <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 text-[10px] font-semibold">
+                {creativeMissions.filter((m) => ["accepted", "in_progress", "revision_requested"].includes(m.status)).length}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* ── Onglet : Missions disponibles ── */}
@@ -246,7 +271,45 @@ function ProviderMissionsPage() {
             )}
           </section>
         )}
+
+        {/* ── Onglet : Missions créatives ── */}
+        {activeTab === "creative" && (
+          <section className="space-y-4">
+            {creativeLoading && (
+              <div className="text-center py-12 text-muted-foreground text-sm">Chargement…</div>
+            )}
+            {!creativeLoading && creativeMissions.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-border bg-card/30 p-10 text-center">
+                <Palette className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+                <p className="font-semibold text-sm">Aucune mission créative pour le moment</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Vos commandes de création graphique ou vidéo apparaîtront ici.
+                </p>
+              </div>
+            )}
+            {creativeMissions.length > 0 && (
+              <div className="space-y-3">
+                {creativeMissions.map((m) => (
+                  <CreativeMissionProviderCard
+                    key={m.id}
+                    mission={m}
+                    onDeliver={() => setDeliverModal(m)}
+                    onStart={() => startCreativeMutation.mutate(m.id)}
+                    isStarting={startCreativeMutation.isPending && startCreativeMutation.variables === m.id}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
+
+      {deliverModal && (
+        <DeliverCreativeModal
+          mission={deliverModal}
+          onClose={() => setDeliverModal(null)}
+        />
+      )}
 
       {impossibleModal.open && impossibleModal.mission && (
         <PoseImpossibleModal
@@ -383,6 +446,71 @@ function AvailableMissionCard({
           "Accepter cette mission"
         )}
       </button>
+    </div>
+  );
+}
+
+function CreativeMissionProviderCard({
+  mission,
+  onDeliver,
+  onStart,
+  isStarting,
+}: {
+  mission: CreativeMission;
+  onDeliver: () => void;
+  onStart: () => void;
+  isStarting: boolean;
+}) {
+  const statusLabel = CREATIVE_STATUS_LABELS[mission.status];
+  const statusColor = CREATIVE_STATUS_COLORS[mission.status];
+  const serviceLabel = CREATIVE_SERVICE_LABELS[mission.service_type];
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-start gap-3 justify-between mb-3">
+        <div>
+          <div className="font-semibold text-sm">{serviceLabel}</div>
+          <div className="text-xs text-muted-foreground font-mono mt-0.5">
+            {mission.id.slice(0, 8)}
+          </div>
+          {mission.amount_cents > 0 && (
+            <div className="text-xs text-muted-foreground mt-0.5">
+              Rémunération : {(mission.provider_payout_cents / 100).toFixed(2)} € net
+            </div>
+          )}
+        </div>
+        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}>
+          {statusLabel}
+        </span>
+      </div>
+
+      {mission.status === "revision_requested" && mission.revision_note && (
+        <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs mb-3">
+          <p className="font-semibold text-amber-700 dark:text-amber-300">Révision demandée</p>
+          <p className="mt-0.5 text-muted-foreground">« {mission.revision_note} »</p>
+        </div>
+      )}
+
+      <div className="border-t border-border pt-3 mt-1 flex flex-wrap gap-2">
+        {mission.status === "accepted" && (
+          <button
+            onClick={onStart}
+            disabled={isStarting}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-sm font-semibold transition disabled:opacity-60"
+          >
+            {isStarting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            Démarrer la mission
+          </button>
+        )}
+        {(mission.status === "in_progress" || mission.status === "revision_requested") && (
+          <button
+            onClick={onDeliver}
+            className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 text-sm font-semibold transition"
+          >
+            Livrer ma création
+          </button>
+        )}
+      </div>
     </div>
   );
 }
