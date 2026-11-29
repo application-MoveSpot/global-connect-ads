@@ -1706,6 +1706,11 @@ export type Database = {
           kind: string
           notes: string | null
           phone: string | null
+          rcpro_doc_url: string | null
+          rcpro_expires_at: string | null
+          rcpro_verified: boolean
+          rcpro_verified_at: string | null
+          rcpro_verified_by: string | null
           siret: string | null
           siret_denomination: string | null
           siret_verified_at: string | null
@@ -1733,6 +1738,11 @@ export type Database = {
           kind?: string
           notes?: string | null
           phone?: string | null
+          rcpro_doc_url?: string | null
+          rcpro_expires_at?: string | null
+          rcpro_verified?: boolean
+          rcpro_verified_at?: string | null
+          rcpro_verified_by?: string | null
           siret?: string | null
           siret_denomination?: string | null
           siret_verified_at?: string | null
@@ -1760,6 +1770,11 @@ export type Database = {
           kind?: string
           notes?: string | null
           phone?: string | null
+          rcpro_doc_url?: string | null
+          rcpro_expires_at?: string | null
+          rcpro_verified?: boolean
+          rcpro_verified_at?: string | null
+          rcpro_verified_by?: string | null
           siret?: string | null
           siret_denomination?: string | null
           siret_verified_at?: string | null
@@ -2549,6 +2564,11 @@ export type Database = {
         Row: {
           admin_notes: string | null
           ai_verification: Json | null
+          auto_insurance_doc_url: string | null
+          auto_insurance_expires_at: string | null
+          auto_insurance_verified: boolean
+          auto_insurance_verified_at: string | null
+          auto_insurance_verified_by: string | null
           brand: string | null
           color: string | null
           condition: Database["public"]["Enums"]["vehicle_condition"] | null
@@ -2574,6 +2594,11 @@ export type Database = {
         Insert: {
           admin_notes?: string | null
           ai_verification?: Json | null
+          auto_insurance_doc_url?: string | null
+          auto_insurance_expires_at?: string | null
+          auto_insurance_verified?: boolean
+          auto_insurance_verified_at?: string | null
+          auto_insurance_verified_by?: string | null
           brand?: string | null
           color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
@@ -2599,6 +2624,11 @@ export type Database = {
         Update: {
           admin_notes?: string | null
           ai_verification?: Json | null
+          auto_insurance_doc_url?: string | null
+          auto_insurance_expires_at?: string | null
+          auto_insurance_verified?: boolean
+          auto_insurance_verified_at?: string | null
+          auto_insurance_verified_by?: string | null
           brand?: string | null
           color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
