@@ -107,6 +107,71 @@ export interface AvailableInstaller {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Types pour les missions créatives (graphiste / vidéaste)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type CreativeServiceType = "creation_graphique" | "video_publicitaire";
+
+export type CreativeMissionStatus =
+  | "accepted"
+  | "in_progress"
+  | "delivered"
+  | "revision_requested"
+  | "validated"
+  | "paid";
+
+export type CreativeMissionPayoutStatus = "pending" | "processing" | "transferred" | "failed";
+
+export interface CreativeMission {
+  id: string;
+  quote_id: string;
+  advertiser_id: string;
+  provider_id: string;
+  service_type: CreativeServiceType;
+  status: CreativeMissionStatus;
+  amount_cents: number;
+  platform_fee_cents: number;
+  provider_payout_cents: number;
+  deliverable_urls: string[];
+  deliverable_notes: string | null;
+  revision_note: string | null;
+  payout_status: CreativeMissionPayoutStatus;
+  stripe_transfer_id: string | null;
+  payout_transferred_at: string | null;
+  accepted_at: string;
+  delivered_at: string | null;
+  validated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  // Optionally joined
+  provider_name?: string | null;
+  advertiser_name?: string | null;
+}
+
+export const CREATIVE_STATUS_LABELS: Record<CreativeMissionStatus, string> = {
+  accepted: "Acceptée",
+  in_progress: "En cours",
+  delivered: "Livrée — en attente de validation",
+  revision_requested: "Révision demandée",
+  validated: "Validée",
+  paid: "Payée",
+};
+
+export const CREATIVE_STATUS_COLORS: Record<CreativeMissionStatus, string> = {
+  accepted: "text-blue-600 bg-blue-100 dark:text-blue-300 dark:bg-blue-900/30",
+  in_progress: "text-orange-600 bg-orange-100 dark:text-orange-300 dark:bg-orange-900/30",
+  delivered: "text-purple-600 bg-purple-100 dark:text-purple-300 dark:bg-purple-900/30",
+  revision_requested: "text-amber-600 bg-amber-100 dark:text-amber-300 dark:bg-amber-900/30",
+  validated: "text-green-600 bg-green-100 dark:text-green-300 dark:bg-green-900/30",
+  paid: "text-emerald-700 bg-emerald-100 dark:text-emerald-300 dark:bg-emerald-900/30",
+};
+
+export const CREATIVE_SERVICE_LABELS: Record<CreativeServiceType, string> = {
+  creation_graphique: "Création graphique",
+  video_publicitaire: "Vidéo publicitaire",
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // DTOs pour les Edge Functions
 // ─────────────────────────────────────────────────────────────────────────────
 

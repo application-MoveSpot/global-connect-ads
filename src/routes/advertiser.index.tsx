@@ -24,6 +24,7 @@ import { RouteError } from "@/components/app/RouteError";
 import { OnboardingModal } from "@/components/advertiser/OnboardingModal";
 import { getMyReferralStats } from "@/lib/referral/advertiser-referral.functions";
 import { AdvertiserReports } from "@/components/advertiser/AdvertiserReports";
+import { AdvertiserCreativeMissions } from "@/components/advertiser/AdvertiserCreativeMissions";
 import { AdvertiserChatWidget } from "@/components/advertiser/AdvertiserChatWidget";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import {
@@ -425,6 +426,8 @@ function AnnonceurDashboard() {
               <AnalyticsDashboard requests={requests} />
             </section>
           )}
+
+        {userId && <AdvertiserCreativeMissions userId={userId} />}
 
         <section className="mt-12">
           <AdvertiserReports />

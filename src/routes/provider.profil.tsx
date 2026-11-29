@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { RouteError } from "@/components/app/RouteError";
+import { PROVIDER_SERVICES } from "@/lib/providers/provider-services";
 
 export const Route = createFileRoute("/provider/profil")({
   head: () => ({
@@ -12,15 +13,6 @@ export const Route = createFileRoute("/provider/profil")({
   component: ProviderProfilPage,
   errorComponent: ({ error }: { error: Error }) => <RouteError error={error} />,
 });
-
-const SERVICES_OPTIONS = [
-  "pose_adhesif",
-  "pose_covering",
-  "pose_bache",
-  "depose",
-  "retouche",
-  "audit_visuel",
-] as const;
 
 function ProviderProfilPage() {
   const { t } = useTranslation();
@@ -39,6 +31,7 @@ function ProviderProfilPage() {
   const [pricingInfo, setPricingInfo] = useState("");
 
   const [poseLocationTypes, setPoseLocationTypes] = useState<string[]>([]);
+  const [showreelUrl, setShowreelUrl] = useState("");
 
   const [siret, setSiret] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -58,7 +51,7 @@ function ProviderProfilPage() {
       const { data: prof } = await supabase
         .from("provider_profiles")
         .select(
-          "user_id, full_name, company, email, phone, description, coverage_areas, services, pricing_info, siret, status, pose_location_types",
+          "user_id, full_name, company, email, phone, description, coverage_areas, services, pricing_info, siret, status, pose_location_types, showreel_url",
         )
         .eq("user_id", session.user.id)
         .maybeSingle();
@@ -80,6 +73,7 @@ function ProviderProfilPage() {
       setServices(Array.isArray(prof.services) ? (prof.services as string[]) : []);
       setPricingInfo(prof.pricing_info ?? "");
       setPoseLocationTypes(Array.isArray(prof.pose_location_types) ? prof.pose_location_types : []);
+      setShowreelUrl((prof as unknown as { showreel_url?: string | null }).showreel_url ?? "");
       setSiret(prof.siret);
       setStatus(prof.status);
       setPageLoading(false);
@@ -119,6 +113,7 @@ function ProviderProfilPage() {
         services,
         pricing_info: pricingInfo.trim() || null,
         pose_location_types: poseLocationTypes,
+        showreel_url: showreelUrl.trim() || null,
       })
       .eq("user_id", profileId);
 
@@ -212,23 +207,44 @@ function ProviderProfilPage() {
 
             <div>
               <label className="block text-sm font-medium mb-2">{t("profile.services")}</label>
-              <div className="grid grid-cols-2 gap-2">
-                {SERVICES_OPTIONS.map((s) => (
+              <div className="grid grid-cols-1 gap-2">
+                {PROVIDER_SERVICES.map((svc) => (
                   <button
-                    key={s}
+                    key={svc.key}
                     type="button"
-                    onClick={() => toggleService(s)}
-                    className={`rounded-lg border px-3 py-2 text-left text-sm transition ${
-                      services.includes(s)
+                    onClick={() => toggleService(svc.key)}
+                    className={`rounded-lg border px-3 py-2.5 text-left text-sm transition ${
+                      services.includes(svc.key)
                         ? "border-primary bg-primary/10 font-semibold"
                         : "border-border bg-input hover:border-primary/40"
                     }`}
                   >
-                    {t(`provider.inscription.service_${s}`, { defaultValue: s })}
+                    <span className="block font-medium">{svc.label}</span>
+                    <span className="text-xs text-muted-foreground font-normal">{svc.description}</span>
                   </button>
                 ))}
               </div>
             </div>
+
+            {/* Showreel / portfolio vidéo — visible uniquement pour créatifs */}
+            {(services.includes("video_publicitaire") || services.includes("creation_graphique")) && (
+              <div>
+                <label className="block text-sm font-medium mb-1.5">
+                  Showreel / portfolio en ligne{" "}
+                  <span className="font-normal text-muted-foreground">(optionnel)</span>
+                </label>
+                <input
+                  type="url"
+                  value={showreelUrl}
+                  onChange={(e) => setShowreelUrl(e.target.value)}
+                  placeholder="https://vimeo.com/votre-showreel"
+                  className="w-full rounded-lg bg-input border border-border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Lien Behance, Vimeo, Dribbble ou portfolio perso.
+                </p>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium mb-2">
