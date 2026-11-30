@@ -784,6 +784,19 @@ Deno.serve(async (req) => {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
+  // Auth guard — internal calls only
+  const incomingToken =
+    req.headers.get("x-internal-secret") ??
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  const validTokens = [SUPABASE_SERVICE_ROLE_KEY, INTERNAL_FUNCTION_SECRET].filter(Boolean);
+  if (!validTokens.includes(incomingToken)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   if (!SUPABASE_SERVICE_ROLE_KEY) {
     console.error("[send-welcome-sequence] SUPABASE_SERVICE_ROLE_KEY not configured");
     return new Response(JSON.stringify({ error: "service key not configured" }), {
