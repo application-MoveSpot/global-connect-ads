@@ -107,8 +107,8 @@ function AdminAuditPage() {
       const result = await exportAudit({ data: { dateFrom, dateTo } });
       setAuditData(result);
       toast.success(t("admin.audit.loaded"));
-    } catch (e: any) {
-      toast.error(e?.message ?? t("admin.audit.load_error"));
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : t("admin.audit.load_error"));
     } finally {
       setLoadingAudit(false);
     }
@@ -126,8 +126,8 @@ function AdminAuditPage() {
       const total = gps.flags.length + identity.flags.length;
       if (total === 0) toast.success(t("admin.audit.no_anomaly", { n: gps.analyzedPoints }));
       else toast.warning(t("admin.audit.anomalies_found", { total }));
-    } catch (e: any) {
-      toast.error(e?.message ?? t("admin.audit.detect_error"));
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : t("admin.audit.detect_error"));
     } finally {
       setLoadingFraud(false);
     }

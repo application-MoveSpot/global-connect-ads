@@ -61,8 +61,8 @@ export function BriefCreationForm() {
           search: { amount: dynamicPrice - result.current_balance },
         });
       }
-    } catch (error: any) {
-      toast.error(`Échec du paiement : ${error.message}`);
+    } catch (error: unknown) {
+      toast.error(`Échec du paiement : ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsProcessingPayment(false);
     }

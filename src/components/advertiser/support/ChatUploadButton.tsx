@@ -43,8 +43,8 @@ export function ChatUploadButton({ roomId, onUploadSuccess }: ChatUploadButtonPr
 
       // Passer path + type + name au parent pour insérer le message
       onUploadSuccess(data.path, file.type, file.name);
-    } catch (err: any) {
-      console.error("Erreur upload :", err.message);
+    } catch (err: unknown) {
+      console.error("Erreur upload :", err instanceof Error ? err.message : String(err));
       toast.error("Erreur lors de l'envoi du fichier.");
     } finally {
       setIsUploading(false);
