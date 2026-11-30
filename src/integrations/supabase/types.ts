@@ -89,7 +89,6 @@ export type Database = {
           creative_files: string[]
           days_count: number | null
           description: string
-          emplacement_support: string | null
           end_date: string
           id: string
           poseur_fee: number | null
@@ -112,7 +111,6 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description: string
-          emplacement_support?: string | null
           end_date: string
           id?: string
           poseur_fee?: number | null
@@ -135,7 +133,6 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description?: string
-          emplacement_support?: string | null
           end_date?: string
           id?: string
           poseur_fee?: number | null
@@ -628,7 +625,6 @@ export type Database = {
           depose_status: string | null
           depose_stripe_transfer_id: string | null
           email: string
-          emplacement_support: string | null
           end_date: string | null
           estimated_impressions_per_day: number | null
           id: string
@@ -700,7 +696,6 @@ export type Database = {
           depose_status?: string | null
           depose_stripe_transfer_id?: string | null
           email: string
-          emplacement_support?: string | null
           end_date?: string | null
           estimated_impressions_per_day?: number | null
           id?: string
@@ -772,7 +767,6 @@ export type Database = {
           depose_status?: string | null
           depose_stripe_transfer_id?: string | null
           email?: string
-          emplacement_support?: string | null
           end_date?: string | null
           estimated_impressions_per_day?: number | null
           id?: string
@@ -983,83 +977,6 @@ export type Database = {
           value?: string
         }
         Relationships: []
-      }
-      creative_missions: {
-        Row: {
-          accepted_at: string
-          advertiser_id: string
-          amount_cents: number
-          created_at: string
-          deliverable_notes: string | null
-          deliverable_urls: string[]
-          delivered_at: string | null
-          id: string
-          payout_status: string
-          payout_transferred_at: string | null
-          platform_fee_cents: number
-          provider_id: string
-          provider_payout_cents: number
-          quote_id: string
-          revision_note: string | null
-          service_type: string
-          status: string
-          stripe_transfer_id: string | null
-          updated_at: string
-          validated_at: string | null
-        }
-        Insert: {
-          accepted_at?: string
-          advertiser_id: string
-          amount_cents?: number
-          created_at?: string
-          deliverable_notes?: string | null
-          deliverable_urls?: string[]
-          delivered_at?: string | null
-          id?: string
-          payout_status?: string
-          payout_transferred_at?: string | null
-          platform_fee_cents?: number
-          provider_id: string
-          provider_payout_cents?: number
-          quote_id: string
-          revision_note?: string | null
-          service_type: string
-          status?: string
-          stripe_transfer_id?: string | null
-          updated_at?: string
-          validated_at?: string | null
-        }
-        Update: {
-          accepted_at?: string
-          advertiser_id?: string
-          amount_cents?: number
-          created_at?: string
-          deliverable_notes?: string | null
-          deliverable_urls?: string[]
-          delivered_at?: string | null
-          id?: string
-          payout_status?: string
-          payout_transferred_at?: string | null
-          platform_fee_cents?: number
-          provider_id?: string
-          provider_payout_cents?: number
-          quote_id?: string
-          revision_note?: string | null
-          service_type?: string
-          status?: string
-          stripe_transfer_id?: string | null
-          updated_at?: string
-          validated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "creative_missions_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "service_quotes"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       drivers: {
         Row: {
@@ -1706,11 +1623,6 @@ export type Database = {
           kind: string
           notes: string | null
           phone: string | null
-          rcpro_doc_url: string | null
-          rcpro_expires_at: string | null
-          rcpro_verified: boolean
-          rcpro_verified_at: string | null
-          rcpro_verified_by: string | null
           siret: string | null
           siret_denomination: string | null
           siret_verified_at: string | null
@@ -1738,11 +1650,6 @@ export type Database = {
           kind?: string
           notes?: string | null
           phone?: string | null
-          rcpro_doc_url?: string | null
-          rcpro_expires_at?: string | null
-          rcpro_verified?: boolean
-          rcpro_verified_at?: string | null
-          rcpro_verified_by?: string | null
           siret?: string | null
           siret_denomination?: string | null
           siret_verified_at?: string | null
@@ -1770,11 +1677,6 @@ export type Database = {
           kind?: string
           notes?: string | null
           phone?: string | null
-          rcpro_doc_url?: string | null
-          rcpro_expires_at?: string | null
-          rcpro_verified?: boolean
-          rcpro_verified_at?: string | null
-          rcpro_verified_by?: string | null
           siret?: string | null
           siret_denomination?: string | null
           siret_verified_at?: string | null
@@ -1916,9 +1818,6 @@ export type Database = {
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           stripe_subscription_period_end: string | null
-          showreel_url: string | null
-          stripe_connect_id: string | null
-          stripe_connect_onboarded: boolean
           stripe_subscription_status: string | null
           updated_at: string
           user_id: string
@@ -1950,9 +1849,6 @@ export type Database = {
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
-          showreel_url?: string | null
-          stripe_connect_id?: string | null
-          stripe_connect_onboarded?: boolean
           stripe_subscription_period_end?: string | null
           stripe_subscription_status?: string | null
           updated_at?: string
@@ -1985,9 +1881,6 @@ export type Database = {
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
-          showreel_url?: string | null
-          stripe_connect_id?: string | null
-          stripe_connect_onboarded?: boolean
           stripe_subscription_period_end?: string | null
           stripe_subscription_status?: string | null
           updated_at?: string
@@ -2564,11 +2457,6 @@ export type Database = {
         Row: {
           admin_notes: string | null
           ai_verification: Json | null
-          auto_insurance_doc_url: string | null
-          auto_insurance_expires_at: string | null
-          auto_insurance_verified: boolean
-          auto_insurance_verified_at: string | null
-          auto_insurance_verified_by: string | null
           brand: string | null
           color: string | null
           condition: Database["public"]["Enums"]["vehicle_condition"] | null
@@ -2594,11 +2482,6 @@ export type Database = {
         Insert: {
           admin_notes?: string | null
           ai_verification?: Json | null
-          auto_insurance_doc_url?: string | null
-          auto_insurance_expires_at?: string | null
-          auto_insurance_verified?: boolean
-          auto_insurance_verified_at?: string | null
-          auto_insurance_verified_by?: string | null
           brand?: string | null
           color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
@@ -2624,11 +2507,6 @@ export type Database = {
         Update: {
           admin_notes?: string | null
           ai_verification?: Json | null
-          auto_insurance_doc_url?: string | null
-          auto_insurance_expires_at?: string | null
-          auto_insurance_verified?: boolean
-          auto_insurance_verified_at?: string | null
-          auto_insurance_verified_by?: string | null
           brand?: string | null
           color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
