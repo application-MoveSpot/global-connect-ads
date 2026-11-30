@@ -87,8 +87,8 @@ function ImportPage() {
       if (r.errors.length === 0 && r.inserted > 0) {
         setTimeout(() => navigate({ to: "/owner/flotte" }), 1500);
       }
-    } catch (e: any) {
-      toast.error(e.message ?? t("owner.flotte.import.toast_error"));
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : t("owner.flotte.import.toast_error"));
     } finally {
       setLoading(false);
     }

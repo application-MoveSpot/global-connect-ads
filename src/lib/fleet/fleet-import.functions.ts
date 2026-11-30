@@ -35,7 +35,8 @@ export const importVehiclesCSV = createServerFn({ method: "POST" })
       throw new Error(`CSV invalide ligne ${parsed.errors[0].row}: ${parsed.errors[0].message}`);
     }
 
-    const rows: any[] = [];
+    type VehicleImportRow = { owner_id: string; name: string; type: string; format_publicitaire: string; price_per_day: number; condition: string; status: string; photos: never[] };
+    const rows: VehicleImportRow[] = [];
     const errors: { line: number; error: string }[] = [];
     parsed.data.forEach((raw: Record<string, string>, i: number) => {
       const r = RowSchema.safeParse(raw);

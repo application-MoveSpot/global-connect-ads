@@ -102,10 +102,11 @@ export const verifyWebsite = createServerFn({ method: "POST" })
         );
       }
       return { ok: true, url: url.toString(), https: true, status: res.status, title, warnings };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const isAbort = err instanceof Error && err.name === "AbortError";
       return {
         ok: false,
-        error: `Site inaccessible (${err?.name === "AbortError" ? "délai dépassé" : "réseau"}). Vérifiez l'URL.`,
+        error: `Site inaccessible (${isAbort ? "délai dépassé" : "réseau"}). Vérifiez l'URL.`,
       };
     }
   });

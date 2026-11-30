@@ -1015,8 +1015,8 @@ function AdminDashboard() {
                                   await reAnalyzeVehicle({ data: { vehicleId: v.id } });
                                   qc.invalidateQueries({ queryKey: ["admin-vehicles"] });
                                   toast.success(t("admin.ai_reanalyzed"));
-                                } catch (err: any) {
-                                  toast.error(err?.message ?? t("admin.ai_reanalyze_error"));
+                                } catch (err: unknown) {
+                                  toast.error(err instanceof Error ? err.message : t("admin.ai_reanalyze_error"));
                                 } finally {
                                   setReAnalyzeLoading((prev) => ({ ...prev, [v.id]: false }));
                                 }
@@ -2997,7 +2997,7 @@ function TabBtn({
 function Skeleton() {
   return (
     <div className="space-y-3">
-      {[0, 1, 2].map((i: any) => (
+      {[0, 1, 2].map((i: number) => (
         <div key={i} className="h-24 animate-pulse rounded-2xl border border-border bg-card" />
       ))}
     </div>
