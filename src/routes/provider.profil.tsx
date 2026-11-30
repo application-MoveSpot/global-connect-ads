@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,8 @@ function ProviderProfilPage() {
         return;
       }
 
-      const { data: prof } = await supabase
+      // showreel_url n'est pas encore dans les types générés : client non typé pour cette requête.
+      const { data: prof } = await (supabase as unknown as SupabaseClient)
         .from("provider_profiles")
         .select(
           "user_id, full_name, company, email, phone, description, coverage_areas, services, pricing_info, siret, status, pose_location_types, showreel_url",
@@ -114,7 +116,7 @@ function ProviderProfilPage() {
         pricing_info: pricingInfo.trim() || null,
         pose_location_types: poseLocationTypes,
         showreel_url: showreelUrl.trim() || null,
-      })
+      } as never)
       .eq("user_id", profileId);
 
     if (upErr) {

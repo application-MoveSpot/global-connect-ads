@@ -102,6 +102,25 @@ Deno.serve(async (req) => {
       prompt: customPrompt,
     } = await req.json();
 
+    // Un visuel ne peut être rattaché qu'à un brief de l'annonceur connecté.
+    if (briefId != null) {
+      const { data: ownBrief } =
+        typeof briefId === "string"
+          ? await supabase
+              .from("advertiser_briefs")
+              .select("id")
+              .eq("id", briefId)
+              .eq("advertiser_id", user.id)
+              .maybeSingle()
+          : { data: null };
+      if (!ownBrief) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     if (!["image", "jingle", "voiceover"].includes(type)) {
       return new Response(JSON.stringify({ error: "type must be 'image' or 'jingle'" }), {
         status: 400,

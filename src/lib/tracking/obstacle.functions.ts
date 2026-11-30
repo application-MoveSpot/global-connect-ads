@@ -244,7 +244,7 @@ export const adminGetObstaclePhotoUrls = createServerFn({ method: "POST" })
     for (const path of report.photo_paths) {
       const { data: signed } = await supabaseAdmin.storage
         .from("obstacle-reports")
-        .createSignedUrl(path, 3600);
+        .createSignedUrl(path, 300);
       if (signed?.signedUrl) urls.push(signed.signedUrl);
     }
     return { urls };

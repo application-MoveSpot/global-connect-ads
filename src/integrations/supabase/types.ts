@@ -421,6 +421,7 @@ export type Database = {
           currency: string
           failure_reason: string | null
           id: string
+          kind: string
           receipt_path: string | null
           reference: string
           reviewed_at: string | null
@@ -438,6 +439,7 @@ export type Database = {
           currency?: string
           failure_reason?: string | null
           id?: string
+          kind?: string
           receipt_path?: string | null
           reference: string
           reviewed_at?: string | null
@@ -455,6 +457,7 @@ export type Database = {
           currency?: string
           failure_reason?: string | null
           id?: string
+          kind?: string
           receipt_path?: string | null
           reference?: string
           reviewed_at?: string | null

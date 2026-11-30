@@ -60,6 +60,22 @@ export const acceptBriefProposal = createServerFn({ method: "POST" })
 
     if (!brief) throw new Error("Brief introuvable.");
     if (!proposal) throw new Error("Proposition introuvable.");
+    if (brief.advertiser_id !== userId) {
+      throw new Error("Seul l'annonceur du brief peut accepter une proposition.");
+    }
+    if (proposal.status !== "pending" && proposal.status !== "accepted") {
+      throw new Error("Cette proposition n'est plus disponible.");
+    }
+    // Le véhicule proposé doit appartenir au propriétaire qui a fait la proposition :
+    // on ne réserve jamais le véhicule de quelqu'un d'autre.
+    const { data: proposedVehicle } = await supabaseAdmin
+      .from("vehicles")
+      .select("id, owner_id")
+      .eq("id", proposal.vehicle_id)
+      .maybeSingle();
+    if (!proposedVehicle || proposedVehicle.owner_id !== proposal.owner_id) {
+      throw new Error("Le véhicule proposé n'appartient pas à l'auteur de la proposition.");
+    }
 
     // Idempotency: if already accepted, return existing campaign_request if any
     if (proposal.status === "accepted") {

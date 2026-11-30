@@ -5,6 +5,7 @@ import { getMapboxToken } from "@/lib/geo/mapbox.functions";
 import type { FleetPoint } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { MapConsentGate } from "@/components/app/MapConsentGate";
+import { htmlEscape } from "@/lib/security/csp";
 
 // ── Fallback Leaflet (aucune dépendance WebGL) ────────────────────────────────
 function FleetMapLeaflet({ points }: { points: FleetPoint[] }) {
@@ -53,8 +54,8 @@ function FleetMapLeaflet({ points }: { points: FleetPoint[] }) {
       for (const p of points) {
         L.marker([p.lat, p.lng], { icon })
           .bindPopup(
-            `<strong>${p.campaignName ?? t("fleet_map.popup_campaign")}</strong><br/>${p.company ?? ""}<br/>` +
-              `${new Date(p.recordedAt).toLocaleString(i18n.language)}`,
+            `<strong>${htmlEscape(p.campaignName ?? t("fleet_map.popup_campaign"))}</strong><br/>${htmlEscape(p.company ?? "")}<br/>` +
+              `${htmlEscape(new Date(p.recordedAt).toLocaleString(i18n.language))}`,
           )
           .addTo(map!);
         bounds.extend([p.lat, p.lng]);
@@ -235,7 +236,7 @@ function FleetMapMapboxCore({
           .setLngLat([p.lng, p.lat])
           .setPopup(
             new mapboxgl.Popup({ offset: 14 }).setHTML(
-              `<strong>${p.campaignName ?? t("fleet_map.popup_campaign")}</strong><br/>${p.company ?? ""}<br/>${new Date(p.recordedAt).toLocaleString(i18n.language)}`,
+              `<strong>${htmlEscape(p.campaignName ?? t("fleet_map.popup_campaign"))}</strong><br/>${htmlEscape(p.company ?? "")}<br/>${htmlEscape(new Date(p.recordedAt).toLocaleString(i18n.language))}`,
             ),
           )
           .addTo(map);

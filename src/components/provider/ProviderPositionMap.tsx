@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { htmlEscape } from "@/lib/security/csp";
 
 export type ProviderPosition = {
   id: string;
@@ -84,7 +85,7 @@ export function ProviderPositionMap({ positions }: { positions: ProviderPosition
 
         L.marker([last.lat, last.lng], { icon })
           .addTo(map!)
-          .bindPopup(`<strong>${name}</strong><br/>Dernière position : ${time}`);
+          .bindPopup(`<strong>${htmlEscape(name)}</strong><br/>Dernière position : ${htmlEscape(time)}`);
       }
 
       if (positions.length > 0) {

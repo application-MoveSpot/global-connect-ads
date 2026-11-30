@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 type Props = {
   campaignRequestId?: string | null;
   vehicleQuantity: number;
-  priceId?: string;
-  trialPeriodDays?: number;
+  priceId?: "campaign_vehicle_monthly";
   disabled?: boolean;
   className?: string;
   buttonLabel?: string;
@@ -19,7 +18,6 @@ export function CampaignTrialCheckout({
   campaignRequestId,
   vehicleQuantity,
   priceId = "campaign_vehicle_monthly",
-  trialPeriodDays = 14,
   disabled,
   className,
   buttonLabel,
@@ -38,7 +36,6 @@ export function CampaignTrialCheckout({
           priceId,
           vehicleQuantity,
           campaignRequestId: campaignRequestId ?? null,
-          trialPeriodDays,
           returnUrl: `${window.location.origin}/annonceur/essai-active`,
         },
       });

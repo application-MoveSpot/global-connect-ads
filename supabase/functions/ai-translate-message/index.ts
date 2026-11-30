@@ -36,11 +36,38 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const { message_id, message_text, target_lang } = (await req.json()) as {
+    const payload = (await req.json()) as {
       message_id: string;
       message_text: string;
       target_lang: "fr" | "en" | "ar";
     };
+    const { message_id, target_lang } = payload;
+    let message_text = payload.message_text;
+
+    if (target_lang && !["fr", "en", "ar"].includes(target_lang)) {
+      return new Response(JSON.stringify({ error: "target_lang invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Une traduction mise en cache est liée à un message que l'appelant peut lire
+    // (lecture avec ses droits) et c'est le texte enregistré qui est traduit,
+    // jamais un texte fourni dans la requête.
+    if (message_id) {
+      const { data: ownMessage } = await supabase
+        .from("messages")
+        .select("id, body")
+        .eq("id", message_id)
+        .maybeSingle();
+      if (!ownMessage) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      message_text = (ownMessage as { body: string }).body;
+    }
 
     if (!message_text || !target_lang) {
       return new Response(JSON.stringify({ error: "message_text and target_lang are required" }), {

@@ -95,7 +95,7 @@ serve(async (req: Request) => {
       `,
     });
 
-    console.log(`Reçu virement envoyé à ${email} (ref: ${reference})`);
+    console.log(`Reçu virement envoyé (ref: ${reference})`);
     return new Response(JSON.stringify({ success: true, data }), {
       status: 200,
       headers: { "Content-Type": "application/json" },

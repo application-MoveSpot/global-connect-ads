@@ -90,6 +90,20 @@ export const assignDriverToVehicle = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    // Le chauffeur doit appartenir à la même flotte que le véhicule.
+    if (data.driverId) {
+      const [vehicleRes, driverRes] = await Promise.all([
+        supabase.from("vehicles").select("owner_id").eq("id", data.vehicleId).maybeSingle(),
+        supabase.from("drivers").select("owner_id").eq("id", data.driverId).maybeSingle(),
+      ]);
+      if (
+        !vehicleRes.data ||
+        !driverRes.data ||
+        vehicleRes.data.owner_id !== driverRes.data.owner_id
+      ) {
+        throw new Error("Ce chauffeur n'appartient pas à votre flotte.");
+      }
+    }
     const { error } = await supabase
       .from("vehicles")
       .update({ driver_id: data.driverId })

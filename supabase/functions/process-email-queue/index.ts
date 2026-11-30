@@ -31,6 +31,24 @@ Deno.serve(async (req) => {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
+  // Traitement réservé aux appels internes (planificateur) : clé de service ou secret dédié.
+  const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const cronHeader = req.headers.get("x-cron-secret") ?? req.headers.get("x-internal-secret") ?? "";
+  const allowedTokens = [
+    SUPABASE_SERVICE_ROLE_KEY,
+    Deno.env.get("CRON_SECRET") ?? "",
+    Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "",
+  ].filter(Boolean);
+  const authorized =
+    (!!bearer && allowedTokens.includes(bearer)) ||
+    (!!cronHeader && allowedTokens.includes(cronHeader));
+  if (!authorized) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY not configured");
     return new Response(JSON.stringify({ error: "RESEND_API_KEY not set" }), {

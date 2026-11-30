@@ -250,6 +250,10 @@ export const reportInstallationImpossible = createServerFn({ method: "POST" })
     if (existing?.claimed_by && existing.claimed_by !== context.userId) {
       throw new Error("Cette mission appartient à un autre poseur.");
     }
+    // Seul le poseur qui a pris la mission peut la déclarer impossible.
+    if (existing?.claimed_by !== context.userId) {
+      throw new Error("Prenez d'abord cette mission avant de signaler une pose impossible.");
+    }
 
     const { error } = await supabaseAdmin
       .from("campaign_requests")
@@ -435,6 +439,10 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
 
     type DeposePhotosJson = { claimed_by?: string; claimed_at?: string };
     const existing = campaign.depose_photos as DeposePhotosJson | null;
+    // Une mission prise par un poseur ne peut être complétée que par lui (ou un admin).
+    if (!isAdmin && existing?.claimed_by && existing.claimed_by !== context.userId) {
+      throw new Error("Cette mission de dépose appartient à un autre poseur.");
+    }
 
     const { error } = await supabaseAdmin
       .from("campaign_requests")
@@ -507,6 +515,10 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
 
     // Preserve claimed_by from existing JSONB
     const existing = campaign.installation_photos as InstallationPhotosJson | null;
+    // Une mission prise par un poseur ne peut être complétée que par lui (ou un admin).
+    if (!isAdmin && existing?.claimed_by && existing.claimed_by !== context.userId) {
+      throw new Error("Cette mission appartient à un autre poseur.");
+    }
 
     const { error } = await supabaseAdmin
       .from("campaign_requests")

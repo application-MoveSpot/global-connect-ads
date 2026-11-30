@@ -698,7 +698,7 @@ function NewBriefPage() {
           zone_polygon: zonePolygon ? (polygonToEwkt(zonePolygon.coordinates) as never) : null,
           zone_area_km2: zonePolygon?.areaKm2 ?? null,
           ad_format: adFormat ?? null,
-          emplacement_support: emplacementSupport ?? null,
+          emplacement_support: (emplacementSupport ?? null) as never,
         },
       ])
       .select("id")

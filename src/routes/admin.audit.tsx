@@ -13,6 +13,7 @@ import {
 import { AppHeader } from "@/components/app/AppHeader";
 import { RouteError } from "@/components/app/RouteError";
 import { toast } from "sonner";
+import { neutralizeCsvCell } from "@/lib/security/csv";
 import { AlertTriangle, Download, FileText, Loader2, Shield, ShieldAlert } from "lucide-react";
 
 export const Route = createFileRoute("/admin/audit")({
@@ -34,7 +35,7 @@ function toCSV(rows: Record<string, unknown>[]): string {
     ...rows.map((r) =>
       headers
         .map((h) => {
-          const v = r[h];
+          const v = neutralizeCsvCell(r[h]);
           if (v === null || v === undefined) return "";
           const s = String(v).replace(/"/g, '""');
           return s.includes(";") || s.includes('"') || s.includes("\n") ? `"${s}"` : s;

@@ -488,7 +488,7 @@ async function enqueueWelcomeEmail(
     return false;
   }
 
-  console.log(`[send-welcome-sequence] queued ${templateName} → ${recipientEmail} (key=${idempotencyKey})`);
+  console.log(`[send-welcome-sequence] queued ${templateName} (key=${idempotencyKey})`);
   return true;
 }
 
@@ -809,6 +809,27 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // ── Authentification de l'appelant ────────────────────────────────────────
+  // Appels internes : clé de service ou secret interne. Sinon, un utilisateur connecté
+  // ne peut déclencher que son propre e-mail de bienvenue.
+  const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const internalHeader = req.headers.get("x-internal-secret") ?? "";
+  const internalTokens = [SUPABASE_SERVICE_ROLE_KEY, INTERNAL_FUNCTION_SECRET].filter(Boolean);
+  const isInternalCaller =
+    (!!bearer && internalTokens.includes(bearer)) ||
+    (!!internalHeader && internalTokens.includes(internalHeader));
+  let callerUserId: string | null = null;
+  if (!isInternalCaller && bearer) {
+    const { data: callerData } = await supabase.auth.getUser(bearer);
+    callerUserId = callerData?.user?.id ?? null;
+  }
+  if (!isInternalCaller && !callerUserId) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -826,6 +847,12 @@ Deno.serve(async (req) => {
   };
 
   if (emailType === "welcome" && typeof userId === "string" && typeof role === "string") {
+    if (!isInternalCaller && callerUserId !== userId) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     if (role !== "advertiser" && role !== "vehicle_owner") {
       return new Response(JSON.stringify({ ok: true, skipped: "unsupported_role" }), {
         status: 200,
@@ -833,6 +860,14 @@ Deno.serve(async (req) => {
       });
     }
     return await handleWelcome(supabase, userId, role as "advertiser" | "vehicle_owner");
+  }
+
+  // Les envois groupés sont réservés aux appels internes.
+  if (!isInternalCaller) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   if (emailType === "batch-followup") {

@@ -246,6 +246,13 @@
       "when": 1795477363539,
       "tag": "0034_extend_incident_report_evidence_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796007202728,
+      "tag": "0035_security_protect_status_fields",
+      "breakpoints": true
     }
   ]
 }

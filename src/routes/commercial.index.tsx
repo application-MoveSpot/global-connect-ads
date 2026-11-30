@@ -14,6 +14,7 @@ import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
 import { NetworkErrorBanner } from "@/components/app/NetworkErrorBanner";
 import { supabase } from "@/integrations/supabase/client";
+import { htmlEscape } from "@/lib/security/csp";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import {
   Copy,
@@ -204,8 +205,8 @@ function CommercialDashboard() {
         .map(
           (c: CommercialCampaign) => `<tr>
           <td>${new Date(c.created_at).toLocaleDateString(i18n.language)}</td>
-          <td>${c.company ?? "—"}</td>
-          <td>${c.spot_name ?? "—"}</td>
+          <td>${htmlEscape(c.company ?? "—")}</td>
+          <td>${htmlEscape(c.spot_name ?? "—")}</td>
           <td style="text-align:right">${c.total_price != null ? fmt(c.total_price * 100) : "—"}</td>
           <td style="text-align:right">${c.commission_amount_cents != null ? fmt(c.commission_amount_cents) : "—"}</td>
           <td style="text-align:center">${c.commission_paid_at ? "✓" : "—"}</td>
@@ -213,7 +214,7 @@ function CommercialDashboard() {
         )
         .join("");
 
-      const html = `<!DOCTYPE html><html lang="${i18n.language}"><head><meta charset="UTF-8">
+      const html = `<!DOCTYPE html><html lang="${htmlEscape(i18n.language)}"><head><meta charset="UTF-8">
 <title>Relevé commissions — ${monthName}</title>
 <style>
   body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:32px}
@@ -229,8 +230,8 @@ function CommercialDashboard() {
 </style></head><body>
 <h1>Relevé de commissions — ${monthName}</h1>
 <div class="meta">
-  ${p.full_name}${p.company ? ` · ${p.company}` : ""}${p.siret ? ` · SIRET : ${p.siret}` : ""}${p.legal_address ? `<br>${p.legal_address}` : ""}<br>
-  Code parrainage : <strong>${p.referral_code}</strong><br>
+  ${htmlEscape(p.full_name ?? "")}${p.company ? ` · ${htmlEscape(p.company)}` : ""}${p.siret ? ` · SIRET : ${htmlEscape(p.siret)}` : ""}${p.legal_address ? `<br>${htmlEscape(p.legal_address)}` : ""}<br>
+  Code parrainage : <strong>${htmlEscape(p.referral_code ?? "")}</strong><br>
   Taux de commission : ${Math.round(p.commission_rate * 100)} %
 </div>
 ${

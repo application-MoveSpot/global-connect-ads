@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
   // ── Vérifier que la campagne est active ───────────────────────────────────
   const { data: campaign, error: campaignErr } = await admin
     .from("campaign_requests")
-    .select("id, pm_status, advertiser_id, owner_id")
+    .select("id, pm_status, advertiser_id, owner_id, vehicle_id")
     .eq("id", campaign_request_id)
     .maybeSingle();
 
@@ -99,6 +99,11 @@ Deno.serve(async (req: Request) => {
       },
       409,
     );
+  }
+
+  // ── La campagne doit porter sur ce véhicule ───────────────────────────────
+  if (campaign.vehicle_id !== vehicle_id) {
+    return json({ error: "Forbidden: this campaign is not linked to this vehicle" }, 403);
   }
 
   // ── Vérifier que le véhicule existe ─────────────────────────────────────────

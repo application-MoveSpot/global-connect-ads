@@ -78,7 +78,7 @@ serve(async (req: Request) => {
       `,
     });
 
-    console.log(`Rappel Stripe Connect envoyé à ${email} (owner_id: ${owner_id})`);
+    console.log(`Rappel Stripe Connect envoyé (owner_id: ${owner_id})`);
     return new Response(JSON.stringify({ success: true, data }), {
       status: 200,
       headers: { "Content-Type": "application/json" },

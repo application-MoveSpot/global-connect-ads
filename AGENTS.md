@@ -21,7 +21,7 @@
 
 - Covering editor corners support pointer dragging and pixel keyboard nudging; normalize reverse winding before saving but reject crossed polygons, so users can refine door edges without weakening projection validation.
 
-- Booking availability uses the dates-only `get_vehicle_booked_periods` RPC with explicit execution grants; never broaden campaign row read policies for availability, because those rows contain private contact and financial data.
+- Booking availability uses the dates-only `get_vehicle_booked_periods` RPC, executable by signed-in users only and limited to approved vehicles; visitors see an unblocked calendar and overlaps are refused at submission. Never broaden campaign row read policies for availability, because those rows contain private contact and financial data.
 
 - AI image analysis must inline trusted Cloud Storage image bytes with their actual MIME type, rather than sending signed URLs to providers, because crawler restrictions can reject otherwise accessible photos.
 
@@ -30,6 +30,14 @@
 - `vehicles.owner_id` references `owner_profiles.id`, never `auth.users.id`: queries that scope vehicles to their owner must resolve the profile first with `getOwnerProfileId()` from `src/lib/fleet/owner-profile.ts`, because filtering on the authenticated id silently returns no rows. `vehicle_positions.owner_id` is the opposite — it stores the authenticated id, so position inserts keep `auth.uid()`.
 
 - Provider plan prices and trial length live in `src/lib/providers/provider-plans.ts`; public installer pages (`/devenir-poseur`) import them and the `setup-fee.ts` constants instead of restating amounts, so marketing copy cannot drift from what is charged.
+
+- Approval, certification, subscription and payout fields (`status`, `certification_status`, `stripe_*`, `admin_notes`, proposal acceptance) are guarded by `*_a_protect_fields` BEFORE triggers that let only service_role or an admin change them; app code writes them through `supabaseAdmin` after verifying the caller, never through the user client, because RLS alone cannot restrict columns.
+- `bank_transfer_requests.kind` separates user top-up declarations (`topup`) from server-created payouts (`payout`); payout processing reads `kind = 'payout'` only, so a user-created row can never trigger a transfer.
+- A server function that takes a campaign, vehicle, proposal, brief or storage path from the request must bind it to the caller (owner profile, advertiser id, claimant, own folder) before any `supabaseAdmin` read or write, because the admin client bypasses RLS.
+- Payment return URLs pass through `safeReturnUrl` and in-app redirect params through `safeInternalPath` (`src/lib/security/safe-return-url.ts`); trial lengths, plan ids and billed quantities for a bound campaign are decided server-side, never read from the request.
+- User text placed in map popups, printed HTML or e-mail HTML is escaped (`htmlEscape`, `esc` in edge functions), and CSV exports go through `src/lib/security/csv.ts`, to block script and spreadsheet-formula injection.
+- Browser-supplied chat history reaches the model as one user message built by `foldHistoryIntoUserMessage`, never as assistant turns; server-side fetches of user URLs go through `parsePublicHttpsUrl` with manual redirects.
+- Run targeted test files, never the whole `npm test`, in a sandbox that holds backend secrets: the integration suites write to the live database (e.g. `unknown-job-integration-test` rows in `admin_cron_logs`).
 
 ## Règle absolue — témoignages et avis utilisateurs
 

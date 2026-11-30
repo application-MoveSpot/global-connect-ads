@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/dialog";
 import { Truck, Users, Activity, Euro, Plus, Trash2, Pencil, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { htmlEscape } from "@/lib/security/csp";
 import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
 
@@ -206,7 +207,7 @@ function FleetPage() {
             .setLngLat([p.lng, p.lat])
             .setPopup(
               new mgl.Popup({ offset: 16 }).setHTML(
-                `<strong>${label}</strong><br/>${new Date(p.recorded_at).toLocaleTimeString(dateLocale)}`,
+                `<strong>${htmlEscape(label)}</strong><br/>${htmlEscape(new Date(p.recorded_at).toLocaleTimeString(dateLocale))}`,
               ),
             )
             .addTo(map);
@@ -215,7 +216,7 @@ function FleetPage() {
           m.setLngLat([p.lng, p.lat]);
           m.setPopup(
             new mgl.Popup({ offset: 16 }).setHTML(
-              `<strong>${label}</strong><br/>${new Date(p.recorded_at).toLocaleTimeString(dateLocale)}`,
+              `<strong>${htmlEscape(label)}</strong><br/>${htmlEscape(new Date(p.recorded_at).toLocaleTimeString(dateLocale))}`,
             ),
           );
         }

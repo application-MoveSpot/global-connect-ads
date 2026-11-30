@@ -2,11 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { captureServerException, withSentryCapture } from "@/lib/sentry.server";
+import { safeReturnUrl } from "@/lib/security/safe-return-url";
+import { PROVIDER_PLANS, PROVIDER_TRIAL_DAYS } from "@/lib/providers/provider-plans";
+
+// Essai gratuit des abonnements campagne : fixé côté serveur, jamais lu depuis la requête.
+const CAMPAIGN_TRIAL_DAYS = 14;
+const CAMPAIGN_PRICE_IDS = ["campaign_vehicle_monthly"] as const;
+const PROVIDER_PRICE_IDS = PROVIDER_PLANS.map((p) => p.id) as [string, ...string[]];
 
 // ================== ADVERTISER — Wallet top-up via Stripe Checkout ==================
 const TopupInput = z.object({
   amountEuros: z.number().min(10).max(50000),
-  returnUrl: z.string().url(),
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/advertiser/portefeuille")),
   environment: z.enum(["sandbox", "live"]).optional(),
   campaignBriefId: z.string().uuid().nullable().optional(),
   billingCountry: z.string().min(2).max(2).optional(),
@@ -160,7 +170,12 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
   });
 
 // ================== OWNER — Stripe Connect Express onboarding ==================
-const OnboardingInput = z.object({ returnUrl: z.string().url() });
+const OnboardingInput = z.object({
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/owner")),
+});
 
 export const createConnectOnboardingLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -363,11 +378,13 @@ export const transferToOwner = createServerFn({ method: "POST" })
 // Équivalent applicatif du payload Make/Stripe : mode subscription, quantité = nb de véhicules,
 // essai gratuit de 14 jours, metadata campagne. Checkout intégré (pas de redirection).
 const SubscriptionInput = z.object({
-  priceId: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+  priceId: z.enum(CAMPAIGN_PRICE_IDS),
   vehicleQuantity: z.number().int().min(1).max(500),
   campaignRequestId: z.string().uuid().nullable().optional(),
-  trialPeriodDays: z.number().int().min(0).max(60).default(14),
-  returnUrl: z.string().url(),
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/advertiser")),
   environment: z.enum(["sandbox", "live"]).optional(),
   billingCountry: z.string().min(2).max(2).optional(),
   billingPostalCode: z.string().max(12).optional(),
@@ -381,6 +398,21 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
     try {
+      // Une campagne ne peut être abonnée que par son annonceur, et couvre un seul véhicule :
+      // la quantité facturée ne dépend alors pas de la requête.
+      let vehicleQuantity = data.vehicleQuantity;
+      if (data.campaignRequestId) {
+        const { data: ownCampaign } = await supabase
+          .from("campaign_requests")
+          .select("id, user_id")
+          .eq("id", data.campaignRequestId)
+          .maybeSingle();
+        if (!ownCampaign || ownCampaign.user_id !== userId) {
+          return { error: "Campagne introuvable ou accès non autorisé." };
+        }
+        vehicleQuantity = 1;
+      }
+
       const stripe = createStripeClient();
       const { data: userRow } = await supabase.auth.getUser();
       const email = userRow.user?.email ?? undefined;
@@ -433,8 +465,8 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
         kind: "campaign_subscription",
         userId,
         user_id: userId,
-        vehicle_quantity: String(data.vehicleQuantity),
-        is_free_trial: data.trialPeriodDays > 0 ? "true" : "false",
+        vehicle_quantity: String(vehicleQuantity),
+        is_free_trial: "true",
         tax_treatment: tax.description,
         tax_mention: tax.invoiceMention,
         tax_rate: String(tax.rate),
@@ -449,10 +481,10 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
         success_url: successUrl,
         cancel_url: data.returnUrl,
         customer: customerId,
-        line_items: [{ price: price.id, quantity: data.vehicleQuantity }],
+        line_items: [{ price: price.id, quantity: vehicleQuantity }],
         metadata: meta,
         subscription_data: {
-          ...(data.trialPeriodDays > 0 ? { trial_period_days: data.trialPeriodDays } : {}),
+          trial_period_days: CAMPAIGN_TRIAL_DAYS,
           metadata: meta,
         },
       } as Record<string, unknown>;
@@ -481,12 +513,11 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
 
 // ================== PRESTATAIRE — Abonnement mensuel (provider_starter / standard / pro) ==================
 const ProviderSubscriptionInput = z.object({
-  priceId: z
+  priceId: z.enum(PROVIDER_PRICE_IDS).default("provider_standard"),
+  returnUrl: z
     .string()
-    .regex(/^[a-zA-Z0-9_-]+$/)
-    .default("provider_standard"),
-  returnUrl: z.string().url(),
-  trialPeriodDays: z.number().int().min(0).max(30).default(14),
+    .url()
+    .transform((u) => safeReturnUrl(u, "/provider")),
 });
 
 export const createProviderSubscriptionCheckout = createServerFn({ method: "POST" })
@@ -532,6 +563,15 @@ export const createProviderSubscriptionCheckout = createServerFn({ method: "POST
 
       // Sauvegarde le customer ID dans le profil prestataire
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      // L'essai gratuit est accordé une seule fois, à la première souscription.
+      const { data: providerRow } = await supabaseAdmin
+        .from("provider_profiles")
+        .select("stripe_subscription_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!providerRow) return { error: "Profil prestataire introuvable." };
+      const trialDays = providerRow.stripe_subscription_id ? 0 : PROVIDER_TRIAL_DAYS;
+
       await supabaseAdmin
         .from("provider_profiles")
         .update({ stripe_customer_id: customerId } as never)
@@ -560,7 +600,7 @@ export const createProviderSubscriptionCheckout = createServerFn({ method: "POST
         line_items: [{ price: price.id, quantity: 1 }],
         metadata: meta,
         subscription_data: {
-          ...(data.trialPeriodDays > 0 ? { trial_period_days: data.trialPeriodDays } : {}),
+          ...(trialDays > 0 ? { trial_period_days: trialDays } : {}),
           metadata: meta,
         },
       } as Record<string, unknown>;
@@ -585,11 +625,11 @@ export const createProviderSubscriptionCheckout = createServerFn({ method: "POST
 
 // ================== PARTENAIRE — Abonnement mensuel (partner_monthly) ==================
 const PartnerSubscriptionInput = z.object({
-  priceId: z
+  priceId: z.literal("partner_monthly").default("partner_monthly"),
+  returnUrl: z
     .string()
-    .regex(/^[a-zA-Z0-9_-]+$/)
-    .default("partner_monthly"),
-  returnUrl: z.string().url(),
+    .url()
+    .transform((u) => safeReturnUrl(u, "/partner")),
 });
 
 export const createPartnerSubscriptionCheckout = createServerFn({ method: "POST" })
@@ -731,7 +771,13 @@ export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST"
             : null,
         } as never;
         if (campaignRequestId) {
-          await supabaseAdmin.from("campaign_requests").update(patch).eq("id", campaignRequestId);
+          // La session porte un identifiant choisi à la création : on ne met à jour
+          // que la campagne de l'annonceur qui vérifie la session.
+          await supabaseAdmin
+            .from("campaign_requests")
+            .update(patch)
+            .eq("id", campaignRequestId)
+            .eq("user_id", userId);
         }
       }
 

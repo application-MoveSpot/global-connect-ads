@@ -32,7 +32,16 @@ export default defineTool({
       .select("user_id, company, coverage_areas, description, services, pricing_info, website")
       .limit(Math.min(Math.max(limit ?? 20, 1), 100));
 
-    if (query) request = request.or(`company.ilike.%${query}%,description.ilike.%${query}%`);
+    // Le texte recherché ne garde que lettres, chiffres, espaces et tirets : il ne peut
+    // donc pas modifier la syntaxe du filtre.
+    const safeQuery = (query ?? "")
+      .replace(/[^\p{L}\p{N} -]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 80);
+    if (safeQuery) {
+      request = request.or(`company.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`);
+    }
     if (service) request = request.contains("services", [service]);
 
     const { data, error } = await request;

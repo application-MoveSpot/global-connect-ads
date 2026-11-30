@@ -15,6 +15,7 @@ import { LogoLink } from "@/components/app/LogoLink";
 import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { RouteError } from "@/components/app/RouteError";
 import { resolveReferralCode } from "@/lib/commercial/commercial.functions";
+import { safeInternalPath } from "@/lib/security/safe-return-url";
 import { resolveAdvertiserInviteCode } from "@/lib/referral/advertiser-referral.functions";
 import { sendAdvertiserWelcomeEmail } from "@/lib/email/email.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
@@ -32,7 +33,8 @@ export const Route = createFileRoute("/advertiser/inscription")({
     ],
   }),
   validateSearch: (s: Record<string, unknown>): Search => ({
-    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+    // Uniquement un chemin interne : jamais une adresse externe.
+    redirect: safeInternalPath(s.redirect),
     ref: typeof s.ref === "string" ? s.ref.toUpperCase() : undefined,
     invite: typeof s.invite === "string" ? s.invite.toUpperCase() : undefined,
     mode: s.mode === "signin" || s.mode === "signup" ? s.mode : undefined,
@@ -105,16 +107,19 @@ function AnnonceurInscription() {
   }, [ref]);
 
   useEffect(() => {
-    if (invite) {
-      resolveInviteFn({ data: { code: invite } }).then((res: any) => {
-        if (res.ok) {
-          setInviteAdvertiserId(res.advertiserId);
-          setInviterName(res.name);
-        }
-      });
+    // Le code d'invitation est résolu une fois connecté (étape profil).
+    if (invite && step === "profile") {
+      resolveInviteFn({ data: { code: invite } })
+        .then((res: any) => {
+          if (res.ok) {
+            setInviteAdvertiserId(res.advertiserId);
+            setInviterName(res.name);
+          }
+        })
+        .catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [invite]);
+  }, [invite, step]);
 
   useEffect(() => {
     (async () => {

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { safeReturnUrl } from "@/lib/security/safe-return-url";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type PayeeKind = "driver" | "installer" | "both";
@@ -109,7 +110,12 @@ export const createPayeeProfile = createServerFn({ method: "POST" })
   });
 
 // ================== Stripe Connect Express (chauffeurs / poseurs) ==================
-const OnboardingInput = z.object({ returnUrl: z.string().url() });
+const OnboardingInput = z.object({
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/driver/espace")),
+});
 
 export const createPayeeOnboardingLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

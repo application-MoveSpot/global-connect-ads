@@ -71,6 +71,21 @@ function isWithinDailyWindow(
   return t >= dailyStartTime && t <= dailyEndTime;
 }
 
+// Une position ne peut être rattachée qu'à une campagne qui porte sur ce véhicule :
+// sinon l'appelant écrirait des métriques ou des alertes sur la campagne d'un autre.
+async function loadCampaignForVehicle(campaignRequestId: string, vehicleId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: cr } = await supabaseAdmin
+    .from("campaign_requests")
+    .select("vehicle_id, daily_start_time, daily_end_time, timezone")
+    .eq("id", campaignRequestId)
+    .maybeSingle();
+  if (!cr || cr.vehicle_id !== vehicleId) {
+    throw new Error("Cette campagne n'est pas rattachée à ce véhicule.");
+  }
+  return cr;
+}
+
 const PositionSchema = z.object({
   vehicleId: z.string().uuid(),
   campaignRequestId: z.string().uuid().nullable().optional(),
@@ -97,11 +112,7 @@ export const pushPosition = createServerFn({ method: "POST" })
     // campagne que si l'heure courante est dans la plage horaire déclarée.
     let campaignRequestId = data.campaignRequestId ?? null;
     if (campaignRequestId) {
-      const { data: cr } = await supabase
-        .from("campaign_requests")
-        .select("daily_start_time, daily_end_time, timezone")
-        .eq("id", campaignRequestId)
-        .maybeSingle();
+      const cr = await loadCampaignForVehicle(campaignRequestId, data.vehicleId);
       if (
         !isWithinDailyWindow(
           new Date().toISOString(),
@@ -166,12 +177,12 @@ export const pushPositionBatch = createServerFn({ method: "POST" })
       timezone: string;
     } | null = null;
     if (data.campaignRequestId) {
-      const { data: cr } = await supabase
-        .from("campaign_requests")
-        .select("daily_start_time, daily_end_time, timezone")
-        .eq("id", data.campaignRequestId)
-        .maybeSingle();
-      campaignWindow = cr ? { ...cr, timezone: cr.timezone ?? "Europe/Paris" } : null;
+      const cr = await loadCampaignForVehicle(data.campaignRequestId, data.vehicleId);
+      campaignWindow = {
+        daily_start_time: cr.daily_start_time,
+        daily_end_time: cr.daily_end_time,
+        timezone: cr.timezone ?? "Europe/Paris",
+      };
     }
 
     const rows = data.points.map((p: any) => {

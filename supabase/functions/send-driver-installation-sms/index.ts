@@ -168,7 +168,7 @@ Deno.serve(async (req: Request) => {
     }
 
     console.log(
-      `send-driver-installation-sms: SMS envoyé au chauffeur ${driver.full_name} (${driver.phone}) pour mission ${mission_id}`
+      `send-driver-installation-sms: SMS envoyé pour la mission ${mission_id}`
     );
 
     return new Response(

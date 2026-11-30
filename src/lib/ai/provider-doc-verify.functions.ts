@@ -127,6 +127,13 @@ export const verifyProviderDocs = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof INPUT>) => INPUT.parse(d))
   .handler(async ({ data, context }): Promise<DocVerifyResult> => {
     const { userId } = context;
+    // Chaque prestataire ne fait vérifier que ses propres documents (dossier à son identifiant).
+    const ownPrefix = `${userId}/`;
+    for (const path of [data.kbisPath, data.rcProPath, data.ribPath, data.idDocPath]) {
+      if (path && (!path.startsWith(ownPrefix) || path.includes(".."))) {
+        throw new Error("Document non autorisé.");
+      }
+    }
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;
     if (!apiKey) throw new Error("Clé IA manquante — vérification indisponible.");
 

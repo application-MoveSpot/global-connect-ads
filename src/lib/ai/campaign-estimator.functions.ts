@@ -1,3 +1,4 @@
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
@@ -104,6 +105,7 @@ const FALLBACK: EstimateOutput = {
 };
 
 export const estimateCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((d: z.infer<typeof Input>) => Input.parse(d))
   .handler(
     async ({

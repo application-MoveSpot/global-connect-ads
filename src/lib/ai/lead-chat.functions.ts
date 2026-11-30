@@ -4,6 +4,7 @@ import { generateText } from "ai";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
+import { foldHistoryIntoUserMessage } from "./untrusted-history";
 
 const MessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -11,7 +12,11 @@ const MessageSchema = z.object({
 });
 
 const LeadChatInput = z.object({
-  messages: z.array(MessageSchema).max(40),
+  messages: z
+    .array(MessageSchema)
+    .min(1)
+    .max(40)
+    .refine((list) => list[list.length - 1]?.role === "user", "Dernier message invalide"),
 });
 
 export type LeadData = {
@@ -117,10 +122,9 @@ export const sendLeadChatMessage = createServerFn({ method: "POST" })
       ({ text } = await generateText({
         model,
         system: SYSTEM_PROMPT,
-        messages: data.messages.map((m: z.infer<typeof MessageSchema>) => ({
-          role: m.role,
-          content: m.content,
-        })),
+        // L'historique vient du navigateur : il est transmis comme une transcription dans
+        // un seul message « utilisateur », jamais comme d'anciennes réponses du modèle.
+        messages: [{ role: "user", content: foldHistoryIntoUserMessage(data.messages) }],
         temperature: 0.6,
         maxOutputTokens: 400,
       }));

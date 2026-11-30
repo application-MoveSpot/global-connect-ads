@@ -35,6 +35,10 @@ type DateConflict = {
 
 async function loadBookedPeriods(vehicleId: string): Promise<BookedPeriod[]> {
   // Only dates leave the database; no campaign rows or sensitive fields are read.
+  // Availability is shown to signed-in users only; visitors see the calendar without
+  // blocked dates and any overlap is refused when the request is submitted.
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) return [];
   const { data, error } = await supabase.rpc("get_vehicle_booked_periods", {
     p_vehicle_id: vehicleId,
   });

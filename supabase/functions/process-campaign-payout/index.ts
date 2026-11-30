@@ -199,6 +199,7 @@ Deno.serve(async (req: Request) => {
         currency:           "eur",
         reference:          `MoveSpot — virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
         status:             "pending",
+        kind:               "payout",
       })
       .select("id")
       .single();

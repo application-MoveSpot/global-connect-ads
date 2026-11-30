@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getOwnerProfileId } from "@/lib/fleet/owner-profile";
 
 /** Owner accepts or rejects a campaign request. Updates the DB and notifies the advertiser. */
 export const respondToCampaignRequest = createServerFn({ method: "POST" })
@@ -28,10 +29,15 @@ export const respondToCampaignRequest = createServerFn({ method: "POST" })
     if (!campaign) return { ok: false, error: "not_found" };
 
     // Confirm the requesting owner actually owns the vehicle on this campaign
+    // (vehicles.owner_id référence owner_profiles.id : un véhicule approuvé est lisible
+    // par tous, il faut donc comparer explicitement avec le profil de l'appelant.)
+    const ownerProfileId = await getOwnerProfileId(supabase, context.userId);
+    if (!ownerProfileId || !campaign.vehicle_id) return { ok: false, error: "forbidden" };
     const { data: vehicle } = await supabase
       .from("vehicles")
       .select("id")
       .eq("id", campaign.vehicle_id as string)
+      .eq("owner_id", ownerProfileId)
       .maybeSingle();
     if (!vehicle) return { ok: false, error: "forbidden" };
 

@@ -117,7 +117,7 @@ export const listBankTransfersForAdmin = createServerFn({ method: "GET" })
         if (!row.receipt_path) return { ...row, receipt_url: null as string | null };
         const { data: signed } = await supabaseAdmin.storage
           .from("bank-receipts")
-          .createSignedUrl(row.receipt_path, 3600);
+          .createSignedUrl(row.receipt_path, 300);
         return { ...row, receipt_url: signed?.signedUrl ?? null };
       }),
     );

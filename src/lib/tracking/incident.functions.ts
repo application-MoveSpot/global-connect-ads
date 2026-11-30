@@ -83,6 +83,19 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
 
     if (!veh || (!ownedByUser && !drivenByUser)) throw new Error("Véhicule introuvable ou non autorisé.");
 
+    // La campagne citée doit porter sur ce véhicule : un signalement ne peut pas
+    // mettre en pause la campagne de quelqu'un d'autre.
+    if (data.campaignRequestId) {
+      const { data: linkedCampaign } = await supabaseAdmin
+        .from("campaign_requests")
+        .select("id, vehicle_id")
+        .eq("id", data.campaignRequestId)
+        .maybeSingle();
+      if (!linkedCampaign || linkedCampaign.vehicle_id !== data.vehicleId) {
+        throw new Error("Cette campagne n'est pas rattachée à ce véhicule.");
+      }
+    }
+
     const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     let photoPath: string | null = null;
     const ownerPhotoStoragePaths: string[] = [];
@@ -768,13 +781,40 @@ export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { path: string }) => ({ path: z.string().min(1).parse(d.path) }))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-
-    // Vérifie que c'est bien admin ou propriétaire qui demande (best-effort via RLS)
+    const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Une photo n'est remise qu'à un administrateur, à l'auteur du signalement
+    // ou au poseur rattaché à ce signalement.
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+    if (!isAdmin) {
+      const cols = "user_id, installer_id";
+      const [single, ownerSet, installerSet] = await Promise.all([
+        supabaseAdmin.from("incident_reports").select(cols).eq("photo_path", data.path).limit(5),
+        supabaseAdmin
+          .from("incident_reports")
+          .select(cols)
+          .contains("owner_report_photos", [data.path])
+          .limit(5),
+        supabaseAdmin
+          .from("incident_reports")
+          .select(cols)
+          .contains("installer_confirmation_photos", [data.path])
+          .limit(5),
+      ]);
+      const reports = [
+        ...(single.data ?? []),
+        ...(ownerSet.data ?? []),
+        ...(installerSet.data ?? []),
+      ];
+      const allowed = reports.some((r) => r.user_id === userId || r.installer_id === userId);
+      if (!allowed) return { signedUrl: null };
+    }
+
+    // Lien de courte durée : il n'est utile que le temps d'afficher la photo.
     const { data: url } = await supabaseAdmin.storage
       .from("incident-reports")
-      .createSignedUrl(data.path, 3600);
+      .createSignedUrl(data.path, 300);
 
     return { signedUrl: url?.signedUrl ?? null };
   });

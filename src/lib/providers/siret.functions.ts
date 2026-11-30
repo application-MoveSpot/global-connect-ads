@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
 import { validateSiretLuhn } from "@/lib/siret";
 
@@ -17,6 +18,8 @@ type VerifyResult =
   | { ok: false; error: string };
 
 export const verifySiret = createServerFn({ method: "POST" })
+  // Utilisé à l'étape « profil » des inscriptions : l'appelant est toujours connecté.
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { siret: string }) =>
     z
       .object({ siret: z.string().regex(/^\d{14}$/, "Le SIRET doit comporter 14 chiffres.") })

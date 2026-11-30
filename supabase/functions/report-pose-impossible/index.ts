@@ -223,8 +223,8 @@ Deno.serve(async (req: Request) => {
     const { data: { user: ownerAuth } } = await admin.auth.admin.getUserById(ownerUserId);
     if (ownerAuth?.email) {
       const photoList = photo_paths
-        .filter((p) => p.url)
-        .map((p, i) => `• Photo ${i + 1} : ${p.url}`)
+        .filter((p) => typeof p.url === "string" && /^https:\/\//i.test(p.url))
+        .map((p, i) => `• Photo ${i + 1} : ${esc(p.url)}`)
         .join("<br/>");
 
       await admin.rpc("enqueue_email", {
@@ -308,10 +308,10 @@ Deno.serve(async (req: Request) => {
 function buildOwnerHtml(p: { fault_cause: string; reason: string; photoList: string; campaignId: string; mission_id: string; now: string }): string {
   return `<h2>⚠️ Pose impossible constatée sur votre véhicule</h2>
 <p>Cause constatée : <strong>${FAULT_CAUSE_LABELS[p.fault_cause]}</strong></p>
-<p><strong>Détail :</strong> ${p.reason}</p>
+<p><strong>Détail :</strong> ${esc(p.reason)}</p>
 <p><strong>Pénalité appliquée :</strong> ${PENALTY_AMOUNT_EUR} € (Art. 8bis CGV)</p>
-<p><strong>Campagne :</strong> ${p.campaignId}</p>
-<p><strong>Mission :</strong> ${p.mission_id}</p>
+<p><strong>Campagne :</strong> ${esc(p.campaignId)}</p>
+<p><strong>Mission :</strong> ${esc(p.mission_id)}</p>
 <p><strong>Signalé le :</strong> ${new Date(p.now).toLocaleString("fr-FR")}</p>
 ${p.photoList ? `<p><strong>Preuves photos :</strong><br/>${p.photoList}</p>` : ""}
 <p>Contestez via votre espace propriétaire dans les 48 h.</p>`;
@@ -321,8 +321,8 @@ function buildAdvertiserHtml(p: { fault_cause: string; reason: string; campaignI
   return `<h2>⚠️ Incident sur votre campagne publicitaire</h2>
 <p>Une pose impossible a été signalée pour votre campagne.</p>
 <p><strong>Cause :</strong> ${FAULT_CAUSE_LABELS[p.fault_cause]}</p>
-<p><strong>Détail :</strong> ${p.reason}</p>
-<p><strong>Campagne :</strong> ${p.campaignId}</p>
+<p><strong>Détail :</strong> ${esc(p.reason)}</p>
+<p><strong>Campagne :</strong> ${esc(p.campaignId)}</p>
 <p><strong>Date :</strong> ${new Date(p.now).toLocaleString("fr-FR")}</p>
 <p>MoveSpot traite votre remboursement sous <strong>7 jours ouvrés</strong> (CGU Art. 15bis).
 Vous serez notifié par email dès que le virement est effectué.</p>`;
@@ -331,14 +331,24 @@ Vous serez notifié par email dès que le virement est effectué.</p>`;
 function buildAdminHtml(p: { fault_cause: string; reason: string; campaignId: string; mission_id: string; now: string; poseur_id: string }): string {
   return `<h2>🚨 Pose impossible signalée</h2>
 <table>
-<tr><td><strong>Mission</strong></td><td>${p.mission_id}</td></tr>
-<tr><td><strong>Campagne</strong></td><td>${p.campaignId}</td></tr>
-<tr><td><strong>Poseur UID</strong></td><td>${p.poseur_id}</td></tr>
+<tr><td><strong>Mission</strong></td><td>${esc(p.mission_id)}</td></tr>
+<tr><td><strong>Campagne</strong></td><td>${esc(p.campaignId)}</td></tr>
+<tr><td><strong>Poseur UID</strong></td><td>${esc(p.poseur_id)}</td></tr>
 <tr><td><strong>Cause</strong></td><td>${FAULT_CAUSE_LABELS[p.fault_cause]}</td></tr>
-<tr><td><strong>Raison</strong></td><td>${p.reason}</td></tr>
+<tr><td><strong>Raison</strong></td><td>${esc(p.reason)}</td></tr>
 <tr><td><strong>Signalé le</strong></td><td>${new Date(p.now).toLocaleString("fr-FR")}</td></tr>
 </table>
 <p>✅ Job <code>refund_pose_impossible</code> planifié dans pm_jobs.</p>`;
+}
+
+/** Échappe un texte avant de l'insérer dans le HTML d'un e-mail. */
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function json(data: unknown, status = 200): Response {

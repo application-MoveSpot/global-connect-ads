@@ -105,6 +105,9 @@ Deno.serve(async (req) => {
       .from("bank_transfer_requests")
       .select("id, user_id, amount_cents, currency, reference, status, stripe_account_id, admin_notes, stripe_transfer_id, failure_reason")
       .eq("status", "pending")
+      // Uniquement les versements créés par le serveur : une demande de recharge
+      // déposée par un utilisateur ne déclenche jamais de virement.
+      .eq("kind", "payout")
       .order("created_at", { ascending: true })
       .limit(50);
 

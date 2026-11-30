@@ -46,6 +46,17 @@ export function getPrevMonthPeriod(): string {
 }
 
 // ── Handler principal ─────────────────────────────────────────────────────────
+
+/** Échappe un texte avant de l'insérer dans le HTML d'un e-mail. */
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -384,9 +395,9 @@ async function generateForCampaign(
     const emailPayload = {
       to:      advertiserEmail,
       subject: `Votre rapport mensuel MoveSpot — ${periodLabel}`,
-      html: `<p>Bonjour ${advertiserName},</p>
-<p>Votre rapport mensuel de performance pour <strong>${(campaign.spot_name as string | null) ?? "votre campagne"}</strong>
-(période : <strong>${periodLabel}</strong>) est maintenant disponible.</p>
+      html: `<p>Bonjour ${esc(advertiserName)},</p>
+<p>Votre rapport mensuel de performance pour <strong>${esc((campaign.spot_name as string | null) ?? "votre campagne")}</strong>
+(période : <strong>${esc(periodLabel)}</strong>) est maintenant disponible.</p>
 <ul>
   <li>🚗 <strong>${fmtNum(totalKilometers)} km</strong> parcourus</li>
   <li>🚌 <strong>${fmtNum(activeVehicles)} véhicule${activeVehicles > 1 ? "s" : ""}</strong> actif${activeVehicles > 1 ? "s" : ""}</li>

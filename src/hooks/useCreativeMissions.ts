@@ -1,8 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase as typedSupabase } from "@/integrations/supabase/client";
 import type { CreativeMission } from "@/lib/missions/types";
 
 const QUERY_KEY = "creative_missions";
+
+// La table creative_missions n'est pas encore dans les types générés : ce client non typé
+// est limité à ce fichier, à retirer quand la table existera et que les types seront régénérés.
+const supabase = typedSupabase as unknown as SupabaseClient;
 
 // ── Provider side ─────────────────────────────────────────────────────────────
 

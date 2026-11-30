@@ -10,6 +10,16 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
 // ─── Email helper ─────────────────────────────────────────────────────────────
 
+/** Échappe un texte avant de l'insérer dans le HTML d'un e-mail. */
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function emailHtml(content: string): string {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:0}
@@ -146,8 +156,8 @@ Deno.serve(async (req: Request) => {
             to: cr.email,
             subject: `❌ Campagne annulée — ${cr.spot_name}`,
             htmlContent: emailHtml(`<h2>Campagne annulée</h2>
-              <p>Bonjour ${cr.company},</p>
-              <p>Votre campagne <strong>"${cr.spot_name}"</strong> a été annulée faute de paiement dans les 7 jours suivant son approbation.</p>
+              <p>Bonjour ${esc(cr.company)},</p>
+              <p>Votre campagne <strong>"${esc(cr.spot_name)}"</strong> a été annulée faute de paiement dans les 7 jours suivant son approbation.</p>
               <p>Vous pouvez soumettre une nouvelle demande depuis votre espace annonceur.</p>
               <a href="https://move-spot.com/annonceur" class="btn">Mon espace annonceur</a>
               <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),
@@ -170,8 +180,8 @@ Deno.serve(async (req: Request) => {
             to: cr.email,
             subject: `⚠️ Dernier délai — paiement requis avant ${daysLeft} jour(s)`,
             htmlContent: emailHtml(`<h2>Paiement urgent requis</h2>
-              <p>Bonjour ${cr.company},</p>
-              <p>Votre campagne <strong>"${cr.spot_name}"</strong>${price ? ` (${price})` : ""} sera <strong>automatiquement annulée dans ${daysLeft} jour(s)</strong> si le paiement n'est pas effectué.</p>
+              <p>Bonjour ${esc(cr.company)},</p>
+              <p>Votre campagne <strong>"${esc(cr.spot_name)}"</strong>${price ? ` (${price})` : ""} sera <strong>automatiquement annulée dans ${daysLeft} jour(s)</strong> si le paiement n'est pas effectué.</p>
               <a href="https://move-spot.com/annonceur" class="btn">Payer maintenant</a>
               <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),
             textContent: `Bonjour ${cr.company}, votre campagne "${cr.spot_name}" sera annulée dans ${daysLeft} jour(s) sans paiement. Réglez sur https://move-spot.com/annonceur`,
@@ -193,8 +203,8 @@ Deno.serve(async (req: Request) => {
             to: cr.email,
             subject: `💳 Rappel paiement — "${cr.spot_name}"`,
             htmlContent: emailHtml(`<h2>Rappel : paiement en attente</h2>
-              <p>Bonjour ${cr.company},</p>
-              <p>Votre campagne <strong>"${cr.spot_name}"</strong>${price ? ` (${price})` : ""} a été approuvée mais attend votre paiement. Il vous reste <strong>${daysLeft} jour(s)</strong>.</p>
+              <p>Bonjour ${esc(cr.company)},</p>
+              <p>Votre campagne <strong>"${esc(cr.spot_name)}"</strong>${price ? ` (${price})` : ""} a été approuvée mais attend votre paiement. Il vous reste <strong>${daysLeft} jour(s)</strong>.</p>
               <a href="https://move-spot.com/annonceur" class="btn">Finaliser le paiement</a>
               <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),
             textContent: `Bonjour ${cr.company}, votre campagne "${cr.spot_name}" attend votre paiement (${daysLeft}j restants). Réglez sur https://move-spot.com/annonceur`,
@@ -268,8 +278,8 @@ Deno.serve(async (req: Request) => {
               to: drv.email,
               subject: `🔧 Pose en retard — "${cr.spot_name}"`,
               htmlContent: emailHtml(`<h2>Confirmation de pose requise</h2>
-                <p>Bonjour ${drv.full_name},</p>
-                <p>La pose de la publicité <strong>"${cr.spot_name}"</strong> prévue le ${fmtDate(cr.start_date)} accuse un retard de <strong>${delayDays} jour(s)</strong>.</p>
+                <p>Bonjour ${esc(drv.full_name)},</p>
+                <p>La pose de la publicité <strong>"${esc(cr.spot_name)}"</strong> prévue le ${fmtDate(cr.start_date)} accuse un retard de <strong>${delayDays} jour(s)</strong>.</p>
                 <p>Merci de confirmer la pose dès que possible depuis votre espace chauffeur.</p>
                 <a href="https://move-spot.com/chauffeur/espace" class="btn">Confirmer la pose</a>
                 <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),
@@ -294,7 +304,7 @@ Deno.serve(async (req: Request) => {
             to: ownerEmail,
             subject: `🔧 Pose non confirmée — "${cr.spot_name}"`,
             htmlContent: emailHtml(`<h2>Pose non confirmée</h2>
-              <p>La pose de la publicité <strong>"${cr.spot_name}"</strong> prévue le ${fmtDate(cr.start_date)} sur le véhicule <strong>"${veh.name}"</strong> n'a pas encore été confirmée (retard : ${delayDays} jour(s)).</p>
+              <p>La pose de la publicité <strong>"${esc(cr.spot_name)}"</strong> prévue le ${fmtDate(cr.start_date)} sur le véhicule <strong>"${esc(veh.name)}"</strong> n'a pas encore été confirmée (retard : ${delayDays} jour(s)).</p>
               <a href="https://move-spot.com/proprietaire" class="btn">Voir ma flotte</a>
               <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),
             textContent: `Pose non confirmée pour "${cr.spot_name}" sur "${veh.name}" (${delayDays}j de retard). Vérifiez sur https://move-spot.com/proprietaire`,
@@ -357,7 +367,7 @@ Deno.serve(async (req: Request) => {
             to: ownerEmail,
             subject: `📍 GPS inactif hier — "${veh.name}"`,
             htmlContent: emailHtml(`<h2>Alerte GPS : inactivité</h2>
-              <p>Aucun point GPS n'a été reçu hier pour le véhicule <strong>"${veh.name}"</strong> (campagne <strong>"${cr.spot_name}"</strong>).</p>
+              <p>Aucun point GPS n'a été reçu hier pour le véhicule <strong>"${esc(veh.name)}"</strong> (campagne <strong>"${esc(cr.spot_name)}"</strong>).</p>
               <p>Vérifiez que le suivi GPS est bien activé sur le véhicule.</p>
               <a href="https://move-spot.com/proprietaire/tracking" class="btn">Voir le suivi GPS</a>
               <div class="footer">MoveSpot — Publicité mobile sur véhicules</div>`),

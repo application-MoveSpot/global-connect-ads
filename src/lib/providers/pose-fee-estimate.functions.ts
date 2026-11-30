@@ -41,8 +41,9 @@ export const estimatePoseFeeForCampaign = createServerFn({ method: "POST" })
 
     // Fetch vehicle details if only id provided
     if (data.vehicleId && (!data.vehicleType || !data.location)) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: vehicle } = await supabaseAdmin
+      // Lecture avec les droits de l'appelant : seuls ses véhicules et les véhicules
+      // approuvés (visibles de tous) peuvent servir à l'estimation.
+      const { data: vehicle } = await context.supabase
         .from("vehicles")
         .select("type, surface_m2, format_publicitaire, zones, name")
         .eq("id", data.vehicleId)

@@ -1,3 +1,4 @@
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
@@ -33,6 +34,7 @@ const FALLBACK_SCORE: FeasibilityBreakdown = {
 };
 
 export const computeFeasibilityScore = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((d: z.infer<typeof FeasibilityInput>) => FeasibilityInput.parse(d))
   .handler(async ({ data }): Promise<FeasibilityResult> => {
     const platformKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;

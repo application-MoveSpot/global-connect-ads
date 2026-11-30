@@ -79,7 +79,6 @@ export function ProviderSubscriptionCard({
       const result = await createCheckout({
         data: {
           priceId: selectedPlan,
-          trialPeriodDays: PROVIDER_TRIAL_DAYS,
           returnUrl: `${window.location.origin}/prestataire`,
         },
       });

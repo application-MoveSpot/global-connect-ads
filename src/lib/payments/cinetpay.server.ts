@@ -1,3 +1,4 @@
+import { safeReturnUrl } from "@/lib/security/safe-return-url";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -62,7 +63,10 @@ export async function verifyCinetPayTransaction(transactionId: string): Promise<
 
 const CinetPayTopupInput = z.object({
   amountXof: z.number().int().min(100).max(5_000_000),
-  returnUrl: z.string().url(),
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/advertiser/portefeuille")),
   campaignBriefId: z.string().uuid().nullable().optional(),
 });
 
