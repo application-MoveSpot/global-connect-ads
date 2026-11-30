@@ -89,6 +89,7 @@ export type Database = {
           creative_files: string[]
           days_count: number | null
           description: string
+          emplacement_support: string | null
           end_date: string
           id: string
           poseur_fee: number | null
@@ -111,6 +112,7 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description: string
+          emplacement_support?: string | null
           end_date: string
           id?: string
           poseur_fee?: number | null
@@ -133,6 +135,7 @@ export type Database = {
           creative_files?: string[]
           days_count?: number | null
           description?: string
+          emplacement_support?: string | null
           end_date?: string
           id?: string
           poseur_fee?: number | null
