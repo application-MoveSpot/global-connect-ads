@@ -8,7 +8,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL       = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY           = Deno.env.get("SUPABASE_ANON_KEY")!;
 const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -188,25 +187,14 @@ function analyzeTrace(points: GpsPoint[]): FraudAlert[] {
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
 
-  // ── Auth ─────────────────────────────────────────────────────────────────────
-  const internalSecret = req.headers.get("x-internal-secret");
-  const authHeader     = req.headers.get("Authorization");
-
-  if (internalSecret && INTERNAL_SECRET && internalSecret === INTERNAL_SECRET) {
-    // appel interne (cq-analyze-gps, batch job, cron)
-  } else if (authHeader?.startsWith("Bearer ")) {
-    const userClient = createClient(SUPABASE_URL, ANON_KEY, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user }, error } = await userClient.auth.getUser();
-    if (error || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-  } else {
-    return new Response(JSON.stringify({ error: "Missing authorization" }), {
+  // Auth guard — internal calls only
+  const incomingToken =
+    req.headers.get("x-internal-secret") ??
+    req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  const validTokens = [SERVICE_ROLE_KEY, INTERNAL_SECRET].filter(Boolean);
+  if (!validTokens.includes(incomingToken)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
     });

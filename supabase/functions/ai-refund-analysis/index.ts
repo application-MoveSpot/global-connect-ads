@@ -6,6 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+
 // ── JSON schema de réponse attendu de Claude ──────────────────────────────────
 const SYSTEM_PROMPT = `Tu es un moteur d'analyse de conformité et de détection de fraude pour MoveSpot, plateforme de publicité mobile sur véhicules en France (taxi, VTC, camionnettes, etc.).
 Tu analyses les demandes de remboursement soumises par les annonceurs et retournes une décision structurée.
@@ -148,9 +151,13 @@ Deno.serve(async (req: Request) => {
   const startMs = Date.now();
 
   try {
-    // ── Auth : service_role uniquement (appelé par trigger pg_net) ────────────
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    // Auth guard — internal calls only
+    const incomingToken =
+      req.headers.get("x-internal-secret") ??
+      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+      "";
+    const validTokens = [SERVICE_ROLE_KEY, INTERNAL_SECRET].filter(Boolean);
+    if (!validTokens.includes(incomingToken)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -161,37 +168,6 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-
-    // Vérification JWT via client anon pour identifier l'appelant
-    const supabaseAnon = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-
-    const { data: { user }, error: authError } = await supabaseAnon.auth.getUser();
-
-    // Accepter uniquement : service_role (user == null mais token valide) ou admin
-    if (authError && authError.message !== "invalid claim: missing sub claim") {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (user) {
-      // Appelé par un utilisateur authentifié → vérifier rôle admin
-      const { data: isAdmin } = await supabaseAdmin.rpc("has_role" as never, {
-        _user_id: user.id,
-        _role: "admin",
-      });
-      if (!isAdmin) {
-        return new Response(JSON.stringify({ error: "Admin role required" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    }
 
     // ── Parse input ───────────────────────────────────────────────────────────
     const input = (await req.json()) as RefundAnalysisInput;
