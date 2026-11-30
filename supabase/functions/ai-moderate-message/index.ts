@@ -6,6 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+
 type ModerationResult = {
   intent: string;
   severity: number;
@@ -18,9 +21,20 @@ Deno.serve(async (req: Request) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  // Auth guard — internal calls only
+  const incomingToken =
+    req.headers.get("x-internal-secret") ??
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  const validTokens = [SERVICE_ROLE_KEY, INTERNAL_SECRET].filter(Boolean);
+  if (!validTokens.includes(incomingToken)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
-    // Called by pg_net trigger with service role — bypass JWT verification is off
-    // so we rely on the bearer token being the project's service_role_key.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
