@@ -70,14 +70,14 @@ async function enqueueEmail(params: {
 }
 
 async function sendPush(userId: string, payload: { title: string; body?: string; url?: string }) {
-  if (!ANON_KEY) return;
+  if (!SERVICE_ROLE_KEY) return;
   try {
     await fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${ANON_KEY}`,
+        apikey: SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       },
       body: JSON.stringify({ userId, ...payload }),
     });
