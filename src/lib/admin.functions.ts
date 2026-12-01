@@ -56,7 +56,10 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
 
     // Verrou assurance obligatoire — bloque toute approbation de campagne réelle
     if (data.approve) {
-      const [{ count: verifiedDrivers }, { count: verifiedInstallers }] = await Promise.all([
+      const [
+        { count: verifiedDrivers, error: driversError },
+        { count: verifiedInstallers, error: installersError },
+      ] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
@@ -68,11 +71,13 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
           .eq("rcpro_verified" as never, true as never)
           .eq("certification_status", "certified"),
       ]);
+      if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
       if (!verifiedDrivers) {
         throw new Error(
           "Validation bloquée — aucun conducteur n'a fourni d'attestation d'assurance auto vérifiée. Vérifiez les justificatifs dans l'onglet Véhicules.",
         );
       }
+      if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
       if (!verifiedInstallers) {
         throw new Error(
           "Validation bloquée — aucun poseur n'a fourni d'attestation de RC Pro « biens confiés » vérifiée. Vérifiez les justificatifs dans l'onglet Poseurs.",
@@ -274,7 +279,10 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
 
     // Verrou assurance obligatoire — bloque toute approbation de brief réel
     if (data.approve) {
-      const [{ count: verifiedDrivers }, { count: verifiedInstallers }] = await Promise.all([
+      const [
+        { count: verifiedDrivers, error: driversError },
+        { count: verifiedInstallers, error: installersError },
+      ] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
@@ -286,11 +294,13 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
           .eq("rcpro_verified" as never, true as never)
           .eq("certification_status", "certified"),
       ]);
+      if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
       if (!verifiedDrivers) {
         throw new Error(
           "Validation bloquée — aucun conducteur n'a fourni d'attestation d'assurance auto vérifiée. Vérifiez les justificatifs dans l'onglet Véhicules.",
         );
       }
+      if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
       if (!verifiedInstallers) {
         throw new Error(
           "Validation bloquée — aucun poseur n'a fourni d'attestation de RC Pro « biens confiés » vérifiée. Vérifiez les justificatifs dans l'onglet Poseurs.",
