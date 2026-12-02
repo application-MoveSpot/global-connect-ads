@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const BriefPoseurFeeInput = z.object({
   vehicleTypes: z.array(z.string().max(100)).max(10),
@@ -11,15 +12,30 @@ const BriefPoseurFeeInput = z.object({
   description: z.string().max(1000).optional(),
 });
 
+// Strip control characters and known prompt-injection patterns from user-supplied text
+// before including it in an AI prompt (BLA rule — CLAUDE.md §4).
+function sanitizeForPrompt(raw: string): string {
+  return raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/ignore\s+(previous|all)\s+instructions?/gi, "[contenu filtré]")
+    .replace(/as\s+an?\s+ai/gi, "[contenu filtré]")
+    .trim()
+    .slice(0, 1000);
+}
+
 export type BriefPoseurFeeResult =
   | { ok: true; suggestedFee: number }
   | { ok: false; code: "UNAUTHORIZED" | "AI_UNAVAILABLE"; message: string };
 
 export const suggestBriefPoseurFee = createServerFn({ method: "POST" })
-  .validator((d: z.infer<typeof BriefPoseurFeeInput>) => BriefPoseurFeeInput.parse(d))
-  .handler(async ({ data }): Promise<BriefPoseurFeeResult> => {
-    assertRateLimit(`brief-poseur-fee:${getRequestIp()}`, {
-      maxRequests: 15,
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: z.infer<typeof BriefPoseurFeeInput>) => BriefPoseurFeeInput.parse(d))
+  .handler(async ({ data, context }): Promise<BriefPoseurFeeResult> => {
+    const { userId } = context;
+    // Rate-limit per authenticated user (not just IP, to cover proxied/shared IPs).
+    assertRateLimit(`brief-poseur-fee:${userId}:${getRequestIp()}`, {
+      maxRequests: 10,
       windowMs: 60_000,
     });
 
@@ -29,10 +45,10 @@ export const suggestBriefPoseurFee = createServerFn({ method: "POST" })
     }
 
     const details = [
-      `Types de véhicules : ${data.vehicleTypes.join(", ")}`,
+      `Types de véhicules : ${data.vehicleTypes.map((v: string) => sanitizeForPrompt(v)).join(", ")}`,
       data.daysCount && `Durée de la campagne : ${data.daysCount} jour(s)`,
       data.zonesCount && `Nombre de zones : ${data.zonesCount}`,
-      data.description && `Description : ${data.description}`,
+      data.description && `Description : ${sanitizeForPrompt(data.description)}`,
     ]
       .filter(Boolean)
       .join("\n");
