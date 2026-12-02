@@ -71,14 +71,14 @@ export const verifyDriverToken = createServerFn({ method: "POST" })
       return { ok: false as const, error: "QR falsifié (propriétaire incohérent)." };
     if (v.status !== "approved") return { ok: false as const, error: "Véhicule non approuvé." };
 
-    // Si le véhicule est assigné à un chauffeur précis et que le token identifie
-    // un autre chauffeur → refus pour éviter les confusions de véhicule.
+    // Un QR chauffeur n'est valable que tant que ce chauffeur est assigné au véhicule :
+    // retirer ou changer l'assignation le révoque.
     const vehicleDriverId = (v as any).driver_id as string | null;
-    if (vehicleDriverId && payload.d && vehicleDriverId !== payload.d) {
+    if (payload.d && vehicleDriverId !== payload.d) {
       return {
         ok: false as const,
         error:
-          "Ce véhicule est assigné à un autre chauffeur. Vérifiez que vous êtes dans le bon véhicule.",
+          "Ce QR chauffeur n'est plus valable pour ce véhicule. Demandez un nouveau QR au propriétaire.",
       };
     }
 
@@ -164,6 +164,8 @@ export const pushPositionWithToken = createServerFn({ method: "POST" })
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
     if (!payload) throw new Error("Token invalide.");
+    const { assertQrTokenActive } = await import("@/lib/qr/qr-access.server");
+    await assertQrTokenActive(payload);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -220,6 +222,8 @@ export const pushPositionBatchWithToken = createServerFn({ method: "POST" })
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
     if (!payload) throw new Error("Token invalide.");
+    const { assertQrTokenActive } = await import("@/lib/qr/qr-access.server");
+    await assertQrTokenActive(payload);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

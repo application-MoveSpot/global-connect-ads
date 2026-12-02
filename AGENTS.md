@@ -70,3 +70,6 @@ Si une section témoignages est vide, utiliser systématiquement le composant pl
 ```
 
 - The browser Supabase client must read the Lovable Cloud backend from env (VITE_SUPABASE_*), never a hard-coded other project, because browser and server must share one auth/database or sign-ups and server functions break.
+
+- A valid QR signature is not enough: every token-authenticated server function calls `assertQrTokenActive` (`src/lib/qr/qr-access.server.ts`) so a driver token dies when the vehicle's `driver_id` no longer matches, because tokens may have no expiry.
+- Client INSERTs get the same field protection as UPDATEs: `campaign_requests_a_protect_insert` and `obstacle_reports_a_protect_fields` reset payment, status and admin-validation columns for non-service, non-admin callers, because an UPDATE-only guard lets a crafted INSERT set them.

@@ -253,6 +253,13 @@
       "when": 1796007202728,
       "tag": "0035_security_protect_status_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796233988099,
+      "tag": "0036_security_protect_insert_fields",
+      "breakpoints": true
     }
   ]
 }

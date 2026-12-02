@@ -36,7 +36,7 @@ function ReceiptModal({ row, onClose }: { row: OwnerBankTransferRow; onClose: ()
     win.document.write(`
       <!doctype html><html><head>
         <meta charset="utf-8"/>
-        <title>Reçu virement MoveSpot — ${row.reference}</title>
+        <title>Reçu virement MoveSpot — ${htmlEscape(row.reference)}</title>
         <style>
           body { font-family: sans-serif; max-width: 600px; margin: 40px auto; color: #333; }
           h1 { color: #10b981; }

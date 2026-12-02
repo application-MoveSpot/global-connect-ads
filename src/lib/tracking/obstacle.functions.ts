@@ -45,6 +45,8 @@ export const reportObstacleWithToken = createServerFn({ method: "POST" })
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
     if (!payload) throw new Error("Token invalide.");
+    const { assertQrTokenActive } = await import("@/lib/qr/qr-access.server");
+    await assertQrTokenActive(payload);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
