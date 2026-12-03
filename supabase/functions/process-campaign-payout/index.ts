@@ -133,11 +133,21 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", owner_user_id)
       .maybeSingle();
 
+    // Only trust stripe_connect_account_id when Stripe has confirmed the account
+    // is fully onboarded (stripe_charges_enabled = true). An owner could create a
+    // fresh Stripe account via the onboarding flow and change this field before
+    // their first payout; requiring charges_enabled ensures the payout only goes
+    // to a verified, fully-onboarded Connect account.
+    const verifiedConnectId =
+      ownerProfile?.stripe_charges_enabled === true
+        ? (ownerProfile.stripe_connect_account_id ?? null)
+        : null;
+
     const { data: newWallet, error: wErr } = await admin
       .from("owner_wallets")
       .insert({
         owner_id:         owner_user_id,
-        stripe_connect_id: ownerProfile?.stripe_connect_account_id ?? null,
+        stripe_connect_id: verifiedConnectId,
         balance_ht:       0,
       })
       .select("id, balance_ht, stripe_connect_id")
