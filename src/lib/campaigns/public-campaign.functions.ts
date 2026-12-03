@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
  * Périodes déjà réservées (status=approved) pour un véhicule donné, à partir
@@ -8,6 +9,7 @@ import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
  * avant soumission. Ne remonte aucune donnée sensible : uniquement start_date/end_date.
  */
 export const getVehicleBookedPeriods = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ vehicleId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     assertRateLimit(`booked-periods:${getRequestIp()}`, { maxRequests: 30, windowMs: 60_000 });
