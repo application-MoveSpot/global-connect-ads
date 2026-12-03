@@ -398,9 +398,9 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
     try {
-      // Une campagne ne peut être abonnée que par son annonceur, et couvre un seul véhicule :
-      // la quantité facturée ne dépend alors pas de la requête.
-      let vehicleQuantity = data.vehicleQuantity;
+      // Each campaign subscription covers exactly one vehicle — never trust the
+      // client-supplied vehicleQuantity to prevent billing manipulation (Lovable sec #9).
+      let vehicleQuantity = 1;
       if (data.campaignRequestId) {
         const { data: ownCampaign } = await supabase
           .from("campaign_requests")
