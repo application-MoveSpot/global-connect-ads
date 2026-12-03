@@ -117,6 +117,31 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           );
         }
 
+        // When the recipient comes from the caller (not a fixed template address),
+        // validate email format and verify it belongs to a registered user.
+        if (!template.to && recipientEmail) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(recipientEmail)) {
+            return Response.json({ error: "Invalid recipientEmail format" }, { status: 422 });
+          }
+          // Check the user exists in the platform by looking up their user_id
+          // in auth.users via the admin listUsers API (defense-in-depth; admin role
+          // is the primary access control).
+          const { data: usersPage } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+          const knownEmails = new Set(
+            (usersPage?.users ?? []).map((u) => u.email?.toLowerCase()).filter(Boolean),
+          );
+          if (!knownEmails.has(recipientEmail.toLowerCase())) {
+            console.warn("Admin email to unknown recipient blocked", {
+              recipient_redacted: redactEmail(recipientEmail),
+            });
+            return Response.json(
+              { error: "recipientEmail does not match a registered user" },
+              { status: 422 },
+            );
+          }
+        }
+
         // 2. Check suppression list (fail-closed: if we can't verify, don't send)
         const { data: suppressed, error: suppressionError } = await supabase
           .from("suppressed_emails")

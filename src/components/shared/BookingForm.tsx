@@ -5,13 +5,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import type { Spot } from "./AdSpots";
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
 import { FORBIDDEN_KEYWORDS } from "@/lib/campaigns/forbidden-keywords";
 import { detectContact } from "@/lib/moderation/contact-detection";
 import { COUNTRY_OPTIONS } from "@/lib/fleet/driving-rules";
 import { ItineraryPlanner, type ItineraryData } from "./ItineraryPlanner";
 import { notifyCampaignSubmitted } from "@/lib/campaigns/campaign-notifications.server";
 import { getInstallerFeeConfig } from "@/lib/campaigns/installer-fees.functions";
+import { createCampaignRequest } from "@/lib/campaigns/create-campaign-request.functions";
 import { generateBookingDraft } from "@/lib/ai/booking-brief.functions";
 import type { DateRange } from "react-day-picker";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
@@ -121,6 +121,7 @@ export function BookingForm({ spot, onClose }: Props) {
 
   const notifyFn = useServerFn(notifyCampaignSubmitted);
   const getInstallerFees = useServerFn(getInstallerFeeConfig);
+  const createCampaignRequestFn = useServerFn(createCampaignRequest);
   const [brandColor, setBrandColor] = useState("#3B82F6");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -483,43 +484,36 @@ export function BookingForm({ spot, onClose }: Props) {
       deposeFee: 2000,
     }));
 
-    const campaignRequest = {
-        user_id: auth.userId,
-        spot_id: String(spot.id),
-        vehicle_id: spot.vehicleId ?? null,
-        spot_name: spot.name,
-        spot_location: spot.location,
-        spot_price: spot.price,
-        company: auth.profile.company ?? auth.profile.full_name,
-        email: auth.profile.email,
-        message,
-        start_date: startDate,
-        end_date: endDate,
-        days_count: daysCount,
-        total_price: totalPrice,
-        daily_start_time: dailyStart,
-        daily_end_time: dailyEnd,
-        country_code: selectedCountry.code as never,
-        timezone: selectedCountry.timezone as never,
-        route_zones: itinerary.zones.slice(0, 50),
-        route_waypoints: itinerary.waypoints.slice(0, 50),
-        route_pois: itinerary.pois.slice(0, 50),
-        estimated_impressions_per_day: itinerary.impressionsPerDay || suggestedImpressions || null,
-        creative_files: uploadedPaths,
-        pose_fee_cents: installerFees.poseFee,
-        depose_fee_cents: installerFees.deposeFee,
-        pose_location_type: poseLocationType ?? null,
-        installation_address: installationAddress.trim() || null,
-        ad_format: spot.format ?? null,
-      } satisfies Database["public"]["Tables"]["campaign_requests"]["Insert"];
-
-    const { data: created, error } = await supabase
-      .from("campaign_requests")
-      .insert(campaignRequest as Database["public"]["Tables"]["campaign_requests"]["Insert"])
-      .select("id, status, admin_notes")
-      .single();
-
-    if (error) {
+    // total_price and spot_price are computed server-side from the vehicle record;
+    // the client does not supply them to prevent underpay attacks.
+    let created: { id: string; status: string | null; admin_notes: string | null } | null = null;
+    try {
+      created = await createCampaignRequestFn({
+        data: {
+          vehicle_id: spot.vehicleId ?? spot.id,
+          spot_name: spot.name,
+          spot_location: spot.location,
+          company: auth.profile.company ?? auth.profile.full_name,
+          email: auth.profile.email,
+          message,
+          start_date: startDate,
+          end_date: endDate,
+          daily_start_time: dailyStart,
+          daily_end_time: dailyEnd,
+          country_code: selectedCountry.code,
+          timezone: selectedCountry.timezone,
+          route_zones: itinerary.zones.slice(0, 50),
+          route_waypoints: itinerary.waypoints.slice(0, 50),
+          route_pois: itinerary.pois.slice(0, 50),
+          estimated_impressions_per_day: itinerary.impressionsPerDay || suggestedImpressions || null,
+          creative_files: uploadedPaths,
+          pose_fee_cents: installerFees.poseFee,
+          depose_fee_cents: installerFees.deposeFee,
+          installation_notes: installationAddress.trim() || null,
+          ad_format: spot.format ?? null,
+        },
+      });
+    } catch {
       setStatus("rejected");
       setReason(t("booking.err_send"));
       return;

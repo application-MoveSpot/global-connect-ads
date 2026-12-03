@@ -1,0 +1,112 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+const CreateCampaignRequestInput = z.object({
+  vehicle_id: z.string().uuid(),
+  spot_name: z.string().max(200),
+  spot_location: z.string().max(500),
+  company: z.string().max(200),
+  email: z.string().email().max(254),
+  message: z.string().max(5000).optional().default(""),
+  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  daily_start_time: z.string().max(5).optional(),
+  daily_end_time: z.string().max(5).optional(),
+  country_code: z.string().max(5).optional(),
+  timezone: z.string().max(50).optional(),
+  route_zones: z.array(z.string()).max(50).optional().default([]),
+  route_waypoints: z.array(z.unknown()).max(50).optional().default([]),
+  route_pois: z.array(z.unknown()).max(50).optional().default([]),
+  estimated_impressions_per_day: z.number().int().nonnegative().nullable().optional(),
+  creative_files: z.array(z.string().max(500)).max(10).optional().default([]),
+  pose_fee_cents: z.number().int().nonnegative().optional().default(0),
+  depose_fee_cents: z.number().int().nonnegative().optional().default(0),
+  installation_notes: z.string().max(500).nullable().optional(),
+  ad_format: z.string().max(100).nullable().optional(),
+});
+
+export const createCampaignRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => CreateCampaignRequestInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Verify this user has an advertiser profile
+    const { data: profile, error: profileErr } = await supabase
+      .from("advertiser_profiles")
+      .select("user_id, full_name, company")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+
+    if (profileErr || !profile) {
+      throw new Error("Profil annonceur introuvable");
+    }
+
+    // Look up vehicle price server-side — ignore any client-supplied price
+    const { data: vehicle, error: vehicleErr } = await supabaseAdmin
+      .from("vehicles")
+      .select("id, price_per_day, status")
+      .eq("id", data.vehicle_id)
+      .maybeSingle();
+
+    if (vehicleErr || !vehicle) {
+      throw new Error("Véhicule introuvable");
+    }
+    if (vehicle.status !== "approved") {
+      throw new Error("Ce véhicule n'est pas disponible à la réservation");
+    }
+
+    // Compute days_count and total_price server-side
+    const startMs = new Date(data.start_date + "T00:00:00Z").getTime();
+    const endMs = new Date(data.end_date + "T00:00:00Z").getTime();
+    if (isNaN(startMs) || isNaN(endMs) || endMs < startMs) {
+      throw new Error("Dates invalides");
+    }
+    const daysCount = Math.round((endMs - startMs) / 86400000) + 1;
+    const spotPrice = Number(vehicle.price_per_day);
+    const totalPrice = spotPrice * daysCount;
+
+    const record = {
+      user_id: context.userId,
+      spot_id: data.vehicle_id,
+      vehicle_id: data.vehicle_id,
+      spot_name: data.spot_name,
+      spot_location: data.spot_location,
+      spot_price: spotPrice,
+      company: data.company,
+      email: data.email,
+      message: data.message,
+      start_date: data.start_date,
+      end_date: data.end_date,
+      days_count: daysCount,
+      total_price: totalPrice,
+      daily_start_time: data.daily_start_time ?? "08:00",
+      daily_end_time: data.daily_end_time ?? "20:00",
+      country_code: data.country_code as never,
+      timezone: data.timezone as never,
+      route_zones: data.route_zones,
+      route_waypoints: data.route_waypoints,
+      route_pois: data.route_pois,
+      estimated_impressions_per_day: data.estimated_impressions_per_day ?? null,
+      creative_files: data.creative_files,
+      pose_fee_cents: data.pose_fee_cents,
+      depose_fee_cents: data.depose_fee_cents,
+      installation_notes: data.installation_notes ?? null,
+      ad_format: data.ad_format ?? null,
+    } satisfies Database["public"]["Tables"]["campaign_requests"]["Insert"];
+
+    const { data: created, error } = await supabase
+      .from("campaign_requests")
+      .insert(record as Database["public"]["Tables"]["campaign_requests"]["Insert"])
+      .select("id, status, admin_notes")
+      .single();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { id: created.id, status: created.status, admin_notes: created.admin_notes };
+  });

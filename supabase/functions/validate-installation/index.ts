@@ -101,9 +101,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: `Missing required photo types: ${missingTypes.join(", ")}` }, 422);
   }
 
+  // Reject path traversal sequences and enforce safe storage path format.
+  const SAFE_STORAGE_PATH = /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]+$/;
   for (const photo of photos) {
     if (!photo.storage_path || typeof photo.storage_path !== "string") {
       return json({ error: "Each photo must have a storage_path" }, 422);
+    }
+    if (photo.storage_path.includes("..") || !SAFE_STORAGE_PATH.test(photo.storage_path)) {
+      return json({ error: "Invalid storage_path format" }, 422);
     }
   }
 
