@@ -59,30 +59,29 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
       throw new Error("Ce véhicule n'est pas disponible à la réservation");
     }
 
-    // Compute days_count and total_price server-side
+    // Compute days_count server-side; spot_price and total_price are intentionally
+    // omitted from the INSERT payload — the trg_aa_enforce_campaign_total_price
+    // BEFORE INSERT trigger overwrites them from vehicles.price_per_day, so the
+    // authenticated client can never influence the charged amount.
     const startMs = new Date(data.start_date + "T00:00:00Z").getTime();
     const endMs = new Date(data.end_date + "T00:00:00Z").getTime();
     if (isNaN(startMs) || isNaN(endMs) || endMs < startMs) {
       throw new Error("Dates invalides");
     }
     const daysCount = Math.round((endMs - startMs) / 86400000) + 1;
-    const spotPrice = Number(vehicle.price_per_day);
-    const totalPrice = spotPrice * daysCount;
 
-    const record = {
+    const record: Database["public"]["Tables"]["campaign_requests"]["Insert"] = {
       user_id: context.userId,
       spot_id: data.vehicle_id,
       vehicle_id: data.vehicle_id,
       spot_name: data.spot_name,
       spot_location: data.spot_location,
-      spot_price: spotPrice,
       company: data.company,
       email: data.email,
       message: data.message,
       start_date: data.start_date,
       end_date: data.end_date,
       days_count: daysCount,
-      total_price: totalPrice,
       daily_start_time: data.daily_start_time ?? "08:00",
       daily_end_time: data.daily_end_time ?? "20:00",
       country_code: data.country_code as never,
@@ -96,16 +95,20 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
       depose_fee_cents: data.depose_fee_cents,
       installation_notes: data.installation_notes ?? null,
       ad_format: data.ad_format ?? null,
-    } satisfies Database["public"]["Tables"]["campaign_requests"]["Insert"];
+    };
 
     const { data: created, error } = await supabase
       .from("campaign_requests")
-      .insert(record as Database["public"]["Tables"]["campaign_requests"]["Insert"])
-      .select("id, status, admin_notes")
+      .insert(record)
+      .select("id, status, admin_notes, total_price, spot_price")
       .single();
 
     if (error) {
       throw new Error(error.message);
+    }
+
+    if (!created.total_price || created.total_price <= 0) {
+      throw new Error("Erreur de calcul du prix : le trigger n'a pas pu résoudre le tarif.");
     }
 
     return { id: created.id, status: created.status, admin_notes: created.admin_notes };
