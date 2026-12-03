@@ -8,14 +8,16 @@ import { lovable } from "@/integrations/lovable";
 import { getStoredUtm } from "@/lib/analytics/utm";
 import { AppHeader } from "@/components/app/AppHeader";
 import { withAuthRetry, isServiceUnavailable } from "@/lib/auth/auth-retry";
+import { safeInternalPath } from "@/lib/security/safe-return-url";
 
 export const PENDING_CONSENT_KEY = "movespot_pending_consent";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string } =>
-    typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
-      ? { next: s.next }
-      : {},
+  // safeInternalPath also rejects backslash variants (/\evil.com) and control chars
+  // that the simpler startsWith("/") check misses.
+  validateSearch: (s: Record<string, unknown>): { next?: string } => ({
+    next: safeInternalPath(s.next),
+  }),
   head: () => ({
     meta: [
       { title: "Connexion — MoveSpot" },

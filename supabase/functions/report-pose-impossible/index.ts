@@ -87,6 +87,9 @@ Deno.serve(async (req: Request) => {
   if (!reason || typeof reason !== "string" || reason.trim().length < 10) {
     return json({ error: "reason must be at least 10 characters" }, 422);
   }
+  if (reason.trim().length > 1000) {
+    return json({ error: "reason must be at most 1000 characters" }, 422);
+  }
   if (!Array.isArray(photo_paths) || photo_paths.length < 2) {
     return json({ error: "At least 2 photo_paths are required" }, 422);
   }
