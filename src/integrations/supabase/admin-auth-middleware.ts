@@ -11,41 +11,23 @@ type AuthContext = {
 /**
  * Middleware to enforce aal2 MFA for admin server functions.
  * Must follow requireSupabaseAuth in the middleware chain.
- * Rejects with 403 if the admin has a verified TOTP factor but aal < aal2.
+ * Always rejects with 403 when the session assurance level is below aal2,
+ * regardless of whether the admin has enrolled a TOTP factor.
  */
 export const requireAdminMFA = createMiddleware({ type: "function" }).server(
   async ({ next, context }) => {
     const ctx = context as AuthContext;
 
-    // aal2 claim present — MFA challenge was completed
-    if ((ctx.claims as { aal?: string }).aal === "aal2") {
-      return next({});
-    }
-
-    // aal < aal2: check whether a verified TOTP factor is enrolled
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: userInfo } = await supabaseAdmin.auth.admin.getUserById(ctx.userId);
-    const factors =
-      (
-        userInfo?.user as {
-          factors?: Array<{ factor_type: string; status: string }>;
-        }
-      )?.factors ?? [];
-    const hasVerifiedTotp = factors.some(
-      (f) => f.factor_type === "totp" && f.status === "verified",
-    );
-
-    if (hasVerifiedTotp) {
+    if ((ctx.claims as { aal?: string }).aal !== "aal2") {
       throw new Response(
         JSON.stringify({
           error: "mfa_required",
-          message: "Admin access requires MFA verification (aal2)",
+          message: "Admin access requires MFA verification (aal2). Please complete the MFA challenge.",
         }),
         { status: 403, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // No TOTP factor enrolled yet — allow (admin must set up 2FA separately)
     return next({});
   },
 );
