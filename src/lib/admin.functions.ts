@@ -6,7 +6,7 @@ import { getAiGatewayFetchConfig } from "@/lib/ai/ai-gateway.server";
 
 // ============ Onglet Briefs & Campagnes ============
 export const adminListBriefsAndCampaigns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

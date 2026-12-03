@@ -1,13 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-/**
- * Server function that generates signed URLs for vehicle photos using the
- * service role — bypasses RLS so it works for public visitors, advertisers,
- * and any authenticated user without direct Storage access.
- */
 export const getVehiclePhotoSignedUrls = createServerFn({ method: "POST" })
-  .validator(z.array(z.string()))
+  .middleware([requireSupabaseAuth])
+  .validator(z.array(z.string().max(500)))
   .handler(async ({ data: paths }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const urls = await Promise.all(
