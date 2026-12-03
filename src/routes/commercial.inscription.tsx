@@ -299,17 +299,20 @@ function CommercialInscription() {
                 value={fullName}
                 onChange={setFullName}
                 required
+                maxLength={150}
               />
               <Field
                 label={t("commercial.inscription.company_label")}
                 value={company}
                 onChange={setCompany}
+                maxLength={200}
               />
-              <Field label={t("common.phone")} type="tel" value={phone} onChange={setPhone} />
+              <Field label={t("common.phone")} type="tel" value={phone} onChange={setPhone} maxLength={30} />
               <Field
                 label={t("commercial.inscription.city_label")}
                 value={city}
                 onChange={setCity}
+                maxLength={100}
               />
               {error && <Err msg={error} />}
               <label className="flex items-start gap-3 cursor-pointer">
@@ -346,6 +349,7 @@ function Field({
   type = "text",
   required,
   minLength,
+  maxLength,
 }: {
   label: string;
   value: string;
@@ -353,6 +357,7 @@ function Field({
   type?: string;
   required?: boolean;
   minLength?: number;
+  maxLength?: number;
 }) {
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
@@ -364,6 +369,7 @@ function Field({
           type={isPassword ? (show ? "text" : "password") : type}
           required={required}
           minLength={minLength}
+          maxLength={maxLength}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={`w-full rounded-lg bg-input border border-border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring${isPassword ? " pr-11" : ""}`}

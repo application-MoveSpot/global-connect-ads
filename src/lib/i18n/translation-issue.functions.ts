@@ -16,6 +16,7 @@ const BatchSchema = z.object({
 });
 
 export const reportTranslationIssues = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => BatchSchema.parse(d))
   .handler(async ({ data }) => {
     const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";

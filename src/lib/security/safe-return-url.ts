@@ -11,8 +11,6 @@ const PROJECT_HOST_SUFFIXES = [
   ".lovableproject.com",
   ".lovableproject-dev.com",
 ] as const;
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
-
 export function isAllowedReturnUrl(candidate: string): boolean {
   let url: URL;
   try {
@@ -21,8 +19,6 @@ export function isAllowedReturnUrl(candidate: string): boolean {
     return false;
   }
   if (url.username || url.password) return false;
-  const host = url.hostname.toLowerCase();
-  if (LOCAL_HOSTS.has(host)) return url.protocol === "http:" || url.protocol === "https:";
   if (url.protocol !== "https:") return false;
   if (PRODUCTION_HOSTS.has(host)) return true;
   // Preview hosts of this project only: the project id is part of the first label.
