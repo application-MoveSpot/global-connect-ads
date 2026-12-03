@@ -38,7 +38,7 @@ export function ProviderPortfolioUploader({ value, onChange }: Props) {
     const paths = items.map((i) => i.path);
     const { data } = await supabase.storage
       .from("provider-portfolio")
-      .createSignedUrls(paths, 3600);
+      .createSignedUrls(paths, 300);
     if (!data) return items;
     return items.map((it) => {
       const m = data.find((d) => d.path === it.path);
@@ -81,7 +81,7 @@ export function ProviderPortfolioUploader({ value, onChange }: Props) {
       }
       const { data: signed } = await supabase.storage
         .from("provider-portfolio")
-        .createSignedUrl(path, 3600);
+        .createSignedUrl(path, 300);
       next.push({ path, url: signed?.signedUrl ?? "", name: f.name, mime: f.type });
     }
     onChange(next);

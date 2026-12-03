@@ -318,6 +318,7 @@ function PartnerSignupPage() {
               value={company}
               onChange={setCompany}
               required
+              maxLength={200}
               placeholder="Ex. Agence Marketing Pro"
             />
             <FormInput
@@ -325,6 +326,7 @@ function PartnerSignupPage() {
               value={fullName}
               onChange={setFullName}
               required
+              maxLength={150}
               placeholder="Ex. Jean Dupont"
             />
             <FormInput
@@ -332,6 +334,7 @@ function PartnerSignupPage() {
               type="tel"
               value={phone}
               onChange={setPhone}
+              maxLength={30}
               placeholder="Ex. +33 6 12 34 56 78"
             />
             <FormInput
@@ -339,6 +342,7 @@ function PartnerSignupPage() {
               type="url"
               value={website}
               onChange={setWebsite}
+              maxLength={300}
               placeholder="https://votresite.fr"
             />
             <div>
@@ -396,6 +400,7 @@ function FormInput({
   onChange,
   type = "text",
   required,
+  maxLength,
   placeholder,
 }: {
   label: string;
@@ -403,6 +408,7 @@ function FormInput({
   onChange: (v: string) => void;
   type?: string;
   required?: boolean;
+  maxLength?: number;
   placeholder?: string;
 }) {
   const [show, setShow] = useState(false);
@@ -416,6 +422,7 @@ function FormInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={required}
+          maxLength={maxLength}
           placeholder={placeholder}
           className={`w-full rounded-lg border border-border bg-background px-3 py-2${isPassword ? " pr-10" : ""}`}
         />

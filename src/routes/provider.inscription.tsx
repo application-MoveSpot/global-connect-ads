@@ -508,6 +508,7 @@ function ProviderSignupPage() {
               value={company}
               onChange={setCompany}
               required
+              maxLength={200}
               placeholder="Raison sociale, ou nom commercial pour une entreprise individuelle"
             />
             <SiretField value={siretCheck} onChange={(v) => { setSiretCheck(v); if (v.verified) setError(""); }} required />
@@ -516,6 +517,7 @@ function ProviderSignupPage() {
               value={fullName}
               onChange={setFullName}
               required
+              maxLength={150}
               placeholder="Ex. Marie Dupont"
               hint={t("provider.inscription.fullname_hint")}
             />
@@ -524,6 +526,7 @@ function ProviderSignupPage() {
               type="tel"
               value={phone}
               onChange={setPhone}
+              maxLength={30}
               placeholder="Ex. +33 6 12 34 56 78"
             />
             <Field label={t("common.website_optional")}>
@@ -890,6 +893,7 @@ function Input({
   onChange,
   type = "text",
   required,
+  maxLength,
   placeholder,
   hint,
 }: {
@@ -898,6 +902,7 @@ function Input({
   onChange: (v: string) => void;
   type?: string;
   required?: boolean;
+  maxLength?: number;
   placeholder?: string;
   hint?: string;
 }) {
@@ -911,6 +916,7 @@ function Input({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={required}
+          maxLength={maxLength}
           placeholder={placeholder}
           className={`w-full rounded-lg border border-border bg-background px-3 py-2${isPassword ? " pr-10" : ""}`}
         />

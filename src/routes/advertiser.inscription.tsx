@@ -621,6 +621,7 @@ function AnnonceurInscription() {
                       onChange={(e) => setAddress(e.target.value)}
                       required
                       rows={2}
+                      maxLength={300}
                       placeholder={t("advertiser.inscription.address_placeholder")}
                       className="w-full rounded-lg bg-input border border-border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                     />
@@ -639,12 +640,14 @@ function AnnonceurInscription() {
                 type="tel"
                 value={phone}
                 onChange={setPhone}
+                maxLength={30}
                 placeholder={market === "US" ? "(555) 123-4567" : "06 12 34 56 78"}
               />
               <Input
                 label={t("advertiser.inscription.label_city")}
                 value={city}
                 onChange={setCity}
+                maxLength={100}
               />
 
               <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -715,6 +718,7 @@ function Input({
   type = "text",
   required,
   minLength,
+  maxLength,
   placeholder,
 }: {
   label: string;
@@ -723,6 +727,7 @@ function Input({
   type?: string;
   required?: boolean;
   minLength?: number;
+  maxLength?: number;
   placeholder?: string;
 }) {
   const [show, setShow] = useState(false);
@@ -735,6 +740,7 @@ function Input({
           type={isPassword ? (show ? "text" : "password") : type}
           required={required}
           minLength={minLength}
+          maxLength={maxLength}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
