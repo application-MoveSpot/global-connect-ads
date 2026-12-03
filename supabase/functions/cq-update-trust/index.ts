@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
           },
           { onConflict: "driver_id", ignoreDuplicates: false }
         )
-        .then((result) => result).catch(() => null);
+        .then((result) => result, () => null);
     }
   }
 
@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     .eq("job_type", "update_trust")
     .eq("payload->>driver_user_id", body.driver_user_id ?? "")
     .eq("status", "pending")
-    .then((result) => result).catch(() => null);
+    .then((result) => result, () => null);
 
   console.log(
     `[cq-update-trust] driver=${driverId} reason=${body.reason ?? "manual"} score=${trustScore?.score ?? "?"}`

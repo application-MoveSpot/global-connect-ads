@@ -36,3 +36,6 @@
 - [x] Reprendre la narration Charon de Garry avec texte allégé, respirations et débit ralenti à 90 % sans changement de timbre ; vinyle contrasté projeté sur les portières, logo complet non déformé ; 14 tests réussis, export 1080×1920 de 44,97 s avec piste Opus non silencieuse, ordinateur/téléphone sans erreur, compilation OK ; sans publication. Naturel de la voix à apprécier à l’écoute par Garry.
 - [x] Corriger les erreurs de typage de l’aperçu (réservation, règlement et incidents) sans modifier les secrets ni les réglages Stripe ; compilation OK, 67 tests ciblés et 5 contrôles de sécurité réussis ; tests avec écriture en base non exécutés, studio accessible sans erreur navigateur.
 - [x] Corriger les erreurs de compilation des fonctions existantes : clients génériques, promesses PostgREST, relations et valeurs nulles ; compilation OK, 70 tests ciblés réussis et aperçu studio HTTP 200 sans erreur navigateur ; aucun paiement ni politique d’accès modifié, tests d’intégration avec écritures non exécutés.
+
+- [x] Corriger les vingt erreurs PromiseLike des fonctions existantes sans modifier les règles métier ; compilation automatique OK et trois tests ciblés réussis.
+- [ ] Publier la plateforme : bloqué par les deux alertes critiques ; utilisateur demande de ne pas les corriger.

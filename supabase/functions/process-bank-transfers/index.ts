@@ -201,7 +201,7 @@ Deno.serve(async (req) => {
             amount_cents:             row.amount_cents,
             stripe_transfer_id:       stripeResult.transferId,
           },
-        }).throwOnError().then((result) => result).catch(() => null);
+        }).throwOnError().then((result) => result, () => null);
 
       } else {
         await supabase
@@ -252,5 +252,5 @@ async function logCron(
       executed_at: startedAt,
     })
     .throwOnError()
-    .then((result) => result).catch((e: Error) => console.warn("[process-bank-transfers] Failed to write cron log:", e.message));
+    .then((result) => result, (e: Error) => console.warn("[process-bank-transfers] Failed to write cron log:", e.message));
 }

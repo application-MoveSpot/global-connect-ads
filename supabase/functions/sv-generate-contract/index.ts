@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
       user_id: def.userId,
       type: "contract_ready",
       payload: { campaign_id, contract_type: def.type },
-    }).throwOnError().then((result) => result).catch(() => null);
+    }).throwOnError().then((result) => result, () => null);
 
     created.push(`${def.type}:${def.userId}`);
   }

@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
           elapsed_s: Math.round(elapsedS),
           fraud_score: fraudScore,
           resolved: false,
-        }).then((result) => result).catch(() => null); // Ignore unique conflicts
+        }).then((result) => result, () => null); // Ignore unique conflicts
 
         anomaliesFound++;
       }
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
           elapsed_s: Math.round(elapsedS),
           fraud_score: 100,
           resolved: false,
-        }).then((result) => result).catch(() => null);
+        }).then((result) => result, () => null);
 
         anomaliesFound++;
       }

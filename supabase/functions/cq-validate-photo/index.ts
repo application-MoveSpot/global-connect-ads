@@ -192,14 +192,14 @@ Deno.serve(async (req) => {
         message_id: null,
         conversation_id: null,
         sender_id: pr.driver_id,
-      }).then((result) => result).catch(() => null);
+      }).then((result) => result, () => null);
 
       // Notify admin
       await supabase.from("notifications").insert({
         user_id: null,
         type: "photo_fraud_flagged",
         payload: { photo_request_id: pr.id, campaign_id: pr.campaign_request_id, fraud_score: fraudScore, flags },
-      }).then((result) => result).catch(() => null);
+      }).then((result) => result, () => null);
 
       log.push(`→ fraud flagged for review (score=${fraudScore})`);
     }

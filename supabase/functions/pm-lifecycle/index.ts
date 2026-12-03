@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
         type: "campaign_installation_requested",
         payload: { campaign_id },
-      }).throwOnError().then((result) => result).catch(() => null);
+      }).throwOnError().then((result) => result, () => null);
       break;
     }
 
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
         user_id: campaign.user_id,
         type: "campaign_live",
         payload: { campaign_id },
-      }).throwOnError().then((result) => result).catch(() => null);
+      }).throwOnError().then((result) => result, () => null);
       break;
     }
 
@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
         user_id: campaign.user_id,
         type: "campaign_completed",
         payload: { campaign_id },
-      }).throwOnError().then((result) => result).catch(() => null);
+      }).throwOnError().then((result) => result, () => null);
       break;
     }
 
@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
           user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
           type: "campaign_installation_overdue",
           payload: { campaign_id },
-        }).throwOnError().then((result) => result).catch(() => null);
+        }).throwOnError().then((result) => result, () => null);
       }
       break;
     }
@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
           user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
           type: "campaign_depose_requested",
           payload: { campaign_id },
-        }).throwOnError().then((result) => result).catch(() => null);
+        }).throwOnError().then((result) => result, () => null);
       }
       break;
     }

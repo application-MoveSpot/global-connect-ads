@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
         .update({ sync_status: "deleted", updated_at: new Date().toISOString() })
         .eq("object_type", "contact")
         .eq("hubspot_id", hsId)
-        .then((result) => result).catch(() => null);
+        .then((result) => result, () => null);
       processed.push(`contact.deleted:${hsId}`);
       continue;
     }
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
             .from("campaign_requests")
             .update({ pm_status: pmStatus, updated_at: new Date().toISOString() })
             .eq("id", syncLog.supabase_id)
-            .then((result) => result).catch(() => null);
+            .then((result) => result, () => null);
           processed.push(`deal.stage:${hsId}→${event.propertyValue}→pm_status=${pmStatus}`);
         } else {
           processed.push(`deal.stage:${hsId}→${event.propertyValue} (no Supabase mapping)`);
