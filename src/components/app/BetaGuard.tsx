@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { forceRefreshSession, getOrRefreshSession } from "@/integrations/supabase/session";
 
@@ -18,6 +18,10 @@ async function checkBetaAccess(): Promise<boolean> {
 
 export function BetaGuard({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<"loading" | "allowed" | "waitlist">("loading");
+  // Tracks whether the current "allowed" state was set solely because there was
+  // no active session (fail-open for public pages). When true, a subsequent
+  // SIGNED_IN event must trigger a real beta check instead of being skipped.
+  const allowedFromNoSession = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,9 +29,11 @@ export function BetaGuard({ children }: { children: React.ReactNode }) {
     const check = async (email: string | undefined) => {
       if (!email) {
         // Non connecté → laisser passer (les routes protégées gèrent leur propre auth)
+        allowedFromNoSession.current = true;
         if (!cancelled) setStatus("allowed");
         return;
       }
+      allowedFromNoSession.current = false;
       let allowed = await checkBetaAccess();
       // JWT can be stale after a redeploy or Supabase resume — the RPC gets a
       // null email from auth.jwt() and returns false even for whitelisted users.
@@ -55,12 +61,13 @@ export function BetaGuard({ children }: { children: React.ReactNode }) {
       // INITIAL_SESSION: the initial session is already handled by the
       // getOrRefreshSession() call above; re-running check() here is redundant.
       //
-      // SIGNED_IN: fired by the SDK's _recoverAndRefresh() on every tab-focus
-      // or visibility-change. Status is already "allowed" at that point, so
-      // calling the check_beta_access RPC again is a no-op re-render-wise but
-      // wastes a round-trip on every tab switch.
-      if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION" || event === "SIGNED_IN")
-        return;
+      // SIGNED_IN: normally fired by _recoverAndRefresh() on every tab-focus or
+      // visibility-change when already authenticated — skipping it avoids a
+      // redundant RPC on every tab switch. However, if the previous state was
+      // "allowed" only because there was NO session (allowedFromNoSession), a
+      // real user just signed in and we must run the beta check for the first time.
+      if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
+      if (event === "SIGNED_IN" && !allowedFromNoSession.current) return;
       check(session?.user?.email?.toLowerCase());
     });
 
