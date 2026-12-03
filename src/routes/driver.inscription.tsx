@@ -438,6 +438,7 @@ function ChauffeurInscription() {
                 value={fullName}
                 onChange={setFullName}
                 required
+                maxLength={150}
               />
               <Input
                 label={t("driver.inscription.phone_label")}
@@ -445,6 +446,7 @@ function ChauffeurInscription() {
                 value={phone}
                 onChange={setPhone}
                 placeholder={market === "US" ? "(555) 123-4567" : "06 12 34 56 78"}
+                maxLength={30}
               />
               <Input
                 label={
@@ -455,6 +457,7 @@ function ChauffeurInscription() {
                 value={city}
                 onChange={setCity}
                 placeholder={market === "US" ? "Miami, FL" : undefined}
+                maxLength={100}
               />
 
               {kind !== "installer" && (
@@ -479,6 +482,7 @@ function ChauffeurInscription() {
                     label={t("driver.inscription.plate_label")}
                     value={vehiclePlate}
                     onChange={setVehiclePlate}
+                    maxLength={20}
                   />
                 </>
               )}
@@ -581,6 +585,7 @@ function Input({
   type = "text",
   required,
   minLength,
+  maxLength,
   placeholder,
 }: {
   placeholder?: string;
@@ -590,6 +595,7 @@ function Input({
   type?: string;
   required?: boolean;
   minLength?: number;
+  maxLength?: number;
 }) {
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
@@ -601,6 +607,7 @@ function Input({
           type={isPassword ? (show ? "text" : "password") : type}
           required={required}
           minLength={minLength}
+          maxLength={maxLength}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}

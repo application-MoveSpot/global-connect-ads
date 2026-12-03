@@ -4,8 +4,36 @@ import { checkBriefRequestAuth } from "./brief-auth.server";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
 
+// Domains allowed as baseImageUrl — only Supabase storage for this project and
+// fal.ai CDN (where the previous variation output is hosted for chained variations).
+// Prevents SSRF: fal.ai fetches the image_url server-side, so an unconstrained
+// URL lets any caller probe fal.ai's internal network or force arbitrary fetches.
+const ALLOWED_IMAGE_HOSTNAMES = new Set([
+  "kbloaebbwgzudtkrvulp.supabase.co", // project Supabase Storage
+  "v3.fal.media",                      // fal.ai primary CDN
+  "fal.media",                         // fal.ai CDN alias
+  "storage.googleapis.com",            // GCS bucket fal.ai sometimes uses
+]);
+
+function isAllowedImageUrl(urlStr: string): boolean {
+  try {
+    const u = new URL(urlStr);
+    if (u.protocol !== "https:") return false;
+    return ALLOWED_IMAGE_HOSTNAMES.has(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 const VariationInput = z.object({
-  baseImageUrl: z.string().url().max(2000),
+  baseImageUrl: z
+    .string()
+    .url()
+    .max(2000)
+    .refine(isAllowedImageUrl, {
+      message:
+        "baseImageUrl must come from Supabase Storage or the fal.ai CDN.",
+    }),
   adjustmentPrompt: z.string().min(5).max(500),
   basePrompt: z.string().max(1000).optional(),
   briefSessionId: z.string().uuid().optional(),

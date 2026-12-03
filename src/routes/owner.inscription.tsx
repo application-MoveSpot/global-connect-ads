@@ -525,6 +525,7 @@ function InscriptionPage() {
                 value={fullName}
                 onChange={setFullName}
                 required
+                maxLength={150}
               />
               {!isParticulier && (
                 <>
@@ -541,6 +542,7 @@ function InscriptionPage() {
                       label={t("owner.inscription.company_label")}
                       value={company}
                       onChange={setCompany}
+                      maxLength={200}
                     />
                   )}
                 </>
@@ -551,8 +553,9 @@ function InscriptionPage() {
                 onChange={setPhone}
                 type="tel"
                 placeholder={market === "US" ? "(555) 123-4567" : "06 12 34 56 78"}
+                maxLength={30}
               />
-              <Input label={t("owner.inscription.city_label")} value={city} onChange={setCity} />
+              <Input label={t("owner.inscription.city_label")} value={city} onChange={setCity} maxLength={100} />
               <div>
                 <label className="block text-sm font-medium mb-1.5">
                   {t("owner.inscription.bio_label")}
@@ -657,6 +660,7 @@ function Input({
   type = "text",
   required,
   minLength,
+  maxLength,
   placeholder,
 }: {
   label: string;
@@ -665,6 +669,7 @@ function Input({
   type?: string;
   required?: boolean;
   minLength?: number;
+  maxLength?: number;
   placeholder?: string;
 }) {
   const [show, setShow] = useState(false);
@@ -677,6 +682,7 @@ function Input({
           type={isPassword ? (show ? "text" : "password") : type}
           required={required}
           minLength={minLength}
+          maxLength={maxLength}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}

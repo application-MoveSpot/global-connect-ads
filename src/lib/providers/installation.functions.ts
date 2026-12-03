@@ -439,9 +439,13 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
 
     type DeposePhotosJson = { claimed_by?: string; claimed_at?: string };
     const existing = campaign.depose_photos as DeposePhotosJson | null;
-    // Une mission prise par un poseur ne peut être complétée que par lui (ou un admin).
-    if (!isAdmin && existing?.claimed_by && existing.claimed_by !== context.userId) {
-      throw new Error("Cette mission de dépose appartient à un autre poseur.");
+    // Installer must have claimed the mission first; admin may always submit.
+    if (!isAdmin && existing?.claimed_by !== context.userId) {
+      throw new Error(
+        existing?.claimed_by
+          ? "Cette mission de dépose appartient à un autre poseur."
+          : "Réclamez d'abord cette mission avant de soumettre les photos.",
+      );
     }
 
     const { error } = await supabaseAdmin
