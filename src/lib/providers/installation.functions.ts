@@ -519,9 +519,13 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
 
     // Preserve claimed_by from existing JSONB
     const existing = campaign.installation_photos as InstallationPhotosJson | null;
-    // Une mission prise par un poseur ne peut être complétée que par lui (ou un admin).
-    if (!isAdmin && existing?.claimed_by && existing.claimed_by !== context.userId) {
-      throw new Error("Cette mission appartient à un autre poseur.");
+    // Un poseur doit avoir réclamé la mission avant de soumettre les photos.
+    if (!isAdmin && existing?.claimed_by !== context.userId) {
+      throw new Error(
+        existing?.claimed_by
+          ? "Cette mission appartient à un autre poseur."
+          : "Réclamez d'abord cette mission avant de soumettre les photos.",
+      );
     }
 
     const { error } = await supabaseAdmin
