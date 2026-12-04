@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { CSP_HEADER } from "@/lib/security/csp";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import i18n from "@/lib/i18n";
@@ -235,12 +235,19 @@ export const Route = (createRootRouteWithContext as any)()({
 function RootShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const isPromoStudio = useLocation().pathname.startsWith("/promo-");
-  // useTranslation() re-renders on language change; read lang from the i18n
-  // singleton imported at module scope so Rollup cannot tree-shake the import.
-  const lang = isPromoStudio ? "fr" : i18n.resolvedLanguage ?? "fr";
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  // Le serveur utilise toujours le français. Le premier rendu navigateur doit
+  // être identique ; la langue détectée est appliquée juste après l’hydratation.
+  // useTranslation() re-rend ensuite le shell lors d’un changement de langue.
+  const lang = !hydrated || isPromoStudio ? "fr" : i18n.resolvedLanguage ?? "fr";
 
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <HeadContent />
         <meta httpEquiv="Content-Security-Policy" content={CSP_HEADER} />
@@ -251,7 +258,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
         >
-          {isPromoStudio ? "Aller au contenu principal" : t("root.skip_to_content")}
+          {!hydrated || isPromoStudio ? "Aller au contenu principal" : t("root.skip_to_content")}
         </a>
         {children}
         <Scripts />
