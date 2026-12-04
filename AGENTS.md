@@ -74,8 +74,8 @@ Si une section témoignages est vide, utiliser systématiquement le composant pl
 - A valid QR signature is not enough: every token-authenticated server function calls `assertQrTokenActive` (`src/lib/qr/qr-access.server.ts`) so a driver token dies when the vehicle's `driver_id` no longer matches, because tokens may have no expiry.
 - Client INSERTs get the same field protection as UPDATEs: `campaign_requests_a_protect_insert` and `obstacle_reports_a_protect_fields` reset payment, status and admin-validation columns for non-service, non-admin callers, because an UPDATE-only guard lets a crafted INSERT set them.
 
-- `has_role(uid,'admin')` / `is_admin()` are true only at `aal2` for the caller's own session (sign-in page uses `check_is_admin()`); admin policies are `TO authenticated`, because `anon` cannot execute `has_role`. Server admin checks use the `has_role` RPC; `admin_profiles` does not exist here.
-- DB triggers own these fields for non-service callers: campaign price (`trg_aa_enforce_campaign_total_price`, vehicle rate × date span), owner payout/vigilance status (`owner_profiles_a_protect_fields`), quote ↔ AI brief link (`service_quotes_a_protect_links`).
-- `anon` reads `vehicles` via a column grant of public listing columns only: extend the grant before a visitor page selects a new column, never `select("*")` there.
-- Uploads are typed with `sniffImageMime` (`src/lib/security/image-sniff.ts`), and a stored path is signed only inside the folder of its vehicle, mission or user.
-- Edge functions import only files inside `supabase/functions`, or the deploy bundle fails.
+- `has_role(uid,'admin')`/`is_admin()` need `aal2` (sign-in page uses `check_is_admin()`); admin policies are `TO authenticated` since `anon` cannot run `has_role`. Admin checks use the `has_role` RPC, never `admin_profiles`.
+- Triggers own campaign price, owner payout/vigilance fields and the quote↔AI-brief link for non-service callers.
+- `anon` reads `vehicles` through a column grant: extend it before a visitor page selects a new column; no `select("*")`.
+- Uploads are typed by `sniffImageMime`; a path is signed only inside its vehicle, mission or user folder.
+- Edge functions import only files under `supabase/functions`.
