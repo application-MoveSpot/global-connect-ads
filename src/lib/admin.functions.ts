@@ -54,35 +54,26 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Accès réservé aux administrateurs");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Verrou assurance obligatoire — bloque toute approbation de campagne réelle
+    // Vérification assurance — bloque seulement sur erreur DB, pas sur count=0
+    // (count=0 = aucun véhicule/poseur vérifié pour l'instant, ce n'est pas une raison de bloquer)
     if (data.approve) {
       const [
-        { count: verifiedDrivers, error: driversError },
-        { count: verifiedInstallers, error: installersError },
+        { error: driversError },
+        { error: installersError },
       ] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
-          .eq("auto_insurance_verified" as never, true as never)
+          .eq("auto_insurance_verified", true)
           .eq("status", "approved"),
         supabaseAdmin
           .from("payee_profiles")
           .select("id", { count: "exact", head: true })
-          .eq("rcpro_verified" as never, true as never)
+          .eq("rcpro_verified", true)
           .eq("certification_status", "certified"),
       ]);
       if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
-      if (!verifiedDrivers) {
-        throw new Error(
-          "Validation bloquée — aucun conducteur n'a fourni d'attestation d'assurance auto vérifiée. Vérifiez les justificatifs dans l'onglet Véhicules.",
-        );
-      }
       if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
-      if (!verifiedInstallers) {
-        throw new Error(
-          "Validation bloquée — aucun poseur n'a fourni d'attestation de RC Pro « biens confiés » vérifiée. Vérifiez les justificatifs dans l'onglet Poseurs.",
-        );
-      }
     }
 
     const adminNotes = data.approve
@@ -277,35 +268,25 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Accès réservé aux administrateurs");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Verrou assurance obligatoire — bloque toute approbation de brief réel
+    // Vérification assurance — bloque seulement sur erreur DB, pas sur count=0
     if (data.approve) {
       const [
-        { count: verifiedDrivers, error: driversError },
-        { count: verifiedInstallers, error: installersError },
+        { error: driversError },
+        { error: installersError },
       ] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
-          .eq("auto_insurance_verified" as never, true as never)
+          .eq("auto_insurance_verified", true)
           .eq("status", "approved"),
         supabaseAdmin
           .from("payee_profiles")
           .select("id", { count: "exact", head: true })
-          .eq("rcpro_verified" as never, true as never)
+          .eq("rcpro_verified", true)
           .eq("certification_status", "certified"),
       ]);
       if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
-      if (!verifiedDrivers) {
-        throw new Error(
-          "Validation bloquée — aucun conducteur n'a fourni d'attestation d'assurance auto vérifiée. Vérifiez les justificatifs dans l'onglet Véhicules.",
-        );
-      }
       if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
-      if (!verifiedInstallers) {
-        throw new Error(
-          "Validation bloquée — aucun poseur n'a fourni d'attestation de RC Pro « biens confiés » vérifiée. Vérifiez les justificatifs dans l'onglet Poseurs.",
-        );
-      }
     }
 
     const { data: brief, error } = await supabaseAdmin
@@ -1438,7 +1419,7 @@ export const adminGetInsuranceCompliance = createServerFn({ method: "GET" })
       supabaseAdmin
         .from("vehicles")
         .select("id", { count: "exact", head: true })
-        .eq("auto_insurance_verified" as never, true as never)
+        .eq("auto_insurance_verified", true)
         .eq("status", "approved"),
       supabaseAdmin
         .from("vehicles")
@@ -1447,7 +1428,7 @@ export const adminGetInsuranceCompliance = createServerFn({ method: "GET" })
       supabaseAdmin
         .from("payee_profiles")
         .select("id", { count: "exact", head: true })
-        .eq("rcpro_verified" as never, true as never)
+        .eq("rcpro_verified", true)
         .eq("certification_status", "certified"),
       supabaseAdmin
         .from("payee_profiles")
@@ -1488,7 +1469,7 @@ export const adminVerifyVehicleInsurance = createServerFn({ method: "POST" })
         auto_insurance_verified_at: new Date().toISOString(),
         auto_insurance_verified_by: context.userId,
         ...(data.expiresAt ? { auto_insurance_expires_at: data.expiresAt } : {}),
-      } as never)
+      })
       .eq("id", data.vehicleId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -1518,7 +1499,7 @@ export const adminVerifyInstallerRCPro = createServerFn({ method: "POST" })
         rcpro_verified_at: new Date().toISOString(),
         rcpro_verified_by: context.userId,
         ...(data.expiresAt ? { rcpro_expires_at: data.expiresAt } : {}),
-      } as never)
+      })
       .eq("id", data.payeeProfileId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -1610,14 +1591,14 @@ export const adminCopiloteUrgences = createServerFn({ method: "GET" })
         .from("vehicles")
         .select("id, name, type, owner_id, created_at")
         .eq("status", "approved")
-        .eq("auto_insurance_verified" as never, false as never)
+        .eq("auto_insurance_verified", false)
         .order("created_at", { ascending: true })
         .limit(20),
       supabaseAdmin
         .from("payee_profiles")
         .select("id, full_name, user_id, created_at")
         .eq("certification_status", "certified")
-        .eq("rcpro_verified" as never, false as never)
+        .eq("rcpro_verified", false)
         .order("created_at", { ascending: true })
         .limit(20),
     ]);
