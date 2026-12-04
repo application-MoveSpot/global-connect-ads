@@ -139,7 +139,9 @@ export const claimInstallationJob = createServerFn({ method: "POST" })
     }
     if (existing?.claimed_by === context.userId) return { ok: true }; // idempotent
 
-    await supabaseAdmin
+    // Prise atomique : la mise à jour ne passe que si personne n'a pris la mission
+    // entre la lecture ci-dessus et cette écriture.
+    const { data: claimed, error: claimErr } = await supabaseAdmin
       .from("campaign_requests")
       .update({
         installation_photos: {
@@ -147,7 +149,14 @@ export const claimInstallationJob = createServerFn({ method: "POST" })
           claimed_at: new Date().toISOString(),
         } as never,
       })
-      .eq("id", data.campaignRequestId);
+      .eq("id", data.campaignRequestId)
+      .eq("status", "approved")
+      .is("installation_photos->>claimed_by" as never, null)
+      .select("id");
+    if (claimErr) throw new Error(claimErr.message);
+    if (!claimed || claimed.length === 0) {
+      throw new Error("Cette mission a déjà été prise par un autre poseur.");
+    }
 
     return { ok: true };
   });
@@ -347,7 +356,9 @@ export const claimDeposeJob = createServerFn({ method: "POST" })
     }
     if (existing?.claimed_by === context.userId) return { ok: true };
 
-    await supabaseAdmin
+    // Prise atomique : la mise à jour ne passe que si personne n'a pris la mission
+    // entre la lecture ci-dessus et cette écriture.
+    const { data: claimed, error: claimErr } = await supabaseAdmin
       .from("campaign_requests")
       .update({
         depose_photos: {
@@ -355,7 +366,14 @@ export const claimDeposeJob = createServerFn({ method: "POST" })
           claimed_at: new Date().toISOString(),
         } as never,
       })
-      .eq("id", data.campaignRequestId);
+      .eq("id", data.campaignRequestId)
+      .eq("status", "approved")
+      .is("depose_photos->>claimed_by" as never, null)
+      .select("id");
+    if (claimErr) throw new Error(claimErr.message);
+    if (!claimed || claimed.length === 0) {
+      throw new Error("Cette mission de dépose a déjà été prise par un autre poseur.");
+    }
 
     return { ok: true };
   });

@@ -36,7 +36,8 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
 
     const { error } = await admin.from("translation_issues").upsert(rows, {
       onConflict: "route,text_snippet",
-      ignoreDuplicates: false,
+      // Un signalement existant n'est jamais écrasé par un nouvel envoi.
+      ignoreDuplicates: true,
     });
 
     if (error) {

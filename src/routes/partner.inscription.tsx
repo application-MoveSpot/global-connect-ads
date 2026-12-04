@@ -1,3 +1,4 @@
+import { isValidFullName } from "@/lib/validation/full-name";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -179,8 +180,7 @@ function PartnerSignupPage() {
       setError(t("auth.invalid_company"));
       return;
     }
-    const nameRe = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,})+$/;
-    if (!nameRe.test(fullName.trim())) {
+    if (!isValidFullName(fullName)) {
       setError(t("auth.invalid_name"));
       return;
     }

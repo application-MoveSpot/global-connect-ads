@@ -20,8 +20,8 @@
  * direct SQL simulation in Supabase (mcp__Supabase__execute_sql).
  *
  * Prerequisites (created by setup SQL in Supabase):
- *  - auth user  cccccccc-0000-0000-0000-000000000001  test-poseur@movespot-ci.com  CiTestPass123!
- *  - auth user  aaaaaaaa-0000-0000-0000-000000000002  test-other@movespot-ci.com   CiTestPass123!
+ *  - auth user  cccccccc-0000-0000-0000-000000000001  test-poseur@movespot-ci.com
+ *  - auth user  aaaaaaaa-0000-0000-0000-000000000002  test-other@movespot-ci.com
  *  - payee_profile  cccccccc-1111-0000-0000-000000000001  (poseur)
  *  - campaign  dddddddd-0000-0000-0000-000000000001  (today's mission)
  *  - campaign  dddddddd-0000-0000-0000-000000000002  (old mission)
@@ -35,7 +35,11 @@ const ANON_KEY =
 
 const POSEUR_EMAIL = "test-poseur@movespot-ci.com";
 const OTHER_EMAIL = "test-other@movespot-ci.com";
-const PASSWORD = "CiTestPass123!";
+// Le mot de passe des comptes de test vient de l'environnement, jamais du dépôt.
+const PASSWORD =
+  (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[
+    "TEST_ACCOUNT_PASSWORD"
+  ] ?? "";
 
 const MISSION_TODAY = "eeeeeeee-0000-0000-0000-000000000001";
 const MISSION_OLD = "eeeeeeee-0000-0000-0000-000000000002";

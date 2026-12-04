@@ -69,7 +69,7 @@ type ImpossibleInstall = {
 async function signDoc(path: string): Promise<string> {
   const { data } = await supabase.storage
     .from("provider-documents")
-    .createSignedUrl(path, 3600);
+    .createSignedUrl(path, 300);
   return data?.signedUrl ?? "#";
 }
 

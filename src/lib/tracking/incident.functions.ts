@@ -1,3 +1,4 @@
+import { imageExtension, sniffImageMime } from "@/lib/security/image-sniff";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -104,24 +105,26 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
       // Upload all owner photos for vinyl contradictoire
       for (let i = 0; i < data.ownerReportPhotos.length; i++) {
         const item = data.ownerReportPhotos[i]!;
-        const ext = item.mime === "image/png" ? "png" : item.mime === "image/webp" ? "webp" : "jpg";
-        const path = `${data.vehicleId}/owner_${ts}_${i}.${ext}`;
         const buf = Buffer.from(item.b64, "base64");
+        const realMime = sniffImageMime(buf);
+        if (!realMime) continue;
+        const path = `${data.vehicleId}/owner_${ts}_${i}.${imageExtension(realMime)}`;
         const { error: upErr } = await supabaseAdmin.storage
           .from("incident-reports")
-          .upload(path, buf, { contentType: item.mime, upsert: true });
+          .upload(path, buf, { contentType: realMime, upsert: true });
         if (!upErr) ownerPhotoStoragePaths.push(path);
       }
     } else if (data.photo && data.photoMimeType) {
       // Legacy single-photo path for non-vinyl types
-      const mime = data.photoMimeType;
-      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-      const path = `${data.vehicleId}/${ts}.${ext}`;
       const buf = Buffer.from(data.photo, "base64");
-      const { error: upErr } = await supabaseAdmin.storage
-        .from("incident-reports")
-        .upload(path, buf, { contentType: mime, upsert: true });
-      if (!upErr) photoPath = path;
+      const realMime = sniffImageMime(buf);
+      if (realMime) {
+        const path = `${data.vehicleId}/${ts}.${imageExtension(realMime)}`;
+        const { error: upErr } = await supabaseAdmin.storage
+          .from("incident-reports")
+          .upload(path, buf, { contentType: realMime, upsert: true });
+        if (!upErr) photoPath = path;
+      }
     }
 
     // Trouver le poseur le plus récent pour ce véhicule (best-effort)
@@ -627,16 +630,15 @@ export const submitInstallerConfirmation = createServerFn({ method: "POST" })
 
     const inc = incident as { id: string; vehicle_id: string };
     const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const mime = data.photosMimeType;
-    const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-
     const uploadedPaths: string[] = [];
     for (let i = 0; i < data.photos.length; i++) {
-      const path = `installer/${inc.vehicle_id}/${ts}-${i}.${ext}`;
       const buf = Buffer.from(data.photos[i]!, "base64");
+      const realMime = sniffImageMime(buf);
+      if (!realMime) continue;
+      const path = `installer/${inc.vehicle_id}/${ts}-${i}.${imageExtension(realMime)}`;
       const { error: upErr } = await supabaseAdmin.storage
         .from("incident-reports")
-        .upload(path, buf, { contentType: mime, upsert: true });
+        .upload(path, buf, { contentType: realMime, upsert: true });
       if (!upErr) uploadedPaths.push(path);
     }
 
@@ -788,7 +790,7 @@ export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
     // ou au poseur rattaché à ce signalement.
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
     if (!isAdmin) {
-      const cols = "user_id, installer_id";
+      const cols = "user_id, installer_id, vehicle_id";
       const [single, ownerSet, installerSet] = await Promise.all([
         supabaseAdmin.from("incident_reports").select(cols).eq("photo_path", data.path).limit(5),
         supabaseAdmin
@@ -807,7 +809,14 @@ export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
         ...(ownerSet.data ?? []),
         ...(installerSet.data ?? []),
       ];
-      const allowed = reports.some((r) => r.user_id === userId || r.installer_id === userId);
+      // Un signalement ne donne accès qu'aux photos rangées dans le dossier de son
+      // propre véhicule : y inscrire le chemin d'une photo d'autrui ne l'ouvre pas.
+      const allowed = reports.some(
+        (r) =>
+          (r.user_id === userId || r.installer_id === userId) &&
+          (data.path.startsWith(`${r.vehicle_id}/`) ||
+            data.path.startsWith(`installer/${r.vehicle_id}/`)),
+      );
       if (!allowed) return { signedUrl: null };
     }
 

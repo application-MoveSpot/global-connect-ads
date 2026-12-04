@@ -87,7 +87,10 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Vérifier que l'appelant est admin
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { dateFrom, dateTo } = data;
@@ -263,7 +266,10 @@ export const adminDetectGpsFraud = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const flags: GpsFraudFlag[] = [];
@@ -392,7 +398,10 @@ export const adminDetectIdentityFraud = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const flags: IdentityFraudFlag[] = [];

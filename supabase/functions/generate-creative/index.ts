@@ -99,8 +99,19 @@ Deno.serve(async (req) => {
       vehicleTypes = [],
       adFormat = "covering_total",
       briefId,
-      prompt: customPrompt,
+      prompt: rawDirection,
     } = await req.json();
+
+    // Le texte libre de l'annonceur oriente le visuel sans jamais remplacer la
+    // consigne construite par le serveur, qui porte les garde-fous.
+    const direction =
+      typeof rawDirection === "string"
+        ? rawDirection
+            .replace(/[\u0000-\u001f\u007f<>{}\[\]`]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 300)
+        : "";
 
     // Un visuel ne peut être rattaché qu'à un brief de l'annonceur connecté.
     if (briefId != null) {
@@ -137,7 +148,10 @@ Deno.serve(async (req) => {
         );
       }
 
-      const imagePrompt = customPrompt || buildImagePrompt(title, description, vehicleTypes, adFormat);
+      const baseImagePrompt = buildImagePrompt(title, description, vehicleTypes, adFormat);
+      const imagePrompt = direction
+        ? `${baseImagePrompt} Creative direction from the advertiser: "${direction}".`
+        : baseImagePrompt;
       const imageSize = AD_FORMAT_TO_IMAGE_SIZE[adFormat] ?? "landscape_16_9";
 
       const falRes = await fetch("https://fal.run/fal-ai/flux/schnell", {
@@ -213,7 +227,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    const jinglePrompt = customPrompt || buildJinglePrompt(title, description);
+    const baseJinglePrompt = buildJinglePrompt(title, description);
+    const jinglePrompt = direction
+      ? `${baseJinglePrompt} Creative direction from the advertiser: "${direction}".`
+      : baseJinglePrompt;
 
     const elRes = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
       method: "POST",

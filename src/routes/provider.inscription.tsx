@@ -1,3 +1,4 @@
+import { isValidFullName } from "@/lib/validation/full-name";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -262,8 +263,7 @@ function ProviderSignupPage() {
       setError(t("provider.inscription.error.siret_mismatch"));
       return;
     }
-    const nameRe = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,})+$/;
-    if (!nameRe.test(fullNameTrim)) {
+    if (!isValidFullName(fullNameTrim)) {
       setError(t("provider.inscription.error.invalid_name"));
       return;
     }

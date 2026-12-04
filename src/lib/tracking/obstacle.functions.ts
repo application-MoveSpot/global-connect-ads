@@ -1,3 +1,4 @@
+import { imageExtension, sniffImageMime } from "@/lib/security/image-sniff";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -84,13 +85,14 @@ export const reportObstacleWithToken = createServerFn({ method: "POST" })
     // Upload des photos dans le bucket obstacle-reports
     const photoPaths: string[] = [];
     const photos = data.photos ?? [];
-    const mimeTypes = data.photoMimeTypes ?? [];
     for (let i = 0; i < photos.length; i++) {
       const b64 = photos[i]!;
-      const mime = mimeTypes[i] ?? "image/jpeg";
-      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-      const path = `${payload.v}/${ts}-${i}.${ext}`;
       const buf = Buffer.from(b64, "base64");
+      // Le type du fichier est lu dans ses octets, jamais dans la déclaration de l'appelant.
+      const mime = sniffImageMime(buf);
+      if (!mime) continue;
+      const ext = imageExtension(mime);
+      const path = `${payload.v}/${ts}-${i}.${ext}`;
       const { error: upErr } = await supabaseAdmin.storage
         .from("obstacle-reports")
         .upload(path, buf, { contentType: mime, upsert: true });
@@ -157,7 +159,10 @@ export const adminListObstacleReports = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase } = context;
     // Vérifie que l'appelant est admin
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -204,7 +209,10 @@ export const adminValidateObstacleReport = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -231,7 +239,10 @@ export const adminGetObstaclePhotoUrls = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ reportId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

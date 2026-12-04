@@ -25,6 +25,23 @@ export const generateVehicleQrToken = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!vehicle) throw new Error("Véhicule introuvable ou accès refusé.");
 
+    // Seul le propriétaire du véhicule peut émettre son QR : un véhicule approuvé
+    // est lisible par tous, cela ne suffit donc pas.
+    const { getOwnerProfileId } = await import("@/lib/fleet/owner-profile");
+    const ownerProfileId = await getOwnerProfileId(supabase, userId);
+    if (!ownerProfileId || vehicle.owner_id !== ownerProfileId) {
+      throw new Error("Véhicule introuvable ou accès refusé.");
+    }
+    if (data.driverId) {
+      const { data: driver } = await supabase
+        .from("drivers")
+        .select("id")
+        .eq("id", data.driverId)
+        .eq("owner_id", ownerProfileId)
+        .maybeSingle();
+      if (!driver) throw new Error("Ce chauffeur n'appartient pas à votre flotte.");
+    }
+
     const { signQrToken } = await import("@/lib/qr/qr-sign.server");
     const iat = Math.floor(Date.now() / 1000);
     const exp = data.expiresInDays ? iat + data.expiresInDays * 86400 : undefined;
@@ -104,6 +121,12 @@ export const getVehicleActiveCampaignVideo = createServerFn({ method: "POST" })
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
     if (!payload) return { ok: false as const, error: "Token invalide." };
+    try {
+      const { assertQrTokenActive } = await import("@/lib/qr/qr-access.server");
+      await assertQrTokenActive(payload);
+    } catch {
+      return { ok: false as const, error: "QR révoqué ou véhicule indisponible." };
+    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

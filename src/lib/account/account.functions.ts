@@ -378,6 +378,13 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
       email_confirm: true,
     });
 
+    // Les clés d'accès du compte cessent de fonctionner dès la demande de suppression.
+    await supabaseAdmin
+      .from("api_keys")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("user_id", userId)
+      .is("revoked_at", null);
+
     // ── 7. Enregistrer la demande (audit + planification J+30) ──
     const scheduledAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     await supabaseAdmin.from("account_deletion_requests" as never).insert({
