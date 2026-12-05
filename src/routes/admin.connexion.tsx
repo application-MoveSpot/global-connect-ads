@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { isAdmin } from "@/lib/admin/isAdmin";
-import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
 import { withAuthRetry, isServiceUnavailable } from "@/lib/auth/auth-retry";
 
@@ -255,9 +254,6 @@ function AdminLoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
-        <div className="mb-4">
-          <LogoLink />
-        </div>
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"

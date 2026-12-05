@@ -8,7 +8,6 @@ import { withAuthRetry } from "@/lib/auth/auth-retry";
 import { createCommercialProfile } from "@/lib/commercial/commercial.functions";
 import { generateCommercialInscriptionSuggestion } from "@/lib/ai/commercial-inscription-assistant.functions";
 import { isValidFrenchPhone, normalizePhone } from "@/lib/phone";
-import { LogoLink } from "@/components/app/LogoLink";
 import { Eye, EyeOff } from "lucide-react";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
 import { RouteError } from "@/components/app/RouteError";
@@ -200,9 +199,6 @@ function CommercialInscription() {
   return (
     <div className="min-h-screen bg-background p-4 flex items-center justify-center">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
-        <div className="mb-4">
-          <LogoLink />
-        </div>
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"

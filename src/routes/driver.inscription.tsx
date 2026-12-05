@@ -11,7 +11,6 @@ import { track } from "@/lib/analytics/track";
 import { Eye, EyeOff } from "lucide-react";
 import { SignedInBanner } from "@/components/app/SignedInBanner";
 import { HoneypotField } from "@/components/app/HoneypotField";
-import { LogoLink } from "@/components/app/LogoLink";
 import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { generateDriverSuggestion } from "@/lib/ai/driver-assistant.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
@@ -291,9 +290,6 @@ function ChauffeurInscription() {
   return (
     <div className="min-h-screen bg-background p-4 flex items-center justify-center">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
-        <div className="mb-4">
-          <LogoLink />
-        </div>
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
