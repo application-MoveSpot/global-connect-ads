@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AnnonceurRouteImport } from './routes/annonceur'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
@@ -25,6 +26,7 @@ import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as PromoPoseurRouteImport } from './routes/promo-poseur'
 import { Route as PromoShortRouteImport } from './routes/promo-short'
+import { Route as ProprietaireRouteImport } from './routes/proprietaire'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecuriteRouteImport } from './routes/securite'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -152,6 +154,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnnonceurRoute = AnnonceurRouteImport.update({
+  id: '/annonceur',
+  path: '/annonceur',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -220,6 +227,11 @@ const PromoPoseurRoute = PromoPoseurRouteImport.update({
 const PromoShortRoute = PromoShortRouteImport.update({
   id: '/promo-short',
   path: '/promo-short',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProprietaireRoute = ProprietaireRouteImport.update({
+  id: '/proprietaire',
+  path: '/proprietaire',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -833,6 +845,7 @@ const ApiV1ProposalsProposalIdAcceptRoute =
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -847,6 +860,7 @@ export interface FileRoutesByFullPath {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
+  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -966,6 +980,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
+  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -980,6 +995,7 @@ export interface FileRoutesByTo {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
+  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1101,6 +1117,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -1115,6 +1132,7 @@ export interface FileRoutesById {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
+  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1238,6 +1256,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1252,6 +1271,7 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
+    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1371,6 +1391,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
+    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1385,6 +1406,7 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
+    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1505,6 +1527,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_public'
     | '/admin'
+    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1519,6 +1542,7 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
+    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1641,6 +1665,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  AnnonceurRoute: typeof AnnonceurRoute
   AuthRoute: typeof AuthRoute
   CgvRoute: typeof CgvRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
@@ -1655,6 +1680,7 @@ export interface RootRouteChildren {
   PitchRoute: typeof PitchRoute
   PromoPoseurRoute: typeof PromoPoseurRoute
   PromoShortRoute: typeof PromoShortRoute
+  ProprietaireRoute: typeof ProprietaireRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SecuriteRoute: typeof SecuriteRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1757,6 +1783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/annonceur': {
+      id: '/annonceur'
+      path: '/annonceur'
+      fullPath: '/annonceur'
+      preLoaderRoute: typeof AnnonceurRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -1853,6 +1886,13 @@ declare module '@tanstack/react-router' {
       path: '/promo-short'
       fullPath: '/promo-short'
       preLoaderRoute: typeof PromoShortRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proprietaire': {
+      id: '/proprietaire'
+      path: '/proprietaire'
+      fullPath: '/proprietaire'
+      preLoaderRoute: typeof ProprietaireRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -2783,6 +2823,7 @@ const ApiV1BriefsRouteWithChildren = ApiV1BriefsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  AnnonceurRoute: AnnonceurRoute,
   AuthRoute: AuthRoute,
   CgvRoute: CgvRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
@@ -2797,6 +2838,7 @@ const rootRouteChildren: RootRouteChildren = {
   PitchRoute: PitchRoute,
   PromoPoseurRoute: PromoPoseurRoute,
   PromoShortRoute: PromoShortRoute,
+  ProprietaireRoute: ProprietaireRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SecuriteRoute: SecuriteRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

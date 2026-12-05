@@ -1,684 +1,326 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { buildSeoHead, FAQ_ADVERTISERS_JSON_LD, WEBSITE_JSON_LD } from "@/components/SEO";
-import { lazy, Suspense, useState, useEffect } from "react";
-import { useTranslation, Trans } from "react-i18next";
-import { AdSpots, type Spot } from "@/components/shared/AdSpots";
-import { getPublicStats } from "@/lib/stats/public-stats.functions";
-
-const MobilityMap = lazy(() =>
-  import("@/components/shared/MobilityMap").then((m) => ({ default: m.MobilityMap })),
-);
-const BookingForm = lazy(() =>
-  import("@/components/shared/BookingForm").then((m) => ({ default: m.BookingForm })),
-);
-const CampaignImpactSimulator = lazy(() =>
-  import("@/components/shared/CampaignImpactSimulator").then((m) => ({
-    default: m.CampaignImpactSimulator,
-  })),
-);
+import {
+  ArrowRight,
+  Calculator,
+  CarFront,
+  Check,
+  Map,
+  MapPin,
+  Navigation,
+  Route as RouteIcon,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { buildSeoHead } from "@/components/SEO";
 
 export const Route = createFileRoute("/_public/")({
-  loader: async () => {
-    try {
-      return await getPublicStats();
-    } catch {
-      return { vehiclesApproved: 0, campaignsLaunched: 0 };
-    }
-  },
-  head: () => {
-    const seoBase = buildSeoHead({
-      title: "MoveSpot — Publicité sur véhicule & régie publicitaire mobile",
+  head: () =>
+    buildSeoHead({
+      title: "Votre pub vue dans toute la ville | MoveSpot",
       description:
-        "Transformez vos trajets en revenus ou lancez votre campagne de publicité sur voiture ciblée au km² avec preuve GPS en temps réel. Dès 25 €/jour.",
+        "Diffusez votre publicité dans toute la ville, sans panneau ni agence. Choisissez votre zone, votre budget et suivez chaque kilomètre par GPS.",
       path: "/",
-      jsonLd: [
-        WEBSITE_JSON_LD,
-        {
-          "@context": "https://schema.org",
-          "@type": "Service",
-          "@id": "https://move-spot.com/#service",
-          name: "Régie publicitaire mobile MoveSpot — publicité sur véhicule",
-          description:
-            "Régie publicitaire mobile connectant annonceurs et propriétaires de véhicules pour du street-marketing GPS certifié. Publicité sur véhicule à partir de 25 €/jour.",
-          provider: { "@id": "https://move-spot.com/#organization" },
-          areaServed: { "@type": "Country", name: "France" },
-          serviceType: "Publicité extérieure mobile — street-marketing",
-          category: "DOOH mobile",
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "EUR",
-            lowPrice: "25",
-            highPrice: "2000",
-            offerCount: "3",
-            offers: [
-              {
-                "@type": "Offer",
-                name: "Campagne à la zone",
-                description: "1,80 €/km²/jour — 2,70 € en grande agglomération",
-                price: "1.80",
-                priceCurrency: "EUR",
-                availability: "https://schema.org/InStock",
-              },
-              {
-                "@type": "Offer",
-                name: "Abonnement Starter",
-                description: "29 €/mois par véhicule, 14 jours d'essai gratuit",
-                price: "29",
-                priceCurrency: "EUR",
-                priceSpecification: {
-                  "@type": "UnitPriceSpecification",
-                  billingIncrement: 1,
-                  unitCode: "MON",
-                },
-              },
-              {
-                "@type": "Offer",
-                name: "Abonnement Pro",
-                description: "59 €/mois par véhicule",
-                price: "59",
-                priceCurrency: "EUR",
-                priceSpecification: {
-                  "@type": "UnitPriceSpecification",
-                  billingIncrement: 1,
-                  unitCode: "MON",
-                },
-              },
-            ],
-          },
-        },
-        FAQ_ADVERTISERS_JSON_LD,
-      ],
-    });
-    return {
-      meta: [
-        ...seoBase.meta,
-        {
-          name: "keywords",
-          content:
-            "régie publicitaire mobile, publicité sur véhicule, street-marketing mobile, marketplace publicitaire véhicules, food truck publicité, habillage van, taxi publicité, scooter livraison pub, DOOH mobile",
-        },
-        {
-          name: "description",
-          lang: "ar",
-          content:
-            "MoveSpot يربط المعلنين وأصحاب المركبات — شاحنات الطعام، التاكسي، دراجات التوصيل. ارسم منطقتك، والميزانية تُحسب تلقائيًا، وكل كيلومتر بث مُثبت بـ GPS.",
-        },
-        {
-          name: "keywords",
-          lang: "ar",
-          content:
-            "إعلانات متنقلة، سوق إعلانات المركبات، إعلانات سيارات الأجرة، شاحنة طعام إعلان، DOOH متنقل",
-        },
-      ],
-      links: [
-        ...seoBase.links,
-      ],
-      scripts: seoBase.scripts,
-    };
-  },
+    }),
   component: Index,
 });
+
+function HeroMap() {
+  return (
+    <div className="relative mx-auto w-full max-w-xl" aria-hidden="true">
+      <div className="absolute -inset-8 rounded-full bg-primary/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-elevated">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <Map className="h-4 w-4 text-primary" />
+            Votre zone
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-signal/30 bg-signal/10 px-3 py-1 text-xs font-semibold text-signal">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal" />
+            GPS actif
+          </div>
+        </div>
+        <div className="relative aspect-[6/5] bg-background">
+          <div className="grid-pattern absolute inset-0 opacity-30" />
+          <svg viewBox="0 0 600 500" className="absolute inset-0 h-full w-full">
+            <g fill="none" stroke="currentColor" className="text-border" strokeWidth="10">
+              <path d="M-30 120 L630 340" />
+              <path d="M-20 410 L620 180" />
+              <path d="M130 -30 L250 530" />
+              <path d="M450 -20 L360 530" />
+            </g>
+            <g fill="none" stroke="currentColor" className="text-muted" strokeWidth="3">
+              <path d="M-20 250 L620 450" />
+              <path d="M40 30 L580 80" />
+              <path d="M40 480 L560 -20" />
+              <path d="M300 -20 L540 520" />
+            </g>
+            <path
+              d="M164 134 L390 96 L488 236 L352 388 L130 326 L104 214 Z"
+              className="fill-primary/10 stroke-primary/60"
+              strokeWidth="3"
+              strokeDasharray="9 9"
+            />
+            <path
+              d="M50 404 C130 380, 108 294, 202 300 S298 404, 358 330 S334 190, 426 192 S500 126, 550 74"
+              fill="none"
+              className="stroke-primary"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            <g className="fill-background stroke-primary" strokeWidth="5">
+              <circle cx="50" cy="404" r="10" />
+              <circle cx="202" cy="300" r="10" />
+              <circle cx="358" cy="330" r="10" />
+              <circle cx="426" cy="192" r="10" />
+            </g>
+            <circle cx="550" cy="74" r="18" className="fill-primary/20" />
+            <circle cx="550" cy="74" r="8" className="fill-primary" />
+          </svg>
+          <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 pr-5 shadow-elevated backdrop-blur">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <CarFront className="h-6 w-6" />
+            </span>
+            <div>
+              <div className="text-sm font-bold">Votre pub est en route</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">Chaque kilomètre compte</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute -right-3 top-24 hidden rounded-2xl border border-border bg-card p-4 shadow-elevated sm:block">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-signal text-signal-foreground">
+            <Check className="h-4 w-4" />
+          </span>
+          Trajet vérifié
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StepVisual({ step }: { step: number }) {
+  if (step === 1) {
+    return (
+      <div className="relative h-48 overflow-hidden rounded-2xl border border-border bg-background">
+        <div className="grid-pattern absolute inset-0 opacity-40" />
+        <svg viewBox="0 0 320 190" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <g fill="none" className="stroke-border" strokeWidth="5">
+            <path d="M-20 55 L340 145" />
+            <path d="M-10 175 L310 5" />
+            <path d="M90 -20 L150 210" />
+          </g>
+          <path
+            d="M82 64 L196 40 L256 104 L190 158 L70 132 Z"
+            className="fill-primary/15 stroke-primary"
+            strokeWidth="3"
+            strokeDasharray="7 6"
+          />
+        </svg>
+        <MapPin className="absolute left-[46%] top-[38%] h-10 w-10 fill-primary text-primary" />
+      </div>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl border border-border bg-background">
+        <div className="absolute inset-x-8 top-8 h-px bg-border" />
+        <div className="absolute inset-x-8 bottom-8 h-px bg-border" />
+        <div className="text-center">
+          <Calculator className="mx-auto mb-3 h-7 w-7 text-primary" />
+          <div className="font-display text-4xl font-bold tracking-tight">25 €</div>
+          <div className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            par jour
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-48 overflow-hidden rounded-2xl border border-border bg-background">
+      <div className="grid-pattern absolute inset-0 opacity-30" />
+      <svg viewBox="0 0 320 190" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <path
+          d="M22 148 C76 150, 58 64, 126 86 S184 154, 216 100 S230 42, 296 36"
+          fill="none"
+          className="stroke-primary"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <g className="fill-background stroke-primary" strokeWidth="4">
+          <circle cx="22" cy="148" r="7" />
+          <circle cx="126" cy="86" r="7" />
+          <circle cx="216" cy="100" r="7" />
+        </g>
+      </svg>
+      <span className="absolute right-8 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-orange-glow">
+        <Navigation className="h-5 w-5" />
+      </span>
+    </div>
+  );
+}
+
+const primaryCta =
+  "group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-base font-bold text-primary-foreground shadow-orange-glow transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const secondaryCta =
+  "group inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-border bg-card px-7 py-4 text-base font-bold text-foreground transition hover:border-primary/60 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function Index() {
   const { t } = useTranslation();
   const tx = (key: string, fallback: string) => t(key, { defaultValue: fallback });
-  const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
-  const { vehiclesApproved, campaignsLaunched } = Route.useLoaderData();
-  const stats: { k: string; vKey: string; fallback: string }[] = [
-    {
-      k: "1,80 €",
-      vKey: "hero.stat0_v",
-      fallback: "par km² et par jour (2,70 € en grande agglomération)",
-    },
-    {
-      k: "25 €",
-      vKey: "hero.stat1_v",
-      fallback: "par véhicule par jour — soit 375 €/mois pour 1 véhicule",
-    },
-    { k: "70 / 30", vKey: "hero.stat2_v", fallback: "reversé aux partenaires / commission MoveSpot" },
-    {
-      k: "14 j",
-      vKey: "hero.stat3_v",
-      fallback: "d'essai gratuit sur les campagnes par abonnement",
-    },
-  ];
 
-  const featureItems = [
-    {
-      key: "item0",
-      title: "Zones dessinées sur carte",
-      desc: "Vous tracez votre polygone de diffusion ; la surface et le budget se calculent automatiquement, avec majoration en zone dense.",
-    },
-    {
-      key: "item1",
-      title: "Preuve de diffusion",
-      desc: "Positions GPS envoyées par lots puis agrégées : kilomètres réels, minutes actives et taux de couverture de votre zone.",
-    },
-    {
-      key: "item2",
-      title: "Paiements souples",
-      desc: "Carte bancaire, abonnement avec essai de 14 jours, portefeuille prépayé ou virement bancaire pour les budgets B2B.",
-    },
-    {
-      key: "item3",
-      title: "Confiance vérifiée",
-      desc: "SIRET contrôlé, QR véhicules signés, pose validée sur 4 photos, double authentification et modération humaine.",
-    },
-  ] as const;
-
-  const compRows = [
-    {
-      key: "row0",
-      label: "Délai de lancement",
-      ms: "5 minutes",
-      ag: "3 à 6 semaines",
-      bb: "2 à 4 semaines",
-    },
-    {
-      key: "row1",
-      label: "Prix minimum",
-      ms: "25 €/jour",
-      ag: "1 000 € + frais",
-      bb: "500 €/semaine",
-    },
-    { key: "row2", label: "Sans engagement", ms: "✓", ag: "✗ (contrat)", bb: "✗ (contrat)" },
-    { key: "row3", label: "Mesure d'audience GPS", ms: "✓ Temps réel", ag: "Estimée", bb: "✗" },
-    {
-      key: "row4",
-      label: "Ciblage par zone",
-      ms: "✓ Précis au km",
-      ag: "Approximatif",
-      bb: "✗ Zone fixe",
-    },
-    { key: "row5", label: "Disponible en France", ms: "✓", ag: "✓", bb: "✓" },
-    {
-      key: "row6",
-      label: "Accès PME & particuliers",
-      ms: "✓",
-      ag: "✗ Grands comptes",
-      bb: "✗ Grands comptes",
-    },
-  ];
-
-  const audienceItems = [
-    {
-      key: "item0",
-      icon: "📍",
-      label: "Tracking GPS en temps réel",
-      desc: "Position exacte toutes les 30 secondes",
-    },
-    {
-      key: "item1",
-      icon: "👁️",
-      label: "Impressions calculées automatiquement",
-      desc: "Basées sur km parcourus × densité de zone",
-    },
-    {
-      key: "item2",
-      icon: "📊",
-      label: "Rapport de campagne détaillé",
-      desc: "Zones couvertes, heures, répétitions",
-    },
-    {
-      key: "item3",
-      icon: "🎯",
-      label: "Ciblage par zone géographique",
-      desc: "Polygones personnalisés sur carte interactive",
-    },
-  ];
-
-  const audienceKpis = [
-    {
-      key: "kpi0",
-      value: "150 000+",
-      label: "Impressions par véhicule",
-      sub: "par mois, zone urbaine dense",
-    },
-    { key: "kpi1", value: "1,80 €", label: "CPM moyen", sub: "coût pour 1 000 contacts" },
-    {
-      key: "kpi2",
-      value: "< 5 min",
-      label: "Délai de lancement",
-      sub: "brief → véhicule en route",
-    },
-    {
-      key: "kpi3",
-      value: "100 %",
-      label: "Mesure GPS certifiée",
-      sub: "zéro estimation approximative",
-    },
-  ];
-
-  const particularItems = [
-    {
-      key: "item0",
-      icon: "🤝",
-      label: "Association & événement local",
-      desc: "Club sportif, comité des fêtes, association culturelle… — 1 semaine · à partir de 79 €",
-    },
-    {
-      key: "item1",
-      icon: "🏪",
-      label: "Ouverture de commerce",
-      desc: "Installez votre présence dans le quartier — 2 semaines · à partir de 149 €",
-    },
-    {
-      key: "item2",
-      icon: "🎪",
-      label: "Festival & événement",
-      desc: "Visibilité maximale le week-end — 3 jours · à partir de 49 €",
-    },
+  const steps = [
+    tx("home.steps.one", "Vous dessinez votre zone sur la carte"),
+    tx("home.steps.two", "Votre budget se calcule automatiquement"),
+    tx("home.steps.three", "Chaque km de diffusion est vérifié par GPS"),
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-60" />
-        <div className="absolute inset-0 grid-pattern opacity-30" />
-        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 backdrop-blur px-4 py-1.5 text-xs font-medium mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-signal opacity-75 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
-            </span>
-            {tx("hero.badge", "Plateforme en ligne · suivi GPS & paiements actifs")}
-          </div>
-          <h1 className="font-display text-5xl md:text-7xl font-bold tracking-tight max-w-4xl">
-            {tx("hero.h1", "La régie publicitaire mobile")}
-            <br />
-            <span className="bg-gradient-signal bg-clip-text text-transparent">
-              {tx("hero.h1_accent", "qui fait rouler vos ventes.")}
-            </span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-            <Trans
-              i18nKey="hero.desc"
-              defaults="MoveSpot connecte <strong>annonceurs</strong> et <strong>propriétaires de véhicules</strong> — food trucks, vans, taxis, VTC, scooters de livraison. Publicité sur véhicule et street-marketing certifiés GPS : dessinez votre zone, le budget se calcule au km²."
-              components={{ strong: <strong className="text-foreground" /> }}
-            />
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/advertiser/inscription"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-            >
-              {tx("hero.cta_primary", "Lancer ma campagne →")}
-            </Link>
-            <Link
-              to="/devenir-partenaire"
-              className="rounded-full border border-border bg-card/50 backdrop-blur px-6 py-3 font-semibold hover:bg-card transition"
-            >
-              {tx("hero.cta_secondary", "Je suis propriétaire →")}
-            </Link>
-          </div>
-          <dl className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl">
-            {stats.map((s) => (
-              <div
-                key={s.k}
-                className="rounded-2xl border border-border bg-card/50 backdrop-blur p-4"
-              >
-                <dt className="font-display text-2xl font-bold">{s.k}</dt>
-                <dd className="mt-1 text-xs text-muted-foreground">{tx(s.vKey, s.fallback)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* Social proof */}
-      <section className="border-y border-border bg-card/30">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-muted-foreground">
-          {vehiclesApproved > 0 && (
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-              <strong className="text-foreground">{vehiclesApproved}</strong>&nbsp;véhicule
-              {vehiclesApproved > 1 ? "s" : ""} actif{vehiclesApproved > 1 ? "s" : ""}
-            </span>
-          )}
-          {campaignsLaunched > 0 && (
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary flex-shrink-0" />
-              <strong className="text-foreground">{campaignsLaunched}</strong>&nbsp;campagne
-              {campaignsLaunched > 1 ? "s" : ""} diffusée{campaignsLaunched > 1 ? "s" : ""}
-            </span>
-          )}
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-            14 j d'essai gratuit
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-            Sans engagement
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-            Mesure GPS certifiée
-          </span>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="max-w-7xl mx-auto px-6 pt-4 pb-8">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
-          {tx("features.badge", "● Ce qui est en place")}
-        </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold">
-          {tx("features.h2", "Une plateforme complète, déjà opérationnelle")}
-        </h2>
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {featureItems.map((item) => (
-            <div key={item.key} className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="font-display font-bold">{tx(`features.${item.key}_t`, item.title)}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {tx(`features.${item.key}_d`, item.desc)}
-              </p>
+    <main id="main-content" className="overflow-hidden bg-background text-foreground">
+      <section className="relative border-b border-border">
+        <div className="absolute inset-0 grid-pattern opacity-[0.12]" />
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-5 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-28">
+          <div>
+            <div className="mb-7 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              {tx("home.hero.eyebrow", "Votre marque prend la route")}
             </div>
-          ))}
-        </div>
-        <div className="mt-6">
-          <Link to="/comment-ca-marche" className="text-sm text-primary hover:underline">
-            {tx("features.link", "Voir le parcours complet →")}
-          </Link>
-        </div>
-      </section>
-
-      {/* Particuliers */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 px-8 py-10">
-          <div className="text-xs uppercase tracking-widest text-primary mb-2">
-            {tx("particular.badge", "Particuliers")}
-          </div>
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">
-            {tx("particular.h2", "Pas besoin d'être une entreprise")}
-          </h2>
-          <p className="text-muted-foreground max-w-xl mb-8">
-            {tx(
-              "particular.desc",
-              "Association, inauguration de commerce, festival local… Annoncez votre événement dans votre quartier à partir de 49 €, sans abonnement.",
-            )}
-          </p>
-          <div className="grid sm:grid-cols-3 gap-4 mb-8">
-            {particularItems.map((e) => (
-              <div key={e.key} className="rounded-2xl border border-border bg-card p-5">
-                <div className="text-3xl mb-3" aria-hidden="true">{e.icon}</div>
-                <div className="font-semibold text-sm mb-1">
-                  {tx(`particular.${e.key}_l`, e.label)}
-                </div>
-                <div className="text-xs text-muted-foreground leading-relaxed">
-                  {tx(`particular.${e.key}_d`, e.desc)}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/advertiser/inscription"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-semibold hover:bg-primary/90 transition"
-            >
-              {tx("particular.cta", "Créer mon compte particulier →")}
-            </Link>
-            <Link
-              to="/comment-ca-marche"
-              className="rounded-full border border-border bg-card px-5 py-3 text-sm font-medium hover:bg-secondary transition"
-            >
-              {tx("particular.cta2", "Comment ça marche →")}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Propriétaires — revenu passif véhicule */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="rounded-3xl border border-border bg-gradient-card px-8 py-10">
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-            <div>
-              <div className="text-xs uppercase tracking-widest text-primary mb-2">
-                {tx("owner.badge", "Propriétaires de véhicules")}
-              </div>
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                {tx("owner.h2", "Monétisez vos trajets quotidiens")}
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                <Trans
-                  i18nKey="owner.desc"
-                  defaults="Transformez votre voiture, van ou scooter en source de <strong>revenu passif</strong>. Rejoignez la flotte MoveSpot et touchez <strong>70 % du tarif annonceur</strong> — jusqu'à 49 €/jour en zone dense, sans changer vos habitudes."
-                  components={{ strong: <strong className="text-foreground" /> }}
-                />
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/devenir-partenaire"
-                  className="rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-semibold hover:bg-primary/90 transition shadow-glow"
-                >
-                  {tx("owner.cta", "Devenir partenaire →")}
-                </Link>
-                <Link
-                  to="/devenir-partenaire"
-                  className="rounded-full border border-border bg-card px-5 py-3 text-sm font-medium hover:bg-secondary transition"
-                >
-                  {tx("owner.cta2", "Voir comment ça marche →")}
-                </Link>
-              </div>
-            </div>
-            <dl className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 gap-4">
-              <div className="rounded-2xl border border-border bg-card p-5">
-                <dt className="font-display text-2xl font-bold text-primary">17,50 €</dt>
-                <dd className="mt-1 text-sm text-muted-foreground">
-                  {tx("owner.stat0", "minimum garanti / véhicule / jour actif")}
-                </dd>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-5">
-                <dt className="font-display text-2xl font-bold text-primary">70 %</dt>
-                <dd className="mt-1 text-sm text-muted-foreground">
-                  {tx("owner.stat1", "du tarif annonceur reversé aux partenaires")}
-                </dd>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-5">
-                <dt className="font-display text-2xl font-bold text-primary">48 h</dt>
-                <dd className="mt-1 text-sm text-muted-foreground">
-                  {tx("owner.stat2", "pour faire valider votre véhicule")}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      {/* Poseurs partenaires */}
-      <section className="max-w-7xl mx-auto px-6 pb-16">
-        <div className="rounded-2xl border border-border bg-card p-6 md:p-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-          <div className="min-w-0">
-            <div className="text-xs uppercase tracking-widest text-primary mb-2">
-              {tx("installer.badge", "Poseur / Atelier covering & signalétique")}
-            </div>
-            <h2 className="font-display text-2xl font-bold mb-2">
-              {tx("installer.h2", "Les missions arrivent. Vous posez.")}
-            </h2>
-            <p className="text-sm text-muted-foreground max-w-2xl">
-              {tx(
-                "installer.desc",
-                "Zéro démarchage : vos missions viennent des campagnes réservées par les annonceurs. Pose validée sur 4 photos, assurance RC Pro vérifiée, paiement sécurisé via Stripe Connect.",
-              )}
+            <h1 className="max-w-3xl font-display text-[2.85rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+              {tx("home.hero.title", "Votre pub vue dans toute la ville")}
+            </h1>
+            <p className="mt-7 max-w-xl text-xl leading-relaxed text-muted-foreground sm:text-2xl">
+              {tx("home.hero.subtitle", "Sans louer un panneau. Sans payer une agence.")}
             </p>
+            <div className="mt-10">
+              <Link to="/annonceur" className={primaryCta}>
+                {tx("home.hero.cta", "Je diffuse ma pub")}
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
           </div>
-          <Link
-            to="/devenir-poseur"
-            className="justify-self-start rounded-full border border-primary/50 bg-card px-6 py-3 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition"
-          >
-            {tx("installer.cta", "Devenir poseur partenaire →")}
-          </Link>
+          <HeroMap />
         </div>
       </section>
 
-      {/* Comparatif concurrents */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
-          {tx("comp.badge", "Positionnement")}
-        </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">
-          {tx("comp.h2", "MoveSpot vs la concurrence")}
-        </h2>
-        <p className="text-muted-foreground mb-10 max-w-2xl">
-          {tx(
-            "comp.desc",
-            "Contrairement aux agences traditionnelles ou aux panneaux fixes, MoveSpot vous connecte directement aux propriétaires de véhicules — sans intermédiaire, sans engagement, avec une mesure d'audience en temps réel.",
-          )}
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr>
-                <th className="text-left py-3 px-4 text-muted-foreground font-medium w-1/3"></th>
-                <th className="py-3 px-4 rounded-t-xl bg-primary text-primary-foreground font-bold text-center">
-                  MoveSpot
-                </th>
-                <th className="py-3 px-4 text-muted-foreground font-medium text-center">
-                  {tx("comp.col_ag", "Agence traditionnelle")}
-                </th>
-                <th className="py-3 px-4 text-muted-foreground font-medium text-center">
-                  {tx("comp.col_bb", "Billboard / Abribus")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {compRows.map((row, i) => (
-                <tr key={row.key} className={i % 2 === 0 ? "bg-card/40" : ""}>
-                  <td className="py-3 px-4 font-medium">{tx(`comp.${row.key}_l`, row.label)}</td>
-                  <td className="py-3 px-4 text-center bg-primary/5 font-semibold text-primary">
-                    {tx(`comp.${row.key}_ms`, row.ms)}
-                  </td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">
-                    {tx(`comp.${row.key}_ag`, row.ag)}
-                  </td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">
-                    {tx(`comp.${row.key}_bb`, row.bb)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="mt-8">
-          <Link to="/pourquoi-movespot" className="text-sm text-primary hover:underline">
-            {tx("comp.link", "En savoir plus sur nos avantages →")}
-          </Link>
+      <section id="map" className="scroll-mt-24 px-5 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
+            <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              {tx("home.steps.eyebrow", "Simple du début à la fin")}
+            </div>
+            <h2 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+              {tx("home.steps.title", "Comment ça marche")}
+            </h2>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {steps.map((label, index) => (
+              <article
+                key={label}
+                className="rounded-3xl border border-border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5"
+              >
+                <StepVisual step={index + 1} />
+                <div className="px-2 pb-3 pt-6">
+                  <span className="font-mono text-xs font-medium text-primary">0{index + 1}</span>
+                  <h3 className="mt-3 font-display text-2xl font-bold leading-snug">{label}</h3>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Mesure d'audience */}
-      <section className="max-w-7xl mx-auto px-6 py-12">
-        <div className="rounded-3xl border border-border bg-gradient-card p-8 md:p-12">
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-            <div>
-              <div className="text-xs uppercase tracking-widest text-primary mb-2">
-                {tx("audience.badge", "Mesure d'audience")}
+      <section id="spots" className="scroll-mt-24 border-y border-border bg-card/40">
+        <dl className="mx-auto grid max-w-7xl grid-cols-1 sm:grid-cols-3">
+          <div className="border-b border-border px-6 py-12 text-center sm:border-b-0 sm:border-r sm:py-16">
+            <dt className="text-sm font-medium text-muted-foreground">
+              {tx("home.stats.price.label", "À partir de")}
+            </dt>
+            <dd className="mt-3 font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+              {tx("home.stats.price.value", "25€/jour")}
+            </dd>
+          </div>
+          <div className="border-b border-border px-6 py-12 text-center sm:border-b-0 sm:border-r sm:py-16">
+            <dt className="text-sm font-medium text-muted-foreground">
+              {tx("home.stats.targeting.label", "Ciblage")}
+            </dt>
+            <dd className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              {tx("home.stats.targeting.value", "au km²")}
+            </dd>
+          </div>
+          <div className="px-6 py-12 text-center sm:py-16">
+            <dt className="text-sm font-medium text-muted-foreground">
+              {tx("home.stats.gps.label", "Diffusion")}
+            </dt>
+            <dd className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              {tx("home.stats.gps.value", "vérifiée GPS")}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="px-5 py-20 sm:px-6 sm:py-28">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-border bg-card">
+          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[48px] border-primary/5" />
+          <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[1fr_auto] lg:items-center lg:p-16">
+            <div className="max-w-3xl">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <RouteIcon className="h-7 w-7" />
               </div>
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                {tx("audience.h2", "Des données réelles, pas des estimations")}
-              </h2>
-              <p className="text-muted-foreground mb-6">
+              <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
                 {tx(
-                  "audience.desc",
-                  "Chaque véhicule partenaire transmet sa position GPS en temps réel. MoveSpot calcule automatiquement les impressions générées selon les zones traversées, la densité de population et les horaires de circulation.",
+                  "home.driver.title",
+                  "Vos trajets vous rapportent déjà — vous le savez pas encore",
+                )}
+              </h2>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                {tx(
+                  "home.driver.subtitle",
+                  "Transformez vos kilomètres en revenus. Sans rien changer à votre journée.",
                 )}
               </p>
-              <div className="space-y-3">
-                {audienceItems.map((item) => (
-                  <div key={item.key} className="flex gap-3">
-                    <span className="text-xl flex-shrink-0" aria-hidden="true">{item.icon}</span>
-                    <div>
-                      <div className="font-medium text-sm">
-                        {tx(`audience.${item.key}_l`, item.label)}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {tx(`audience.${item.key}_d`, item.desc)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="mt-9">
+                <Link to="/proprietaire" className={primaryCta}>
+                  {tx("home.driver.cta", "Je deviens diffuseur")}
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              {audienceKpis.map((kpi) => (
-                <div
-                  key={kpi.key}
-                  className="rounded-2xl border border-border bg-card p-3 text-center"
-                >
-                  <div className="font-display text-xl font-bold text-primary leading-tight">
-                    {kpi.value}
-                  </div>
-                  <div className="text-xs font-medium mt-1 leading-snug">
-                    {tx(`audience.${kpi.key}_l`, kpi.label)}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                    {tx(`audience.${kpi.key}_s`, kpi.sub)}
-                  </div>
-                </div>
-              ))}
+            <div
+              className="hidden h-64 w-48 items-center justify-center lg:flex"
+              aria-hidden="true"
+            >
+              <div className="relative h-full w-full">
+                <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 border-l-2 border-dashed border-primary/40" />
+                <span className="absolute left-1/2 top-0 h-4 w-4 -translate-x-1/2 rounded-full border-4 border-card bg-primary" />
+                <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-orange-glow-lg">
+                  <CarFront className="h-10 w-10" />
+                </span>
+                <span className="absolute bottom-0 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full border-4 border-card bg-primary" />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Map */}
-      <section id="map" className="max-w-7xl mx-auto px-6 py-20 scroll-mt-20">
-        <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
-          <div>
-            <div className="text-xs uppercase tracking-widest text-primary mb-2">
-              {tx("map.badge", "● Aperçu")}
-            </div>
-            <h2 className="font-display text-4xl font-bold">
-              {tx("map.h2", "Véhicules en circulation")}
-            </h2>
-            <p className="text-muted-foreground mt-2">
-              {tx(
-                "map.desc",
-                "Aperçu des flux de véhicules. Sur une campagne active, cette carte affiche les positions réelles, les kilomètres parcourus et la part du trajet réalisée dans votre zone.",
-              )}
-            </p>
+      <section className="border-t border-border px-5 py-20 text-center sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            {tx("home.final.title", "La ville vous attend.")}
+          </h2>
+          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+            <Link to="/annonceur" className={primaryCta}>
+              {tx("home.final.advertiser", "Je diffuse ma pub")}
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link to="/proprietaire" className={secondaryCta}>
+              {tx("home.final.driver", "Je deviens diffuseur")}
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
-        <Suspense fallback={<div className="h-96 rounded-2xl bg-secondary/40 animate-pulse" />}>
-          <MobilityMap />
-        </Suspense>
       </section>
-
-      {/* Ad Spots */}
-      <section id="spots" className="max-w-7xl mx-auto px-6 py-20 scroll-mt-20">
-        <AdSpots onSelect={setSelectedSpot} />
-      </section>
-
-      {/* Campaign Impact Simulator */}
-      <section className="max-w-7xl mx-auto px-6 pb-20">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-8">
-            <div className="text-xs uppercase tracking-widest text-primary mb-2">
-              {tx("simulator.badge", "Calculez votre impact")}
-            </div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold mb-2">
-              {tx("simulator.h2", "Combien d'impressions pour votre budget ?")}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {tx(
-                "simulator.desc",
-                "Choisissez votre ville, votre type de véhicules et votre budget mensuel — chaque paramètre met à jour vos métriques en temps réel.",
-              )}
-            </p>
-          </div>
-          <Suspense
-            fallback={
-              <div className="rounded-3xl border border-border bg-card/30 h-96 animate-pulse" />
-            }
-          >
-            <CampaignImpactSimulator />
-          </Suspense>
-        </div>
-      </section>
-
-      <Suspense fallback={null}>
-        <BookingForm spot={selectedSpot} onClose={() => setSelectedSpot(null)} />
-      </Suspense>
-    </div>
+    </main>
   );
 }
