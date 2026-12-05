@@ -26,7 +26,7 @@ export function PublicFooter() {
 
   return (
     <footer className="border-t border-border">
-      <div className="max-w-7xl mx-auto px-6 pt-8 pb-4 space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6 px-6 pb-6 pt-10 text-center">
         {/* Paiement sécurisé */}
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
           <span>{tx("footer.payment_secure", "Paiement sécurisé :")}</span>
@@ -46,7 +46,7 @@ export function PublicFooter() {
         </div>
 
         {/* Réseaux sociaux */}
-        <div className="flex items-center gap-4 text-muted-foreground">
+        <div className="flex items-center justify-center gap-4 text-muted-foreground">
           <span className="text-xs">{tx("footer.follow_us", "Suivez-nous :")}</span>
           <a
             href="https://www.instagram.com/movespot_pub/"
@@ -61,7 +61,7 @@ export function PublicFooter() {
         </div>
 
         {/* Pages locales */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground/60">Publicité locale :</span>
           <Link to="/publicite-voiture-guadeloupe" className="hover:text-foreground transition">
             Guadeloupe
@@ -77,13 +77,13 @@ export function PublicFooter() {
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className="flex flex-col items-center gap-4 text-sm text-muted-foreground">
           <div className="space-y-0.5">
             <div>
               © {new Date().getFullYear()} MoveSpot · SIREN : 804 671 444
             </div>
             <div>1 Lot, Immeuble Sud Jarry, ZAC de Houelbourg, 97122 Baie-Mahault, France</div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
               <a href="tel:+33972178087" className="hover:text-foreground transition">
                 09 72 17 80 87
               </a>
@@ -93,7 +93,7 @@ export function PublicFooter() {
               </a>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link to="/annonceurs-entreprise" className="hover:text-foreground transition">
               {tx("footer.b2b", "Solution B2B")}
             </Link>

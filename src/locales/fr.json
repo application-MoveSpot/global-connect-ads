@@ -267,8 +267,8 @@
     "email_placeholder": "vous@example.com",
     "password": "Mot de passe",
     "password_placeholder": "••••••••",
-    "submit_signin": "Se connecter",
-    "submit_signup": "Créer mon compte",
+    "submit_signin": "J'accède à mon espace",
+    "submit_signup": "Je crée mon compte",
     "switch_to_signup": "Pas encore de compte ? Créer un compte",
     "switch_to_signin": "Déjà un compte ? Se connecter",
     "mfa_title": "Authentification à deux facteurs",
@@ -298,8 +298,8 @@
       "invalid_name": "Indiquez le prénom et le nom du responsable.",
       "short_description": "Décrivez votre activité en au moins 30 caractères."
     },
-    "signin_desc": "Accédez à votre espace MoveSpot.",
-    "signup_desc": "Créez votre compte MoveSpot.",
+    "signin_desc": "Votre espace MoveSpot vous attend.",
+    "signup_desc": "Votre compte MoveSpot. Gratuit, en 2 minutes.",
     "invalid_credentials": "Email ou mot de passe incorrect.",
     "mfa_code_label": "Code d'authentification",
     "check_email": "Vérifiez votre e-mail",
@@ -2253,17 +2253,18 @@
   },
   "campaigns": {
     "page": {
-      "title": "Campagnes en cours",
-      "subtitle": "Voici les campagnes publicitaires mobiles actuellement diffusées sur nos véhicules en France.",
+      "title": "Vos campagnes, vos résultats, en un coup d'œil",
+      "subtitle": "Voici les campagnes qui roulent en ce moment. La prochaine peut être la vôtre.",
       "active_count_one": "{{count}} campagne active ce jour.",
       "active_count_other": "{{count}} campagnes actives ce jour.",
       "empty_title": "Aucune campagne active pour le moment",
       "empty_hint": "Revenez bientôt ou lancez la vôtre.",
-      "start_cta": "Démarrer une campagne",
-      "join_title": "Rejoignez MoveSpot",
-      "join_subtitle": "Diffusez votre marque sur des véhicules en circulation — taxis, VTC, camions — et touchez des milliers de personnes par jour.",
-      "join_advertiser": "Je suis annonceur →",
-      "join_owner": "J'ai un véhicule →"
+      "start_cta": "Je diffuse ma pub",
+      "join_title": "La ville vous attend.",
+      "join_subtitle": "Votre marque sur des véhicules qui circulent. Votre zone, votre budget, vos résultats.",
+      "join_advertiser": "Je diffuse ma pub",
+      "join_owner": "Je deviens diffuseur",
+      "eyebrow": "Campagnes"
     },
     "card": {
       "active_badge": "En cours",
@@ -3046,11 +3047,11 @@
     }
   },
   "partner": {
-    "badge": "🚐 Espace propriétaires",
+    "badge": "Espace propriétaires",
     "hero_line1": "Vos kilomètres,",
     "hero_line2": "votre nouveau revenu.",
-    "hero_subtitle": "Propriétaire d'un food truck, van, taxi, scooter ou flotte de véhicules ? Proposez vos espaces publicitaires sur MoveSpot et générez un revenu passif sur vos trajets quotidiens.",
-    "cta_signup": "Créer mon espace propriétaire",
+    "hero_subtitle": "Vous roulez déjà. Votre véhicule porte une pub. Vous êtes payé pour chaque jour actif.",
+    "cta_signup": "Je deviens diffuseur",
     "cta_existing": "J'ai déjà un compte",
     "steps": {
       "s1_title": "Créez votre profil",
@@ -3060,7 +3061,7 @@
       "s3_title": "Recevez des campagnes",
       "s3_desc": "Les annonceurs vous contactent. Vous acceptez ou refusez chaque demande, et empochez le revenu."
     },
-    "vehicles_title": "Quels véhicules ?",
+    "vehicles_title": "Votre véhicule a sa place",
     "legal": {
       "title": "Publicité extérieure : ce que dit la réglementation",
       "p1": "L'affichage publicitaire sur véhicules et dans l'espace public est encadré par le Code de l'environnement (articles L.581-1 et suivants) et le règlement local de publicité (RLP) de chaque commune.",
@@ -3073,9 +3074,9 @@
       "note": "MoveSpot vérifie chaque campagne pour garantir sa conformité."
     },
     "faq_badge": "💬 Questions fréquentes",
-    "faq_title": "Tout ce qu'il faut savoir",
-    "cta_bottom_title": "Prêt à monétiser vos trajets ?",
-    "cta_start": "Commencer maintenant",
+    "faq_title": "Vos questions, nos réponses",
+    "cta_bottom_title": "Vos kilomètres vous attendent.",
+    "cta_start": "Je deviens diffuseur",
     "partner_promo": "Vous êtes apporteur d'affaires, agence ou revendeur ? (Partenaire Réseau — 149 €/mois)",
     "partner_link": "Rejoindre le programme Partenaire Réseau",
     "vehicle": {
@@ -3196,7 +3197,16 @@
       "error_invalid_credentials": "Email ou mot de passe incorrect.",
       "auth_hint_signup": "Créez votre espace partenaire — c'est gratuit.",
       "auth_hint_signin": "Vous avez déjà un compte ? Entrez vos identifiants pour accéder à votre espace."
-    }
+    },
+    "hero_title": "Vos trajets valent de l'argent",
+    "cta_advertiser": "Je diffuse ma pub",
+    "profile_title": "Vous êtes plutôt…",
+    "stat_min_label": "Minimum garanti",
+    "stat_min_value": "17,50 €/jour",
+    "stat_share_label": "Votre part",
+    "stat_share_value": "70 %",
+    "stat_valid_label": "Validation",
+    "stat_valid_value": "sous 48 h"
   },
   "refund": {
     "back": "Accueil",
@@ -3427,7 +3437,7 @@
     "forbidden_desc": "Publicités à caractère religieux ou fêtes religieuses, politique ou électoral, sexistes, pornographiques ou incitant à la violence.",
     "accept_label": "J'accepte la charte de contenu et confirme que ma publicité respecte ces règles.",
     "offplatform_warning": "⚠ Tout accord conclu hors de la plateforme (paiement direct, contrat privé) n'est pas couvert par les garanties MoveSpot — ni la modération, ni le suivi GPS, ni le reversement sécurisé.",
-    "submit_btn": "Soumettre la campagne",
+    "submit_btn": "Je réserve ma campagne",
     "submitting": "Envoi...",
     "checklist_title": "📋 Critères de validation",
     "checklist_hide": "Masquer",
@@ -4316,7 +4326,7 @@
       "phone_label": "Téléphone",
       "city_label": "Ville",
       "bio_label": "Biographie (optionnel)",
-      "submit_continue": "Continuer",
+      "submit_continue": "Je continue",
       "error_email_exists": "Un compte existe déjà avec cet email.",
       "error_confirm_email": "Vérifiez votre boîte mail pour confirmer votre compte.",
       "error_siret": "Numéro SIRET invalide.",
@@ -4871,7 +4881,10 @@
       "unknown_referee": "Propriétaire inconnu",
       "status_pending": "En attente",
       "copy_link": "Copier le lien"
-    }
+    },
+    "space_eyebrow": "Espace propriétaire",
+    "dashboard_title": "Votre tableau de bord",
+    "dashboard_subtitle": "Vos véhicules. Vos demandes. Vos revenus."
   },
   "advertiser": {
     "analytics": {
@@ -5180,7 +5193,7 @@
       "track": "Track",
       "leave_review": "Laisser un avis"
     },
-    "campaigns_subtitle": "Retrouvez toutes vos campagnes en cours et passées.",
+    "campaigns_subtitle": "Tout ce qui roule pour vous, en un coup d'œil.",
     "contrat": {
       "back": "Retour",
       "col_qty": "Qté",
@@ -5315,12 +5328,12 @@
       "address_placeholder": "N°, rue, code postal, ville",
       "auth_signin_desc": "Connectez-vous à votre compte annonceur.",
       "auth_signin_title": "Connexion annonceur",
-      "auth_signup_desc": "Créez votre compte annonceur.",
-      "auth_signup_title": "Inscription annonceur",
+      "auth_signup_desc": "Créez votre compte. C'est gratuit.",
+      "auth_signup_title": "Votre pub démarre ici",
       "back": "Retour",
-      "btn_continue": "Continuer",
-      "btn_signin": "Se connecter",
-      "btn_signup": "Créer mon compte",
+      "btn_continue": "Je continue",
+      "btn_signin": "J'accède à mon espace",
+      "btn_signup": "Je crée mon compte",
       "cgu_label": "J'ai lu et j'accepte les <a href=\"/cgu\" class=\"underline hover:text-foreground\">Conditions Générales d'Utilisation</a>",
       "error_address": "Merci d'indiquer une adresse postale complète.",
       "error_charte": "Vous devez accepter la charte de contenu MoveSpot pour continuer.",
@@ -5392,7 +5405,7 @@
     "ip_notice": "Les visuels fournis doivent être libres de droits.",
     "map_desc": "Explorez les véhicules disponibles sur la carte.",
     "map_title": "Carte des véhicules",
-    "my_campaigns": "Mes campagnes",
+    "my_campaigns": "Vos campagnes",
     "nav": {
       "briefs": "Campagnes",
       "browse_spots": "Explorer",
@@ -5690,7 +5703,8 @@
       "status_closed": "Clôturé",
       "status_fulfilled": "Réalisé",
       "status_cancelled": "Annulé"
-    }
+    },
+    "space_eyebrow": "Espace annonceur"
   },
   "driver": {
     "confirm_no": "Ce n'est pas mon véhicule",

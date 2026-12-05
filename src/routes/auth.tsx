@@ -172,14 +172,14 @@ function AuthPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <AppHeader />
       <div className="flex-1 flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-left shadow-elevated sm:p-8">
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
         >
           {t("auth.back_to_home")}
         </Link>
-        <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+        <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           {mfa ? t("auth.mfa_title") : mode === "signin" ? t("auth.signin") : t("auth.signup")}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
@@ -217,7 +217,7 @@ function AuthPage() {
             <button
               type="submit"
               disabled={loading || mfaCode.length !== 6}
-              className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+              className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
             >
               {loading ? "…" : t("auth.mfa_verify")}
             </button>
@@ -333,7 +333,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={loading || (mode === "signup" && !termsAccepted)}
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
               >
                 {retrying
                   ? t("auth.retrying")

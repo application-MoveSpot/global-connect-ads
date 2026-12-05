@@ -1,3 +1,5 @@
+import { FinalCta, PageHero, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { useTranslation } from "react-i18next";
@@ -146,12 +148,11 @@ const COMPARATIF = {
 
 const CONTENT = {
   fr: {
-    badge: "Premier marketplace P2P de publicité mobile en France",
-    h1_line1: "Pourquoi choisir",
-    h1_accent: "MoveSpot ?",
-    desc: "La publicité mobile existe depuis longtemps. Ce qui change avec MoveSpot, c'est l'accès direct, la mesure en temps réel et un prix qui démocratise la visibilité pour toutes les entreprises.",
-    cta_primary: "Créer mon compte gratuitement",
-    cta_secondary: "Créer un brief sans compte",
+    badge: "Pourquoi MoveSpot",
+    h1: "Parce que la pub classique ne marche plus",
+    desc: "Un panneau reste où il est. Votre pub, elle, va là où sont vos clients. Sans agence. Sans contrat annuel.",
+    cta_primary: "Je diffuse ma pub",
+    cta_secondary: "Je prépare mon brief",
     stats: [
       { v: "< 5 min", l: "Délai de lancement" },
       { v: "25 €/j", l: "Prix minimum" },
@@ -159,25 +160,24 @@ const CONTENT = {
       { v: "70 %", l: "Reversé aux propriétaires" },
     ],
     avantages_label: "Nos avantages",
-    avantages_h2: "Ce qui nous distingue",
+    avantages_h2: "Ce que vous y gagnez",
     vs_label: "Comparé aux alternatives : ",
     comparatif_label: "Comparatif",
-    comparatif_h2: "MoveSpot vs la concurrence",
+    comparatif_h2: "Comparez. Puis décidez.",
     comparatif_headers: ["MoveSpot", "Agence trad.", "Billboard", "Wrapify (US)"],
-    cta_h2: "Prêt à lancer votre campagne ?",
+    cta_h2: "La ville vous attend.",
     cta_desc:
-      "Rejoignez les annonceurs qui ont choisi la publicité mobile sans agence. Compte gratuit, première campagne en 5 minutes.",
-    cta_final_primary: "Créer mon compte gratuitement →",
-    cta_final_secondary: "Voir les véhicules disponibles",
+      "Votre compte est gratuit. Votre première campagne se prépare en 5 minutes.",
+    cta_final_primary: "Je diffuse ma pub",
+    cta_final_secondary: "Je deviens diffuseur",
     footer_rights: "Tous droits réservés.",
   },
   en: {
-    badge: "France's first P2P mobile advertising marketplace",
-    h1_line1: "Why choose",
-    h1_accent: "MoveSpot?",
-    desc: "Mobile advertising has been around for a long time. What changes with MoveSpot is direct access, real-time measurement and pricing that democratises visibility for every business.",
-    cta_primary: "Create my free account",
-    cta_secondary: "Create a brief without an account",
+    badge: "Why MoveSpot",
+    h1: "Because classic ads no longer work",
+    desc: "A billboard stays where it is. Your ad goes where your customers are. No agency. No annual contract.",
+    cta_primary: "Run my ad",
+    cta_secondary: "Prepare my brief",
     stats: [
       { v: "< 5 min", l: "Launch time" },
       { v: "€25/day", l: "Minimum price" },
@@ -190,11 +190,11 @@ const CONTENT = {
     comparatif_label: "Comparison",
     comparatif_h2: "MoveSpot vs the competition",
     comparatif_headers: ["MoveSpot", "Trad. agency", "Billboard", "Wrapify (US)"],
-    cta_h2: "Ready to launch your campaign?",
+    cta_h2: "The city is waiting for you.",
     cta_desc:
-      "Join advertisers who chose mobile advertising without an agency. Free account, first campaign in 5 minutes.",
-    cta_final_primary: "Create my free account →",
-    cta_final_secondary: "See available vehicles",
+      "Your account is free. Your first campaign takes 5 minutes to prepare.",
+    cta_final_primary: "Run my ad",
+    cta_final_secondary: "Become a carrier",
     footer_rights: "All rights reserved.",
   },
 };
@@ -208,58 +208,35 @@ function PourquoiMovespot() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-60" />
-        <div className="absolute inset-0 grid-pattern opacity-30" />
-        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 backdrop-blur px-4 py-1.5 text-xs font-medium mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-signal opacity-75 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
-            </span>
-            {c.badge}
-          </div>
-          <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight max-w-4xl mx-auto">
-            {c.h1_line1}
-            <br />
-            <span className="bg-gradient-signal bg-clip-text text-transparent">{c.h1_accent}</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">{c.desc}</p>
-          <div className="mt-8 flex flex-wrap gap-3 justify-center">
-            <Link
-              to="/advertiser/inscription"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-            >
-              {c.cta_primary}
-            </Link>
-            <Link
-              to="/advertiser/briefs/nouveau"
-              className="rounded-full border border-border bg-card/50 backdrop-blur px-6 py-3 font-semibold hover:bg-card transition"
-            >
-              {c.cta_secondary}
-            </Link>
-          </div>
-          <dl className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {c.stats.map((s) => (
-              <div
-                key={s.l}
-                className="rounded-2xl border border-border bg-card/50 backdrop-blur p-4"
-              >
-                <dt className="font-display text-2xl font-bold text-primary">{s.v}</dt>
-                <dd className="mt-1 text-xs text-muted-foreground">{s.l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <PageHero eyebrow={c.badge} title={c.h1} subtitle={c.desc}>
+        <Link to="/advertiser/inscription" className={brandPrimaryCta}>
+          {c.cta_primary}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/advertiser/briefs/nouveau" className={brandSecondaryCta}>
+          {c.cta_secondary}
+        </Link>
+      </PageHero>
+
+      <section className="border-b border-border bg-card/40">
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
+          {c.stats.map((s) => (
+            <div key={s.l} className="border-border px-4 py-10 text-center odd:border-r md:border-r md:last:border-r-0 sm:py-14">
+              <dt className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+                {s.v}
+              </dt>
+              <dd className="mt-2 text-sm text-muted-foreground">{s.l}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* Avantages détaillés */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <div className="text-xs uppercase tracking-widest text-primary mb-2">
           {c.avantages_label}
         </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-12">{c.avantages_h2}</h2>
+        <h2 className="mb-12 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.avantages_h2}</h2>
         <div className="grid md:grid-cols-2 gap-6">
           {avantages.map((a) => (
             <div
@@ -279,11 +256,11 @@ function PourquoiMovespot() {
       </section>
 
       {/* Comparatif tableau */}
-      <section className="max-w-7xl mx-auto px-6 py-12">
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
         <div className="text-xs uppercase tracking-widest text-primary mb-2">
           {c.comparatif_label}
         </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-8">{c.comparatif_h2}</h2>
+        <h2 className="mb-10 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.comparatif_h2}</h2>
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-sm border-collapse">
             <thead>
@@ -323,28 +300,16 @@ function PourquoiMovespot() {
         </div>
       </section>
 
-      {/* CTA final */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 px-8 py-12 text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">{c.cta_h2}</h2>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">{c.cta_desc}</p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Link
-              to="/advertiser/inscription"
-              className="rounded-full bg-primary text-primary-foreground px-8 py-3 font-semibold hover:bg-primary/90 transition shadow-glow text-lg"
-            >
-              {c.cta_final_primary}
-            </Link>
-            <Link
-              to="/"
-              className="rounded-full border border-border bg-card px-6 py-3 font-medium hover:bg-secondary transition"
-            >
-              {c.cta_final_secondary}
-            </Link>
-          </div>
-        </div>
-      </section>
-
+      <FinalCta title={c.cta_h2} subtitle={c.cta_desc}>
+        <Link to="/advertiser/inscription" className={brandPrimaryCta}>
+          {c.cta_final_primary}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/owner" className={brandSecondaryCta}>
+          {c.cta_final_secondary}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </FinalCta>
     </div>
   );
 }

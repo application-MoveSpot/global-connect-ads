@@ -86,7 +86,7 @@ function HeroMap() {
           </div>
         </div>
       </div>
-      <div className="absolute -right-3 top-24 hidden rounded-2xl border border-border bg-card p-4 shadow-elevated sm:block">
+      <div className="absolute right-4 top-24 hidden rounded-2xl border border-border bg-card p-4 shadow-elevated sm:block">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-signal text-signal-foreground">
             <Check className="h-4 w-4" />
@@ -200,11 +200,16 @@ function Index() {
               </Link>
             </div>
           </div>
-          <HeroMap />
+          <div id="map" className="min-w-0 scroll-mt-24">
+            <h2 className="mb-6 font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+              {tx("home.realtime.title", "Votre pub en route, en ce moment")}
+            </h2>
+            <HeroMap />
+          </div>
         </div>
       </section>
 
-      <section id="map" className="scroll-mt-24 px-5 py-20 sm:px-6 sm:py-28">
+      <section className="px-5 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">
@@ -221,7 +226,7 @@ function Index() {
                 className="rounded-3xl border border-border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5"
               >
                 <StepVisual step={index + 1} />
-                <div className="px-2 pb-3 pt-6">
+                <div className="px-2 pb-3 pt-6 text-center">
                   <span className="font-mono text-xs font-medium text-primary">0{index + 1}</span>
                   <h3 className="mt-3 font-display text-2xl font-bold leading-snug">{label}</h3>
                 </div>
@@ -232,6 +237,14 @@ function Index() {
       </section>
 
       <section id="spots" className="scroll-mt-24 border-y border-border bg-card/40">
+        <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20">
+          <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">
+            {tx("home.vehicles.eyebrow", "Véhicules")}
+          </div>
+          <h2 className="max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            {tx("home.vehicles.title", "Des véhicules qui bougent là où sont vos clients")}
+          </h2>
+        </div>
         <dl className="mx-auto grid max-w-7xl grid-cols-1 sm:grid-cols-3">
           <div className="border-b border-border px-6 py-12 text-center sm:border-b-0 sm:border-r sm:py-16">
             <dt className="text-sm font-medium text-muted-foreground">

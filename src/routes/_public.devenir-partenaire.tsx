@@ -1,3 +1,5 @@
+import { FinalCta, PageHero, StatBand, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -152,13 +154,13 @@ function RevenueSimulator() {
   const loc = i18n.language;
 
   return (
-    <section className="max-w-4xl mx-auto px-6 py-16">
-      <div className="rounded-3xl border border-primary/30 bg-card/80 backdrop-blur p-8 md:p-10 shadow-glow">
-        <div className="text-center mb-8">
+    <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
+      <div className="rounded-3xl border border-primary/30 bg-card/80 p-6 shadow-glow backdrop-blur sm:p-8 md:p-10">
+        <div className="mb-8 text-left">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.sim.badge")}
           </span>
-          <h2 className="font-display text-3xl md:text-4xl font-bold">{t("partner.sim.title")}</h2>
+          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">{t("partner.sim.title")}</h2>
           <p className="text-muted-foreground mt-2 text-sm">
             {t("partner.sim.subtitle_pre")}
             <strong>70 % du budget campagne</strong>
@@ -281,11 +283,8 @@ function RevenueSimulator() {
           {t("partner.sim.calc_text")}
         </div>
 
-        <div className="text-center">
-          <Link
-            to="/owner/inscription"
-            className="inline-block rounded-full bg-primary text-primary-foreground px-8 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-          >
+        <div className="text-left">
+          <Link to="/owner/inscription" className={brandPrimaryCta}>
             {t("partner.sim.cta")}
           </Link>
         </div>
@@ -346,53 +345,47 @@ function DevenirPartenaire() {
   const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-background">
-      <section className="max-w-4xl mx-auto px-6 pt-20 pb-12 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 backdrop-blur px-4 py-1.5 text-xs font-medium mb-6">
-          {t("partner.badge")}
-        </div>
-        <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight">
-          {t("partner.hero_line1")}
-          <br />
-          <span className="bg-gradient-signal bg-clip-text text-transparent">
-            {t("partner.hero_line2")}
-          </span>
-        </h1>
-        <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-          {t("partner.hero_subtitle")}
-        </p>
+      <PageHero
+        eyebrow={t("partner.badge")}
+        title={t("partner.hero_title")}
+        subtitle={t("partner.hero_subtitle")}
+      >
+        <Link to="/owner/inscription" className={brandPrimaryCta}>
+          {t("partner.cta_signup")}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/owner" className={brandSecondaryCta}>
+          {t("partner.cta_existing")}
+        </Link>
+      </PageHero>
+      <StatBand
+        items={[
+          { label: t("partner.stat_min_label"), value: t("partner.stat_min_value") },
+          { label: t("partner.stat_share_label"), value: t("partner.stat_share_value") },
+          { label: t("partner.stat_valid_label"), value: t("partner.stat_valid_value") },
+        ]}
+      />
+
+      <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-6 sm:pt-28">
         <p
           id="geo-answer"
-          className="mt-4 text-sm text-muted-foreground/80 border-l-2 border-primary/40 pl-4 max-w-2xl mx-auto text-left italic"
+          className="max-w-3xl border-l-2 border-primary/40 pl-4 text-left text-sm italic text-muted-foreground/80"
         >
           Pour devenir propriétaire partenaire MoveSpot : inscription gratuite, ajout d&apos;un ou
           plusieurs véhicules (4 photos requises), validation administrative sous 48 heures. Les
           propriétaires perçoivent 70 % du tarif journalier annonceur, soit un minimum garanti de
           17,50 €/jour actif. Essai 14 jours sans engagement, aucun abonnement.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3 justify-center">
-          <Link
-            to="/owner/inscription"
-            className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-          >
-            {t("partner.cta_signup")}
-          </Link>
-          <Link
-            to="/owner"
-            className="rounded-full border border-border bg-card/50 backdrop-blur px-6 py-3 font-semibold hover:bg-card transition"
-          >
-            {t("partner.cta_existing")}
-          </Link>
-        </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 pb-4" aria-labelledby="profil-title">
-        <h2 id="profil-title" className="font-display text-2xl font-bold text-center mb-6">
-          Quel partenaire êtes-vous ?
+      <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20" aria-labelledby="profil-title">
+        <h2 id="profil-title" className="mb-10 text-left font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {t("partner.profile_title")}
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
           <Link
             to="/owner/inscription"
-            className="group rounded-2xl border border-border bg-card p-6 hover:border-primary/60 transition"
+            className="group rounded-3xl border border-border bg-card p-7 transition hover:border-primary/60 sm:p-8"
           >
             <div className="text-xs font-semibold uppercase tracking-wide text-primary mb-2">
               Propriétaire de véhicule
@@ -408,7 +401,7 @@ function DevenirPartenaire() {
           </Link>
           <Link
             to="/devenir-poseur"
-            className="group rounded-2xl border border-primary/40 bg-card p-6 hover:border-primary transition"
+            className="group rounded-3xl border border-primary/40 bg-card p-7 transition hover:border-primary sm:p-8"
           >
             <div className="text-xs font-semibold uppercase tracking-wide text-primary mb-2">
               Poseur / Atelier covering &amp; signalétique
@@ -425,10 +418,10 @@ function DevenirPartenaire() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="grid md:grid-cols-3 gap-6">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
+        <div className="grid gap-5 md:grid-cols-3">
           {(["01", "02", "03"] as const).map((n, i) => (
-            <div key={n} className="rounded-2xl border border-border bg-card p-6">
+            <div key={n} className="rounded-3xl border border-border bg-card p-7 text-center transition-colors hover:border-primary/40 sm:p-8">
               <div className="text-xs font-mono text-primary mb-2">{n}</div>
               <h3 className="font-display text-xl font-bold mb-2">
                 {t(`partner.steps.s${i + 1}_title`)}
@@ -439,9 +432,9 @@ function DevenirPartenaire() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-16 text-center">
-        <h2 className="font-display text-3xl font-bold mb-4">{t("partner.vehicles_title")}</h2>
-        <div className="flex flex-wrap gap-3 justify-center">
+      <section className="mx-auto max-w-7xl px-5 pb-20 text-left sm:px-6 sm:pb-28">
+        <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("partner.vehicles_title")}</h2>
+        <div className="flex flex-wrap gap-3">
           {(["foodtruck", "van", "taxi", "scooter", "voiture", "flotte"] as const).map((k) => (
             <span
               key={k}
@@ -455,8 +448,8 @@ function DevenirPartenaire() {
 
       <RevenueSimulator />
 
-      <section className="max-w-4xl mx-auto px-6 py-12">
-        <div className="rounded-2xl border border-border bg-card/60 backdrop-blur p-6 md:p-8">
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
+        <div className="rounded-3xl border border-border bg-card/60 backdrop-blur p-6 md:p-8">
           <div className="flex items-start gap-3">
             <span className="text-2xl" aria-hidden>
               ⚠️
@@ -491,34 +484,41 @@ function DevenirPartenaire() {
         </div>
       </section>
 
-      <section className="max-w-3xl mx-auto px-6 py-16" aria-labelledby="faq-title">
-        <div className="text-center mb-10">
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28" aria-labelledby="faq-title">
+        <div className="mb-10 text-left">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.faq_badge")}
           </span>
-          <h2 id="faq-title" className="font-display text-3xl font-bold">
+          <h2 id="faq-title" className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             {t("partner.faq_title")}
           </h2>
         </div>
-        <FAQAccordion />
+        <div className="max-w-3xl">
+          <FAQAccordion />
+        </div>
       </section>
 
-      <section className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <h2 className="font-display text-3xl font-bold mb-4">{t("partner.cta_bottom_title")}</h2>
-        <Link
-          to="/owner/inscription"
-          className="inline-block mt-4 rounded-full bg-primary text-primary-foreground px-8 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-        >
+      <FinalCta
+        title={t("partner.cta_bottom_title")}
+        footer={
+          <>
+            {t("partner.partner_promo")}{" "}
+            <Link to="/partner/inscription" className="underline hover:text-foreground">
+              {t("partner.partner_link")}
+            </Link>
+            .
+          </>
+        }
+      >
+        <Link to="/owner/inscription" className={brandPrimaryCta}>
           {t("partner.cta_start")}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
         </Link>
-        <p className="text-sm text-muted-foreground mt-8">
-          {t("partner.partner_promo")}{" "}
-          <Link to="/partner/inscription" className="underline hover:text-foreground">
-            {t("partner.partner_link")}
-          </Link>
-          .
-        </p>
-      </section>
+        <Link to="/advertiser" className={brandSecondaryCta}>
+          {t("partner.cta_advertiser")}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </FinalCta>
 
       <FAQChatbot
         audience="owner"

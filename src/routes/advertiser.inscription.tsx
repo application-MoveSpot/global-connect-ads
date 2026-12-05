@@ -364,7 +364,7 @@ function AnnonceurInscription() {
 
   return (
     <div className="min-h-screen bg-background p-4 flex items-center justify-center">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-left shadow-elevated sm:p-8">
         <div className="mb-4">
           <LogoLink />
         </div>
@@ -377,7 +377,7 @@ function AnnonceurInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {mode === "signup"
                 ? t("advertiser.inscription.auth_signup_title")
                 : t("advertiser.inscription.auth_signin_title")}
@@ -432,7 +432,7 @@ function AnnonceurInscription() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
               >
                 {loading
                   ? "..."
@@ -455,7 +455,7 @@ function AnnonceurInscription() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {t("advertiser.inscription.profile_title")}
             </h1>
             <SignedInBanner onSignedOut={() => setStep("auth")} />
@@ -699,7 +699,7 @@ function AnnonceurInscription() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
               >
                 {loading ? "..." : t("advertiser.inscription.btn_continue")}
               </button>

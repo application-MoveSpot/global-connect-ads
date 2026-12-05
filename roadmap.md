@@ -40,3 +40,4 @@
 - [x] Corriger les vingt erreurs PromiseLike des fonctions existantes sans modifier les règles métier ; compilation automatique OK et trois tests ciblés réussis.
 - [x] Traiter les 52 alertes du scanner : 30 corrigées, 22 ignorées comme choix assumés ; aucune alerte active.
 - [ ] Publier la plateforme : plus aucune alerte bloquante ; à lancer par l’utilisateur (demande explicite de ne pas publier).
+- [x] Harmoniser Tarifs, Comment ça marche, Pourquoi MoveSpot, Devenir partenaire, Commencer, Campagnes, sections Temps réel/Véhicules, formulaires et tableaux de bord avec le style de l'accueil ; pages publiques et formulaires vérifiés sur ordinateur et téléphone (titres à gauche, aucun débordement). Tableaux de bord connectés non vérifiés visuellement (aucun compte de test).

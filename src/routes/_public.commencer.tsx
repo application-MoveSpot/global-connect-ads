@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/shared/BrandPage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Megaphone, Car, Navigation, Wrench, Users, TrendingUp, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -169,14 +170,14 @@ const ROLES = {
 const CONTENT = {
   fr: {
     eyebrow: "Inscription gratuite · 2 minutes",
-    h1: "Je suis…",
-    desc: "Choisissez votre profil pour accéder à l'espace qui vous correspond.",
+    h1: "Vous êtes…",
+    desc: "Choisissez votre profil. Votre espace s'ouvre en 2 minutes.",
     already: "Déjà inscrit ?",
   },
   en: {
     eyebrow: "Free sign-up · 2 minutes",
-    h1: "I am…",
-    desc: "Choose your profile to access the right space for you.",
+    h1: "You are…",
+    desc: "Pick your profile. Your space opens in 2 minutes.",
     already: "Already registered?",
   },
 };
@@ -189,23 +190,16 @@ function CommencerPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-5xl mx-auto px-4 py-16 sm:py-24">
-        <div className="text-center mb-12">
-          <p className="text-xs uppercase tracking-widest text-primary mb-3 font-semibold">
-            {c.eyebrow}
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">{c.h1}</h1>
-          <p className="mt-4 text-muted-foreground max-w-lg mx-auto">{c.desc}</p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <PageHero eyebrow={c.eyebrow} title={c.h1} subtitle={c.desc} />
+      <main className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {roles.map((role) => {
             const Icon = role.icon;
             return (
               <Link
                 key={role.key}
                 to={role.href}
-                className={`group relative rounded-2xl border p-6 transition-all duration-200 flex flex-col gap-3 ${role.accent}`}
+                className={`group relative flex flex-col items-center gap-3 rounded-3xl border p-7 text-center transition-all duration-200 sm:p-8 ${role.accent}`}
               >
                 {role.badge && (
                   <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider bg-background border border-border rounded-full px-2 py-0.5 text-muted-foreground">
@@ -213,19 +207,19 @@ function CommencerPage() {
                   </span>
                 )}
                 <div
-                  className={`w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center ${role.iconColor}`}
+                  className={`h-12 w-12 rounded-2xl bg-background border border-border flex items-center justify-center ${role.iconColor}`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display font-bold text-lg leading-tight">{role.title}</p>
+                  <p className="font-display text-xl font-bold leading-tight">{role.title}</p>
                   <p className="text-xs font-medium text-muted-foreground mt-0.5">
                     {role.subtitle}
                   </p>
                 </div>
                 <p className="text-sm text-muted-foreground flex-1 leading-relaxed">{role.desc}</p>
                 <div
-                  className={`flex items-center gap-1.5 text-sm font-semibold mt-1 ${role.iconColor}`}
+                  className={`mt-1 flex items-center justify-center gap-1.5 text-sm font-semibold ${role.iconColor}`}
                 >
                   {role.cta}
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
