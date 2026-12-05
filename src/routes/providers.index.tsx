@@ -218,8 +218,8 @@ function ProvidersDirectory() {
         </div>
       </header>
       <main id="main-content" className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="font-display text-3xl font-bold mb-2">{t("providers.annuaire.title")}</h1>
-        <p className="text-sm text-muted-foreground mb-6">{t("providers.annuaire.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("providers.annuaire.title")}</h1>
+        <p className="text-center text-sm text-muted-foreground mb-6">{t("providers.annuaire.subtitle")}</p>
 
         <div className="relative mb-3">
           <input

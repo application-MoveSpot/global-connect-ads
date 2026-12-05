@@ -27,6 +27,11 @@ type Search = { redirect?: string; ref?: string; invite?: string; mode?: "signin
 export const Route = createFileRoute("/advertiser/inscription")({
   head: () => ({
     meta: [
+      { name: "description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      { property: "og:title", content: "Inscription annonceur — MoveSpot" },
+      { property: "og:description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Inscription annonceur — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -373,12 +378,12 @@ function AnnonceurInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {mode === "signup"
                 ? t("advertiser.inscription.auth_signup_title")
                 : t("advertiser.inscription.auth_signin_title")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("advertiser.inscription.auth_signup_desc")
                 : t("advertiser.inscription.auth_signin_desc")}
@@ -451,7 +456,7 @@ function AnnonceurInscription() {
           </>
         ) : (
           <>
-            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {t("advertiser.inscription.profile_title")}
             </h1>
             <SignedInBanner onSignedOut={() => setStep("auth")} />

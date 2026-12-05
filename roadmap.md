@@ -41,3 +41,4 @@
 - [x] Traiter les 52 alertes du scanner : 30 corrigées, 22 ignorées comme choix assumés ; aucune alerte active.
 - [ ] Publier la plateforme : plus aucune alerte bloquante ; à lancer par l’utilisateur (demande explicite de ne pas publier).
 - [x] Harmoniser Tarifs, Comment ça marche, Pourquoi MoveSpot, Devenir partenaire, Commencer, Campagnes, sections Temps réel/Véhicules, formulaires et tableaux de bord avec le style de l'accueil ; pages publiques et formulaires vérifiés sur ordinateur et téléphone (titres à gauche, aucun débordement). Tableaux de bord connectés non vérifiés visuellement (aucun compte de test).
+- [x] Centrer les introductions publiques et leurs CTA, conserver les grilles : 37 pages contrôlées sur ordinateur/téléphone et titres de section vérifiés sur 8 pages ; formulaires et tableaux conservés. Débordements existants des tableaux Cookies/Confidentialité/Prévisionnel hors périmètre ; sans publication.

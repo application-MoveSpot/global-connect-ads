@@ -456,14 +456,14 @@ function Tarifs() {
       <main className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <p
           id="geo-answer"
-          className="mb-20 max-w-3xl border-l-2 border-primary/40 pl-4 text-left text-sm italic text-muted-foreground/80"
+          className="mx-auto mb-20 max-w-3xl text-center text-sm italic text-muted-foreground/80"
         >
           {c.answer_pricing}
         </p>
 
         {/* ── Annonceurs / Advertisers ── */}
         <section className="mb-24 sm:mb-28">
-          <div className="mb-8">
+          <div className="mb-8 text-center">
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
               {c.adv_eyebrow}
             </span>
@@ -600,7 +600,7 @@ function Tarifs() {
 
         {/* ── Propriétaires / Owners ── */}
         <section className="mb-24 sm:mb-28">
-          <div className="mb-8">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-signal">
               {c.own_eyebrow}
             </span>
@@ -608,7 +608,7 @@ function Tarifs() {
             <p className="text-muted-foreground mt-2">{c.own_sub}</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5 mb-10 max-w-3xl">
+          <div className="mx-auto grid md:grid-cols-2 gap-5 mb-10 max-w-3xl">
             <div className="rounded-3xl border border-border bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
@@ -664,7 +664,7 @@ function Tarifs() {
             </div>
           </div>
 
-          <details className="rounded-xl border border-border overflow-hidden max-w-3xl">
+          <details className="rounded-xl border border-border overflow-hidden mx-auto max-w-3xl">
             <summary className="px-6 py-4 cursor-pointer text-sm font-medium hover:bg-secondary/30 transition select-none flex items-center justify-between">
               <span>{c.own_comparison}</span>
               <span className="text-muted-foreground text-xs">▼</span>
@@ -705,7 +705,7 @@ function Tarifs() {
 
         {/* ── Prestataires / Installers ── */}
         <section className="mb-24 sm:mb-28">
-          <div className="mb-8">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">
               {c.prov_eyebrow}
             </span>
@@ -713,7 +713,7 @@ function Tarifs() {
             <p className="text-muted-foreground mt-2">{c.prov_sub}</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5 max-w-4xl">
+          <div className="mx-auto grid md:grid-cols-3 gap-5 max-w-4xl">
             {c.prov_plans.map((plan) => (
               <div
                 key={plan.name}
@@ -725,7 +725,7 @@ function Tarifs() {
                   </div>
                 )}
                 <div className="font-display text-xl font-bold mb-2">{plan.name}</div>
-                <div className="flex items-baseline gap-1 mb-1">
+                <div className="flex justify-center items-baseline gap-1 mb-1">
                   <span className="font-display text-3xl font-bold">{plan.price}</span>
                   <span className="text-sm text-muted-foreground">{plan.unit}</span>
                 </div>
@@ -751,7 +751,7 @@ function Tarifs() {
 
         {/* ── Partenaires Réseau / Network Partners ── */}
         <section className="mb-24 sm:mb-28">
-          <div className="mb-8">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-primary/70">
               {c.part_eyebrow}
             </span>
@@ -759,14 +759,14 @@ function Tarifs() {
             <p className="text-muted-foreground mt-2">{c.part_sub}</p>
           </div>
 
-          <div className="max-w-sm mb-6">
+          <div className="mx-auto max-w-sm mb-6">
             <div className="rounded-2xl border-2 border-primary/30 bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
                   {c.part_badge}
                 </span>
               </div>
-              <div className="flex items-baseline gap-1 mb-1">
+              <div className="flex justify-center items-baseline gap-1 mb-1">
                 <span className="font-display text-4xl font-bold">{c.part_price}</span>
                 <span className="text-sm text-muted-foreground">{c.part_unit}</span>
               </div>
@@ -788,14 +788,14 @@ function Tarifs() {
             </div>
           </div>
 
-          <div className="max-w-lg rounded-xl border border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">
+          <div className="mx-auto max-w-lg rounded-xl border border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">ℹ️</span> {c.part_distinct}
           </div>
         </section>
 
         {/* ── FAQ ── */}
-        <section className="max-w-3xl">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.faq_h2}</h2>
+        <section className="mx-auto max-w-3xl">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.faq_h2}</h2>
           <div className="space-y-4">
             {c.faq.map((item, i) => (
               <details key={i} className="rounded-xl border border-border overflow-hidden group">

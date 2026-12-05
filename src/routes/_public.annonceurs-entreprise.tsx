@@ -294,7 +294,7 @@ function AnnonceursEntreprise() {
         {/* Key metrics */}
         <div className="grid sm:grid-cols-3 gap-5 mt-14">
           {c.metrics.map((s) => (
-            <div key={s.k} className="rounded-2xl border border-border bg-card p-5 text-left">
+            <div key={s.k} className="rounded-2xl border border-border bg-card p-5 text-center">
               <p className="font-display text-3xl font-bold text-primary">{s.k}</p>
               <p className="text-sm font-medium mt-1">{s.v}</p>
               <p className="text-xs text-muted-foreground mt-1">{s.note}</p>
@@ -392,7 +392,7 @@ function AnnonceursEntreprise() {
       <section className="max-w-4xl mx-auto px-6 py-16">
         <div className="rounded-3xl border border-primary/20 bg-card p-8 md:p-10">
           <div className="grid md:grid-cols-2 gap-8 items-center">
-            <div>
+            <div className="text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
                 {c.report_badge}
               </span>

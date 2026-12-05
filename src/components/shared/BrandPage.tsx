@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Shared look of the public pages, matching the home page: dark, orange, left-aligned voice. */
+/** Shared look of the public pages: dark, orange, centered introductions. */
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -10,7 +10,7 @@ export const brandPrimaryCta = `group inline-flex min-h-14 max-w-full items-cent
 export const brandSecondaryCta = `group inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full border border-border bg-card px-7 py-4 text-center text-base font-bold text-foreground transition hover:border-primary/60 hover:bg-secondary ${focusRing}`;
 
 export const brandEyebrow =
-  "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary";
+  "mx-auto inline-flex max-w-full items-center justify-center gap-2 text-center text-xs font-bold uppercase tracking-[0.22em] text-primary";
 
 export const brandCard =
   "rounded-3xl border border-border bg-card transition-colors hover:border-primary/40";
@@ -38,7 +38,7 @@ export function PageHero({
           compact ? "py-12 sm:py-16" : "py-16 sm:py-24"
         } ${aside ? "grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16" : ""}`}
       >
-        <div className="min-w-0 text-left">
+        <div className="min-w-0 text-center">
           {eyebrow ? (
             <div className={`mb-6 ${brandEyebrow}`}>
               <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
@@ -46,7 +46,7 @@ export function PageHero({
             </div>
           ) : null}
           <h1
-            className={`max-w-5xl break-words font-display font-bold leading-[1.04] tracking-[-0.04em] ${
+            className={`mx-auto max-w-5xl break-words text-center font-display font-bold leading-[1.04] tracking-[-0.04em] ${
               compact ? "text-4xl sm:text-5xl" : "text-[2.6rem] sm:text-6xl lg:text-7xl"
             }`}
           >
@@ -54,7 +54,7 @@ export function PageHero({
           </h1>
           {subtitle ? (
             <p
-              className={`mt-6 max-w-2xl leading-relaxed text-muted-foreground ${
+              className={`mx-auto mt-6 max-w-2xl text-center leading-relaxed text-muted-foreground ${
                 compact ? "text-lg" : "text-xl sm:text-2xl"
               }`}
             >
@@ -62,7 +62,7 @@ export function PageHero({
             </p>
           ) : null}
           {children ? (
-            <div className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap">
+            <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
               {children}
             </div>
           ) : null}
@@ -85,7 +85,7 @@ export function SectionHeading({
   id?: string;
 }) {
   return (
-    <div className="mb-10 max-w-3xl text-left">
+    <div className="mx-auto mb-10 max-w-3xl text-center">
       {eyebrow ? <div className={`mb-4 ${brandEyebrow}`}>{eyebrow}</div> : null}
       <h2
         id={id}

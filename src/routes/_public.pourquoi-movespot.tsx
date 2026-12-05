@@ -233,10 +233,10 @@ function PourquoiMovespot() {
 
       {/* Avantages détaillés */}
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
+        <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           {c.avantages_label}
         </div>
-        <h2 className="mb-12 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.avantages_h2}</h2>
+        <h2 className="text-center mb-12 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.avantages_h2}</h2>
         <div className="grid md:grid-cols-2 gap-6">
           {avantages.map((a) => (
             <div
@@ -257,10 +257,10 @@ function PourquoiMovespot() {
 
       {/* Comparatif tableau */}
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
+        <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           {c.comparatif_label}
         </div>
-        <h2 className="mb-10 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.comparatif_h2}</h2>
+        <h2 className="text-center mb-10 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.comparatif_h2}</h2>
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-sm border-collapse">
             <thead>

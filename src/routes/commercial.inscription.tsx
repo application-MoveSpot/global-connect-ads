@@ -15,6 +15,11 @@ import { RouteError } from "@/components/app/RouteError";
 export const Route = createFileRoute("/commercial/inscription")({
   head: () => ({
     meta: [
+      { name: "description", content: "Rejoignez MoveSpot comme apporteur d’affaires." },
+      { property: "og:title", content: "Devenir apporteur d'affaires — MoveSpot" },
+      { property: "og:description", content: "Rejoignez MoveSpot comme apporteur d’affaires." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Devenir apporteur d'affaires — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -208,12 +213,12 @@ function CommercialInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {mode === "signup"
                 ? t("commercial.inscription.title_signup")
                 : t("commercial.inscription.title_signin")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("commercial.inscription.subtitle_signup")
                 : t("commercial.inscription.subtitle_signin")}
@@ -261,10 +266,10 @@ function CommercialInscription() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {t("commercial.inscription.profile_title")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {t("commercial.inscription.profile_subtitle")}
             </p>
             <AiAssistantPanel

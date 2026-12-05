@@ -179,10 +179,10 @@ function AuthPage() {
         >
           {t("auth.back_to_home")}
         </Link>
-        <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+        <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           {mfa ? t("auth.mfa_title") : mode === "signin" ? t("auth.signin") : t("auth.signup")}
         </h1>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-center text-sm text-muted-foreground mb-6">
           {mfa
             ? t("auth.mfa_desc")
             : mode === "signin"

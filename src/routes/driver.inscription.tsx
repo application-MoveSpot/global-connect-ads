@@ -299,12 +299,12 @@ function ChauffeurInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {mode === "signup"
                 ? t("driver.inscription.title_signup")
                 : t("driver.inscription.title_signin")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("driver.inscription.desc_signup")
                 : t("driver.inscription.desc_signin")}
@@ -365,11 +365,11 @@ function ChauffeurInscription() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {t("driver.inscription.profile_title")}
             </h1>
             <SignedInBanner onSignedOut={() => setStep("auth")} />
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-center text-sm text-muted-foreground mb-4">
               {t("driver.inscription.profile_step")}
             </p>
 

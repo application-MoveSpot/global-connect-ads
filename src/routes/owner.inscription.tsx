@@ -21,6 +21,11 @@ export const Route = createFileRoute("/owner/inscription")({
   }),
   head: () => ({
     meta: [
+      { name: "description", content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules." },
+      { property: "og:title", content: "Inscription propriétaire — MoveSpot" },
+      { property: "og:description", content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Inscription propriétaire — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -355,12 +360,12 @@ function InscriptionPage() {
 
         {step === "auth" ? (
           <>
-            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {mode === "signup"
                 ? t("owner.inscription.title_signup")
                 : t("owner.inscription.title_signin")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("owner.inscription.desc_signup")
                 : t("owner.inscription.desc_signin")}
@@ -421,7 +426,7 @@ function InscriptionPage() {
           </>
         ) : (
           <>
-            <h1 className="mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {t("owner.inscription.profile_title")}
             </h1>
             {sessionEmail && (
@@ -437,7 +442,7 @@ function InscriptionPage() {
                 </button>
               </div>
             )}
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {t("owner.inscription.profile_desc")}
             </p>
             {/* Pays cible */}

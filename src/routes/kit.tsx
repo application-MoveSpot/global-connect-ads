@@ -12,6 +12,9 @@ export const Route = createFileRoute("/kit")({
           "Kit média et ressources partenaires MoveSpot : présentation, tarifs, chiffres clés et contacts.",
       },
       { property: "og:title", content: "Kit média MoveSpot" },
+      { property: "og:description", content: "Présentation, tarifs, chiffres clés et ressources partenaires MoveSpot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://move-spot.com/kit" }],
   }),
@@ -34,17 +37,17 @@ function KitMedia() {
 
       <main className="max-w-4xl mx-auto px-6 py-12 space-y-12 print:py-6 print:space-y-8">
         {/* En-tête */}
-        <section className="flex flex-col sm:flex-row items-start sm:items-center gap-6 border-b border-border pb-10 print:pb-6">
+        <section className="flex flex-col items-center text-center gap-6 border-b border-border pb-10 print:pb-6">
           <div className="flex-1">
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
               {t("kit.eyebrow", { year: new Date().getFullYear() })}
             </p>
             <h1 className="text-4xl font-black tracking-tight mb-3">MoveSpot</h1>
-            <p className="text-lg text-muted-foreground max-w-xl leading-relaxed">
+            <p className="mx-auto text-lg text-muted-foreground max-w-xl leading-relaxed">
               {t("kit.tagline")}
             </p>
           </div>
-          <div className="shrink-0 text-right print:text-left">
+          <div className="shrink-0 text-center">
             <p className="text-xs text-muted-foreground">{t("kit.founded")}</p>
             <p className="text-xs text-muted-foreground">Paris, France</p>
             <p className="text-xs text-muted-foreground mt-2">
@@ -57,7 +60,7 @@ function KitMedia() {
 
         {/* Chiffres clés */}
         <section>
-          <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-5">
+          <h2 className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-5">
             {t("kit.stats_heading")}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -79,7 +82,7 @@ function KitMedia() {
               },
               { value: "14 jours", label: "essai gratuit annonceur", sub: "sans CB requise" },
             ].map(({ value, label, sub }) => (
-              <div key={label} className="rounded-xl border border-border p-4 flex flex-col gap-1">
+              <div key={label} className="rounded-xl border border-border p-4 text-center flex flex-col gap-1">
                 <span className="text-2xl font-black">{value}</span>
                 <span className="text-sm font-medium leading-tight">{label}</span>
                 <span className="text-xs text-muted-foreground leading-tight">{sub}</span>
@@ -90,10 +93,10 @@ function KitMedia() {
 
         {/* Types de véhicules */}
         <section>
-          <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-5">
+          <h2 className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-5">
             {t("kit.vehicles_heading")}
           </h2>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {[
               "Taxi",
               "VTC",
@@ -114,7 +117,7 @@ function KitMedia() {
 
         {/* Proposition de valeur par rôle */}
         <section>
-          <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-5">
+          <h2 className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-5">
             {t("kit.actors_heading")}
           </h2>
           <div className="grid sm:grid-cols-3 gap-4">
@@ -168,7 +171,7 @@ function KitMedia() {
 
         {/* Tarifs résumé */}
         <section>
-          <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-5">
+          <h2 className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-5">
             {t("kit.prices_heading")}
           </h2>
           <div className="overflow-x-auto">
@@ -237,10 +240,10 @@ function KitMedia() {
 
         {/* Identité visuelle */}
         <section>
-          <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-5">
+          <h2 className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-5">
             {t("kit.brand_heading")}
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             {[
               { name: "Signal", hex: "#FF6B35", text: "white" },
               { name: "Nuit", hex: "#0F172A", text: "white" },
@@ -264,7 +267,7 @@ function KitMedia() {
         {/* Contact */}
         <section className="rounded-xl border border-border p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-bold mb-1">{t("kit.contact_heading")}</h2>
+            <h2 className="text-center font-bold mb-1">{t("kit.contact_heading")}</h2>
             <p className="text-sm text-muted-foreground">{t("kit.contact_desc")}</p>
           </div>
           <div className="text-sm space-y-1 shrink-0">

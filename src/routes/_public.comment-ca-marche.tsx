@@ -282,14 +282,14 @@ function HowItWorks() {
       <main id="main-content" className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <p
           id="geo-answer"
-          className="mb-20 max-w-3xl border-l-2 border-primary/40 pl-4 text-sm italic text-muted-foreground/80"
+          className="mx-auto text-center mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
         >
           {c.answer_geo}
         </p>
 
         {/* Annonceur / Advertiser */}
-        <section className="mb-20 max-w-4xl sm:mb-24">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.advertiser_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.advertiser_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.advertiser.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -300,8 +300,8 @@ function HowItWorks() {
         </section>
 
         {/* Propriétaire / Owner */}
-        <section className="mb-20 max-w-4xl sm:mb-24">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.owner_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.owner_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.owner_step1_title}>
               {c.owner_step1_prefix}
@@ -319,8 +319,8 @@ function HowItWorks() {
         </section>
 
         {/* Chauffeur / Driver */}
-        <section className="mb-20 max-w-4xl sm:mb-24">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.driver_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.driver_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.driver_step1_title}>
               {c.driver_step1_prefix}
@@ -338,8 +338,8 @@ function HowItWorks() {
         </section>
 
         {/* Paiement / Payment */}
-        <section className="mb-20 max-w-4xl sm:mb-24">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.payment_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.payment_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.payment.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -350,8 +350,8 @@ function HowItWorks() {
         </section>
 
         {/* Garanties / Guarantees */}
-        <section className="mb-20 max-w-4xl sm:mb-24">
-          <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.guarantees_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.guarantees_h2}</h2>
           <ul className="space-y-2 text-sm">
             {c.guarantees.map((g, i) => (
               <li key={i}>✅ {g}</li>

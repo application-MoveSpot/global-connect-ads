@@ -52,6 +52,7 @@ export const Route = createFileRoute("/_public/devenir-partenaire")({
         content:
           "Portez des publicités sur votre véhicule et générez jusqu'à 49 €/jour. Inscription gratuite, validation 48h.",
       },
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@movespot_pub" },
       { name: "twitter:title", content: "Revenu complémentaire sur votre véhicule — MoveSpot" },
@@ -156,7 +157,7 @@ function RevenueSimulator() {
   return (
     <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
       <div className="rounded-3xl border border-primary/30 bg-card/80 p-6 shadow-glow backdrop-blur sm:p-8 md:p-10">
-        <div className="mb-8 text-left">
+        <div className="mb-8 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.sim.badge")}
           </span>
@@ -283,7 +284,7 @@ function RevenueSimulator() {
           {t("partner.sim.calc_text")}
         </div>
 
-        <div className="text-left">
+        <div className="text-center">
           <Link to="/owner/inscription" className={brandPrimaryCta}>
             {t("partner.sim.cta")}
           </Link>
@@ -369,7 +370,7 @@ function DevenirPartenaire() {
       <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-6 sm:pt-28">
         <p
           id="geo-answer"
-          className="max-w-3xl border-l-2 border-primary/40 pl-4 text-left text-sm italic text-muted-foreground/80"
+          className="mx-auto max-w-3xl text-center text-sm italic text-muted-foreground/80"
         >
           Pour devenir propriétaire partenaire MoveSpot : inscription gratuite, ajout d&apos;un ou
           plusieurs véhicules (4 photos requises), validation administrative sous 48 heures. Les
@@ -379,7 +380,7 @@ function DevenirPartenaire() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20" aria-labelledby="profil-title">
-        <h2 id="profil-title" className="mb-10 text-left font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+        <h2 id="profil-title" className="mb-10 text-center font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
           {t("partner.profile_title")}
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
@@ -432,9 +433,9 @@ function DevenirPartenaire() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pb-20 text-left sm:px-6 sm:pb-28">
-        <h2 className="mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("partner.vehicles_title")}</h2>
-        <div className="flex flex-wrap gap-3">
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
+        <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("partner.vehicles_title")}</h2>
+        <div className="flex flex-wrap justify-center gap-3">
           {(["foodtruck", "van", "taxi", "scooter", "voiture", "flotte"] as const).map((k) => (
             <span
               key={k}
@@ -455,10 +456,10 @@ function DevenirPartenaire() {
               ⚠️
             </span>
             <div className="space-y-3">
-              <h2 className="font-display text-xl md:text-2xl font-bold">
+              <h2 className="text-center font-display text-xl md:text-2xl font-bold">
                 {t("partner.legal.title")}
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-center text-sm text-muted-foreground leading-relaxed">
                 {t("partner.legal.p1")}
               </p>
               <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground">
@@ -485,7 +486,7 @@ function DevenirPartenaire() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28" aria-labelledby="faq-title">
-        <div className="mb-10 text-left">
+        <div className="mb-10 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.faq_badge")}
           </span>
@@ -493,7 +494,7 @@ function DevenirPartenaire() {
             {t("partner.faq_title")}
           </h2>
         </div>
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl">
           <FAQAccordion />
         </div>
       </section>
