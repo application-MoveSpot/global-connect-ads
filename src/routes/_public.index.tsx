@@ -182,15 +182,15 @@ function Index() {
       <section className="relative border-b border-border">
         <div className="absolute inset-0 grid-pattern opacity-[0.12]" />
         <div className="relative mx-auto grid max-w-7xl gap-14 px-5 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-28">
-          <div>
+          <div className="min-w-0 text-center">
             <div className="mb-7 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary">
               <span className="h-2 w-2 rounded-full bg-primary" />
               {tx("home.hero.eyebrow", "Votre marque prend la route")}
             </div>
-            <h1 className="max-w-3xl font-display text-[2.85rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+            <h1 className="mx-auto max-w-3xl font-display text-[2.85rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
               {tx("home.hero.title", "Votre pub vue dans toute la ville")}
             </h1>
-            <p className="mt-7 max-w-xl text-xl leading-relaxed text-muted-foreground sm:text-2xl">
+            <p className="mx-auto mt-7 max-w-xl text-xl leading-relaxed text-muted-foreground sm:text-2xl">
               {tx("home.hero.subtitle", "Sans louer un panneau. Sans payer une agence.")}
             </p>
             <div className="mt-10">
@@ -201,7 +201,7 @@ function Index() {
             </div>
           </div>
           <div id="map" className="min-w-0 scroll-mt-24">
-            <h2 className="mb-6 font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+            <h2 className="mb-6 text-center font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
               {tx("home.realtime.title", "Votre pub en route, en ce moment")}
             </h2>
             <HeroMap />
@@ -211,7 +211,7 @@ function Index() {
 
       <section className="px-5 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl text-center">
             <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">
               {tx("home.steps.eyebrow", "Simple du début à la fin")}
             </div>
@@ -237,11 +237,11 @@ function Index() {
       </section>
 
       <section id="spots" className="scroll-mt-24 border-y border-border bg-card/40">
-        <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20">
+        <div className="mx-auto max-w-7xl px-5 pt-16 text-center sm:px-6 sm:pt-20">
           <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">
             {tx("home.vehicles.eyebrow", "Véhicules")}
           </div>
-          <h2 className="max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h2 className="mx-auto max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             {tx("home.vehicles.title", "Des véhicules qui bougent là où sont vos clients")}
           </h2>
         </div>
@@ -276,9 +276,9 @@ function Index() {
       <section className="px-5 py-20 sm:px-6 sm:py-28">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-border bg-card">
           <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[48px] border-primary/5" />
-          <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[1fr_auto] lg:items-center lg:p-16">
-            <div className="max-w-3xl">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <div className="relative grid justify-items-center gap-12 p-7 text-center sm:p-12 lg:p-16">
+            <div className="min-w-0 max-w-3xl">
+              <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                 <RouteIcon className="h-7 w-7" />
               </div>
               <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
@@ -287,7 +287,7 @@ function Index() {
                   "Vos trajets vous rapportent déjà — vous le savez pas encore",
                 )}
               </h2>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
                 {tx(
                   "home.driver.subtitle",
                   "Transformez vos kilomètres en revenus. Sans rien changer à votre journée.",
