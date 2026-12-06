@@ -355,16 +355,36 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     // ── 4. Supprimer les données GPS (pas de base légale pour les conserver) ──
     await supabaseAdmin.from("vehicle_positions").delete().eq("owner_id", userId);
 
-    // ── 5. Supprimer les photos d'obstacles ──
-    const { data: obstacleReports } = await supabaseAdmin
-      .from("obstacle_reports")
-      .select("id, photo_paths")
-      .eq("vehicle_id", userId);
+    // ── 5. Supprimer les photos d'obstacles (vehicles appartenant à l'user) ──
+    // Passage par owner_profiles → vehicles pour éviter une manipulation d'ID
+    // (un attaquant ne peut pas accéder aux photos d'un autre user en forgeant
+    // un vehicle_id = userId, car on filtre via la chaîne d'ownership réelle).
+    const { data: ownerProfile } = await supabaseAdmin
+      .from("owner_profiles")
+      .select("id")
+      .eq("user_id", userId)
+      .maybeSingle();
 
-    for (const report of obstacleReports ?? []) {
-      const paths = (report.photo_paths ?? []) as string[];
-      if (paths.length > 0) {
-        await supabaseAdmin.storage.from("obstacle-reports").remove(paths);
+    if (ownerProfile) {
+      const { data: userVehicles } = await supabaseAdmin
+        .from("vehicles")
+        .select("id")
+        .eq("owner_id", ownerProfile.id);
+
+      const vehicleIds = (userVehicles ?? []).map((v: { id: string }) => v.id);
+
+      if (vehicleIds.length > 0) {
+        const { data: obstacleReports } = await supabaseAdmin
+          .from("obstacle_reports")
+          .select("id, photo_paths")
+          .in("vehicle_id", vehicleIds);
+
+        for (const report of obstacleReports ?? []) {
+          const paths = (report.photo_paths ?? []) as string[];
+          if (paths.length > 0) {
+            await supabaseAdmin.storage.from("obstacle-reports").remove(paths);
+          }
+        }
       }
     }
 
