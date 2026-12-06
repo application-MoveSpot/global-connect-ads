@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Component, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpRight, Check, Clapperboard, Film, Loader2, Pause, Play, RotateCcw, Square } from "lucide-react";
@@ -9,9 +9,17 @@ import type { FilmPalette, Playback } from "@/components/promo/PromoScene";
 import { DURATION, HEIGHT, recorderFormat, SHOTS, shotAt, WIDTH } from "@/lib/promo/timeline";
 import voiceAsset from "@/assets/audio/movespot-garry-natural-slow-v2.m4a.asset.json";
 import { ShortAudio } from "@/lib/promo/audio";
+import { isAdmin } from "@/lib/admin/isAdmin";
+import { isPreviewHostname } from "@/lib/preview-host";
 
 export const Route = createFileRoute("/promo-short")({
   ssr: false,
+  // Film interne : visible en prévisualisation ou par un administrateur connecté, introuvable sinon.
+  beforeLoad: async () => {
+    if (isPreviewHostname(window.location.hostname)) return;
+    const admin = await isAdmin().catch(() => false);
+    if (!admin) throw notFound();
+  },
   head: () => ({
     meta: [
       { title: "MoveSpot — Studio de création YouTube Short" },
