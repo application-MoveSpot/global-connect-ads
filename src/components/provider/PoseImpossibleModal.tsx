@@ -79,7 +79,7 @@ export function PoseImpossibleModal({
     return new Date() <= deadline;
   };
 
-  const uploadedCount = photos.filter((p) => p.url !== null && !p.uploading).length;
+  const uploadedCount = photos.filter((p) => p.path !== null && !p.uploading).length;
   const canSubmit =
     faultCause !== "" && reason.trim().length >= 10 && uploadedCount >= 2 && !submitting;
 
@@ -117,13 +117,10 @@ export function PoseImpossibleModal({
         continue;
       }
 
-      const { data: signed } = await supabase.storage
-        .from("pose-impossible-missions")
-        .createSignedUrl(path, 60 * 60 * 24 * 7);
-
+      // Aucun lien signé n'est créé à l'envoi : seul le chemin est transmis.
       setPhotos((prev) =>
         prev.map((p) =>
-          p.file === file ? { ...p, path, url: signed?.signedUrl ?? null, uploading: false } : p,
+          p.file === file ? { ...p, path, uploading: false } : p,
         ),
       );
     }
@@ -160,7 +157,7 @@ export function PoseImpossibleModal({
       await reportImpossible({
         mission_id: missionId,
         reason: reason.trim(),
-        photo_paths: readyPhotos.map((p) => ({ path: p.path!, url: p.url })),
+        photo_paths: readyPhotos.map((p) => ({ path: p.path!, url: null })),
         fault_cause: faultCause as PoseImpossibleFaultCause,
       });
       toast.success("Signalement enregistré. MoveSpot vous recontactera sous 7 jours ouvrés.");

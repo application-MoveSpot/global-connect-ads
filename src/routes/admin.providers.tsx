@@ -1,3 +1,4 @@
+import { PoseImpossiblePhotos } from "@/components/admin/PoseImpossiblePhotos";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -224,17 +225,7 @@ function AdminProvidersPage() {
                   )}
                   {r.installation_impossible_photos &&
                     r.installation_impossible_photos.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {r.installation_impossible_photos.map((url, i) => (
-                          <a key={i} href={url} target="_blank" rel="noopener noreferrer">
-                            <img
-                              src={url}
-                              alt={`Photo ${i + 1}`}
-                              className="w-24 h-24 object-cover rounded-lg border border-border hover:opacity-80"
-                            />
-                          </a>
-                        ))}
-                      </div>
+                      <PoseImpossiblePhotos photos={r.installation_impossible_photos} />
                     )}
                 </div>
               ))}
@@ -284,17 +275,10 @@ function AdminProvidersPage() {
                     </div>
                   )}
                   {r.impossible_photos && r.impossible_photos.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      {r.impossible_photos.map((url, i) => (
-                        <a key={i} href={url} target="_blank" rel="noopener noreferrer">
-                          <img
-                            src={url}
-                            alt={`Photo ${i + 1}`}
-                            className="w-24 h-24 object-cover rounded-lg border border-border hover:opacity-80"
-                          />
-                        </a>
-                      ))}
-                    </div>
+                    <PoseImpossiblePhotos
+                      photos={r.impossible_photos}
+                      className="flex flex-wrap gap-2 mb-3"
+                    />
                   )}
                   <div className="flex gap-2">
                     <button

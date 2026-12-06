@@ -2,6 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
+import {
+  deposePhotoFolder,
+  impossiblePhotoFolder,
+  installationPhotoFolder,
+  isPathInFolder,
+} from "./installation-photo-paths";
 
 export const INSTALLATION_VIEWS = ["front", "left", "right", "rear"] as const;
 export type InstallationView = (typeof INSTALLATION_VIEWS)[number];
@@ -228,7 +234,7 @@ export const reportInstallationImpossible = createServerFn({ method: "POST" })
       .object({
         campaignRequestId: z.string().uuid(),
         reason: z.string().min(5).max(1000),
-        photoUrls: z.array(z.string()).max(5).optional(),
+        photoPaths: z.array(z.string().max(500)).max(5).optional(),
       })
       .parse(d),
   )
@@ -264,17 +270,28 @@ export const reportInstallationImpossible = createServerFn({ method: "POST" })
       throw new Error("Prenez d'abord cette mission avant de signaler une pose impossible.");
     }
 
-    const { error } = await supabaseAdmin
+    // Les photos doivent se trouver dans le dossier de cette mission ; on ne stocke
+    // que leur chemin, jamais un lien signé.
+    const impossibleFolder = impossiblePhotoFolder(data.campaignRequestId);
+    const photoPaths: string[] = data.photoPaths ?? [];
+    if (!photoPaths.every((p) => isPathInFolder(p, impossibleFolder))) {
+      throw new Error("Photo non autorisée pour cette mission.");
+    }
+
+    const { data: reported, error } = await supabaseAdmin
       .from("campaign_requests")
       .update({
         installation_impossible_reason: data.reason,
         installation_impossible_at: new Date().toISOString(),
-        installation_impossible_photos: data.photoUrls ?? [],
+        installation_impossible_photos: photoPaths,
         installation_status: "impossible",
         pose_installer_user_id: context.userId,
       } as never)
-      .eq("id", data.campaignRequestId);
+      .eq("id", data.campaignRequestId)
+      .filter("installation_photos->>claimed_by", "eq", context.userId)
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!reported || reported.length === 0) throw new Error("Mission non autorisée.");
 
     return { ok: true };
   });
@@ -466,7 +483,14 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
       );
     }
 
-    const { error } = await supabaseAdmin
+    if (!isAdmin) {
+      const ownFolder = deposePhotoFolder(context.userId, data.campaignRequestId);
+      if (!(Object.values(data.photos) as string[]).every((p) => isPathInFolder(p, ownFolder))) {
+        throw new Error("Photo non autorisée pour cette mission.");
+      }
+    }
+
+    let deposeUpdate = supabaseAdmin
       .from("campaign_requests")
       .update({
         depose_photos: {
@@ -483,7 +507,11 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
         depose_installer_user_id: existing?.claimed_by ?? context.userId,
       } as never)
       .eq("id", data.campaignRequestId);
+    // Vérifié de nouveau au moment de l'écriture : la mission est toujours celle de ce poseur.
+    if (!isAdmin) deposeUpdate = deposeUpdate.filter("depose_photos->>claimed_by", "eq", context.userId);
+    const { data: updated, error } = await deposeUpdate.select("id");
     if (error) throw new Error(error.message);
+    if (!updated || updated.length === 0) throw new Error("Mission non autorisée.");
 
     return { ok: true };
   });
@@ -546,7 +574,14 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
       );
     }
 
-    const { error } = await supabaseAdmin
+    if (!isAdmin) {
+      const ownFolder = installationPhotoFolder(context.userId, data.campaignRequestId);
+      if (!(Object.values(data.photos) as string[]).every((p) => isPathInFolder(p, ownFolder))) {
+        throw new Error("Photo non autorisée pour cette mission.");
+      }
+    }
+
+    let installUpdate = supabaseAdmin
       .from("campaign_requests")
       .update({
         installation_photos: {
@@ -563,7 +598,13 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
         pose_installer_user_id: existing?.claimed_by ?? context.userId,
       } as never)
       .eq("id", data.campaignRequestId);
+    // Vérifié de nouveau au moment de l'écriture : la mission est toujours celle de ce poseur.
+    if (!isAdmin) {
+      installUpdate = installUpdate.filter("installation_photos->>claimed_by", "eq", context.userId);
+    }
+    const { data: updated, error } = await installUpdate.select("id");
     if (error) throw new Error(error.message);
+    if (!updated || updated.length === 0) throw new Error("Mission non autorisée.");
 
     return { ok: true };
   });

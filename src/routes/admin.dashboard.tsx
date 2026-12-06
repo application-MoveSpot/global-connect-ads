@@ -1,3 +1,4 @@
+import { PoseImpossiblePhotos } from "@/components/admin/PoseImpossiblePhotos";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
@@ -3192,19 +3193,11 @@ function InstallationReviewCard({
           ) : null}
           {Array.isArray(item.installation_impossible_photos) &&
           item.installation_impossible_photos.length > 0 ? (
-            <div className="flex gap-2 flex-wrap mt-1">
-              {(item.installation_impossible_photos as string[]).map((url) => (
-                <a
-                  key={url}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-border"
-                >
-                  <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
-                </a>
-              ))}
-            </div>
+            <PoseImpossiblePhotos
+              photos={item.installation_impossible_photos as string[]}
+              className="flex gap-2 flex-wrap mt-1"
+              thumbClassName="h-20 w-20 flex-shrink-0 rounded-lg border border-border object-cover"
+            />
           ) : null}
         </div>
       ) : photos ? (

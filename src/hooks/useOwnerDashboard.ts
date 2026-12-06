@@ -85,21 +85,26 @@ export function useOwnerDashboard() {
       return;
     }
     setProfile({ ...prof, stripe_requirements_due: null });
-    const [{ data: v, error: vErr }, { data: r, error: rErr }] = await Promise.all([
-      supabase
+    const { data: v, error: vErr } = await supabase
         .from("vehicles")
         .select("id, name, type, format_publicitaire, price_per_day, status, admin_notes, photos, created_at, condition, km_per_day, surface_m2, zones, description")
         .eq("owner_id", prof.id)
-        .order("created_at", { ascending: false }),
-      supabase
+        .order("created_at", { ascending: false });
+    if (vErr) throw new Error(vErr.message);
+    // Les demandes sont limitées aux véhicules de ce propriétaire, en plus des règles d'accès.
+    const vehicleIds = (v ?? []).map((vehicle) => vehicle.id);
+    let r: OwnerRequest[] = [];
+    if (vehicleIds.length > 0) {
+      const { data: reqs, error: rErr } = await supabase
         .from("campaign_requests")
         .select("id, spot_name, company, message, status, owner_response, admin_notes, start_date, end_date, total_price, created_at, route_zones, route_waypoints, route_pois, estimated_impressions_per_day, days_count, creative_files, vehicle_id")
-        .order("created_at", { ascending: false }),
-    ]);
-    if (vErr) throw new Error(vErr.message);
-    if (rErr) throw new Error(rErr.message);
+        .in("vehicle_id", vehicleIds)
+        .order("created_at", { ascending: false });
+      if (rErr) throw new Error(rErr.message);
+      r = (reqs as OwnerRequest[]) ?? [];
+    }
     setVehicles((v as OwnerVehicle[]) ?? []);
-    setRequests((r as OwnerRequest[]) ?? []);
+    setRequests(r);
     setLoading(false);
   }, [navigate]);
 

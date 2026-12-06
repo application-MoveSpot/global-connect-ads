@@ -112,19 +112,15 @@ export function useProviderDashboard() {
     const uid = session?.user.id;
     if (!uid) return;
 
-    const photoUrls: string[] = [];
+    // Seul le chemin du fichier est enregistré ; le lien est recréé à l'affichage.
+    const photoPaths: string[] = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const path = `${uid}/${quoteId}/photo-${i + 1}.${file.name.split(".").pop()}`;
       const { error } = await supabase.storage
         .from("pose-impossible")
         .upload(path, file, { upsert: true });
-      if (!error) {
-        const { data: signed } = await supabase.storage
-          .from("pose-impossible")
-          .createSignedUrl(path, 60 * 60 * 24 * 7);
-        if (signed) photoUrls.push(signed.signedUrl);
-      }
+      if (!error) photoPaths.push(path);
     }
 
     await supabase
@@ -132,7 +128,7 @@ export function useProviderDashboard() {
       .update({
         status: "impossible_pending",
         impossible_reason: reason,
-        impossible_photos: photoUrls,
+        impossible_photos: photoPaths,
         impossible_at: new Date().toISOString(),
       })
       .eq("id", quoteId);

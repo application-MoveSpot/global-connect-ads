@@ -130,24 +130,20 @@ export function InstallationJobsPanel() {
     if (!impossibleModal.jobId || !impossibleReason.trim()) return;
     setImpossibleLoading(true);
     try {
-      const photoUrls: string[] = [];
+      // Seul le chemin du fichier est transmis : aucun lien longue durée n'est créé ni stocké.
+      const photoPaths: string[] = [];
       for (const file of impossiblePhotos) {
         const path = `impossible/${impossibleModal.jobId}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const { error: upErr } = await supabase.storage
           .from("pose-impossible")
           .upload(path, file, { upsert: true });
-        if (!upErr) {
-          const { data: signed } = await supabase.storage
-            .from("pose-impossible")
-            .createSignedUrl(path, 60 * 60 * 24 * 7);
-          if (signed?.signedUrl) photoUrls.push(signed.signedUrl);
-        }
+        if (!upErr) photoPaths.push(path);
       }
       await doReportImpossible({
         data: {
           campaignRequestId: impossibleModal.jobId,
           reason: impossibleReason.trim(),
-          photoUrls,
+          photoPaths,
         },
       });
       toast.success(t("install_jobs.impossible_reported"));
