@@ -53,6 +53,23 @@ export const Route = createFileRoute("/api/public/cinetpay/webhook")({
             return new Response("Missing user_id or amount in metadata", { status: 422 });
           }
 
+          // Metadata must never credit more than the amount confirmed by CinetPay.
+          const verifiedEurCents = Math.round((tx.amount / 655.957) * 100);
+          const tolerance = 2; // EUR cents, for rounding differences only.
+          if (
+            tx.currency.toLowerCase() !== "xof" ||
+            !Number.isFinite(tx.amount) || tx.amount <= 0 ||
+            !Number.isSafeInteger(verifiedEurCents) || verifiedEurCents <= 0 ||
+            !Number.isSafeInteger(amountEurCents) || amountEurCents <= 0 ||
+            Math.abs(amountEurCents - verifiedEurCents) > tolerance
+          ) {
+            captureServerException(
+              new Error(`Amount mismatch: credited=${amountEurCents} verified=${verifiedEurCents}`),
+              { category: "payment", extra: { transactionId } },
+            );
+            return new Response("Amount mismatch", { status: 422 });
+          }
+
           // Credit wallet in EUR cents
           const { error: rpcError } = await supabaseAdmin.rpc("apply_wallet_transaction", {
             p_user_id: userId,
