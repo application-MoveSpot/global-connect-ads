@@ -1731,3 +1731,48 @@ export const adminSendBriefRelance = createServerFn({ method: "POST" })
 
     return { ok: true };
   });
+
+// ============ Onglet Prestataires ============
+export const adminSetProviderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .inputValidator((d) =>
+    z
+      .object({
+        userId: z.string().uuid(),
+        status: z.enum(["pending", "approved", "rejected", "suspended"]),
+        adminNotes: z.string().max(500).nullable(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: isAdminRole } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!isAdminRole) throw new Error("Accès réservé aux administrateurs");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("provider_profiles")
+      .update({ status: data.status, admin_notes: data.adminNotes })
+      .eq("user_id", data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminListProviders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async ({ context }) => {
+    const { data: isAdminRole } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!isAdminRole) throw new Error("Accès réservé aux administrateurs");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("provider_profiles")
+      .select(
+        "user_id, company, siret, full_name, email, phone, website, description, coverage_areas, portfolio_urls, pricing_info, status, admin_notes, services, created_at, kbis_url, rc_pro_url, rc_pro_expiry, rib_url, id_doc_url, docs_ai_status, docs_ai_report",
+      )
+      .order("created_at", { ascending: false });
+    return data ?? [];
+  });
