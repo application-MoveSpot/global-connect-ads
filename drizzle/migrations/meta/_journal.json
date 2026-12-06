@@ -288,6 +288,13 @@
       "when": 1796578892793,
       "tag": "0040_security_protect_commercial_and_provider_payout_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796580320968,
+      "tag": "0041_protect_driver_account_binding",
+      "breakpoints": true
     }
   ]
 }
