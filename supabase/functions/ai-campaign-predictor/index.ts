@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -101,8 +102,8 @@ Retourne UNIQUEMENT un objet JSON :
         {
           role: "user",
           content: `Paramètres de la campagne :
-- Secteur: ${input.sector}
-- Ville: ${input.city}
+- Secteur: ${sanitizePII(input.sector ?? "")}
+- Ville: ${sanitizePII(input.city ?? "")}
 - Période: ${input.start_date} → ${endDate.toISOString().slice(0, 10)} (${input.duration_days} jours)
 - Budget total: ${input.budget}€
 - Zone: ${input.zone_type ?? "mixed"}

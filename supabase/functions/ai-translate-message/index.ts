@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -123,7 +124,7 @@ Retourne UNIQUEMENT un objet JSON: {"translation":"...","detected_lang":"fr|en|a
       messages: [
         {
           role: "user",
-          content: `Traduis en ${langLabels[target_lang] ?? target_lang}:\n\n"${message_text}"`,
+          content: `Traduis en ${langLabels[target_lang] ?? target_lang}:\n\n"${sanitizePII(message_text)}"`,
         },
       ],
     });

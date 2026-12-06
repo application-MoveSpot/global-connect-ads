@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -295,7 +296,7 @@ Deno.serve(async (req: Request) => {
       messages: [
         {
           role: "user",
-          content: userContext,
+          content: sanitizePII(userContext),
         },
       ],
     });

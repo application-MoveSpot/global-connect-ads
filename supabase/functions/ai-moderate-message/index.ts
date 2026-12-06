@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -84,7 +85,7 @@ Analyse le message et retourne UNIQUEMENT un objet JSON:
         },
       ],
       messages: [
-        { role: "user", content: `Modère ce message: "${content}"` },
+        { role: "user", content: `Modère ce message: "${sanitizePII(content)}"` },
       ],
     });
 

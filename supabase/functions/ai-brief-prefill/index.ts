@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -69,7 +70,7 @@ Deno.serve(async (req: Request) => {
       model: "claude-haiku-5-5",
       max_tokens: 512,
       system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: prompt.trim() }],
+      messages: [{ role: "user", content: sanitizePII(prompt.trim()) }],
     });
 
     const rawText = (message.content[0] as { type: string; text: string }).text.trim();
