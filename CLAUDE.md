@@ -110,6 +110,19 @@ src/
 Toujours développer sur la branche assignée par la session (format `claude/<feature>-<id>`).
 Ne jamais pusher directement sur `main`.
 
+## Workflow GitHub obligatoire
+
+**Tous les changements de code passent par GitHub**, sans exception :
+
+1. Éditer les fichiers localement dans la session Claude Code
+2. Commiter sur la branche de session (`claude/<feature>-<id>`)
+3. Pusher sur GitHub (`git push -u origin <branche>`)
+4. Créer une PR vers `main` si besoin de review/deploy
+
+**Ne jamais utiliser l'agent Lovable pour modifier du code** (send_message avec instructions de code).
+Lovable = lecture de code, inspection, déploiement uniquement.
+Les migrations Supabase sont aussi commitées localement puis appliquées via `mcp__Supabase__apply_migration`.
+
 ---
 
 ## Conventions Claude Code — sessions IA
