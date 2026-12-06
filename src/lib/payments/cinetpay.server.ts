@@ -127,6 +127,20 @@ export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
       ...(data.campaignBriefId ? { campaign_brief_id: data.campaignBriefId } : {}),
     });
 
+    // Record the top-up before the provider is called: the payment notification is
+    // only processed for a transaction this server created, for this account.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: intentError } = await supabaseAdmin.from("cinetpay_topup_intents").insert({
+      transaction_id: transactionId,
+      user_id: userId,
+      amount_xof: amountXof,
+      amount_eur_cents: amountEurCents,
+    });
+    if (intentError) {
+      captureServerException(new Error(intentError.message), { category: "payment", userId });
+      return { error: "Erreur lors de l'initialisation du paiement mobile." };
+    }
+
     try {
       const res = await fetch(CINETPAY_API_URL, {
         method: "POST",

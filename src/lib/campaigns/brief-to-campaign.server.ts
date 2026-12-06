@@ -85,6 +85,9 @@ export const acceptBriefProposal = createServerFn({ method: "POST" })
         .eq("vehicle_id", proposal.vehicle_id)
         .eq("start_date", brief.start_date)
         .eq("end_date", brief.end_date)
+        // Uniquement la campagne de cet annonceur pour ce brief, jamais celle d'un autre.
+        .eq("user_id", userId)
+        .eq("spot_id", data.briefId)
         .maybeSingle();
       if (existing) {
         const cr = existing as { id: string; payment_status: string };

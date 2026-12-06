@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { knownContextValue } from "./visual-validation-context";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRateLimit } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
@@ -152,12 +153,13 @@ export const validateInstallationPhotos = createServerFn({ method: "POST" })
       hayon_vitre_arriere: "hayon ou vitre arrière (adhésif micro-perforé)",
       capot: "capot avant",
     };
-    const adFmt = data.context?.ad_format;
-    const empl = data.context?.emplacement_support;
+    // Seules les valeurs connues atteignent le modèle : un texte libre est ignoré.
+    const adFmt = knownContextValue(data.context?.ad_format, adFormatLabels);
+    const empl = knownContextValue(data.context?.emplacement_support, emplacementLabels);
     const placementContext = [
-      adFmt ? `Format commandé : ${adFormatLabels[adFmt] ?? adFmt}.` : "",
+      adFmt ? `Format commandé : ${adFormatLabels[adFmt]}.` : "",
       empl
-        ? `Emplacement commandé : ${emplacementLabels[empl] ?? empl}. Vérifie EXPLICITEMENT que le vinyle est posé à cet endroit précis et non ailleurs. Si l'adhésif est visible sur un autre panneau, signale un écart d'emplacement.`
+        ? `Emplacement commandé : ${emplacementLabels[empl]}. Vérifie EXPLICITEMENT que le vinyle est posé à cet endroit précis et non ailleurs. Si l'adhésif est visible sur un autre panneau, signale un écart d'emplacement.`
         : "",
     ]
       .filter(Boolean)
@@ -173,7 +175,7 @@ Vérifie :
 2. Pas de bulles d'air, décollements, plis majeurs
 3. Le visuel publicitaire est lisible
 4. Le véhicule entier est dans le champ
-${empl ? `5. L'adhésif est bien sur l'emplacement commandé (${emplacementLabels[empl] ?? empl}) — signale tout écart d'emplacement dans la note.` : ""}
+${empl ? `5. L'adhésif est bien sur l'emplacement commandé (${emplacementLabels[empl]}) — signale tout écart d'emplacement dans la note.` : ""}
 
 Réponds UNIQUEMENT en JSON strict :
 { "ok": true, "note": "Pose correcte, sticker bien positionné." }

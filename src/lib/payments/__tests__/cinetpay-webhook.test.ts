@@ -6,14 +6,18 @@ import ts from "typescript";
 type Transaction = { status: string; amount: number; currency: string; customData: string | null };
 
 // Exercise the real POST handler without any live payment or wallet writes.
-function webhookHarness(tx: Transaction, duplicate = false) {
+function webhookHarness(tx: Transaction, duplicate = false, known = true) {
   const credits: Record<string, unknown>[] = [];
   const errors: unknown[] = [];
   let checks = 0;
-  const query = {
-    select: () => query,
-    eq: () => query,
-    maybeSingle: async () => ({ data: duplicate ? { id: "existing" } : null }),
+  const tableQuery = (data: unknown) => {
+    const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data }) };
+    return query;
+  };
+  // The checkout recorded this transaction for test-user and 5000 XOF.
+  const tables: Record<string, unknown> = {
+    cinetpay_topup_intents: known ? { user_id: "test-user", amount_xof: 5000 } : null,
+    wallet_transactions: duplicate ? { id: "existing" } : null,
   };
   const dependencies: Record<string, unknown> = {
     "@tanstack/react-router": { createFileRoute: () => (options: unknown) => options },
@@ -23,7 +27,7 @@ function webhookHarness(tx: Transaction, duplicate = false) {
     "@/lib/sentry.server": { captureServerException: (error: unknown) => errors.push(error) },
     "@/integrations/supabase/client.server": {
       supabaseAdmin: {
-        from: () => query,
+        from: (table: string) => tableQuery(tables[table]),
         rpc: async (_name: string, args: Record<string, unknown>) => {
           credits.push(args);
           return { error: null };
@@ -115,6 +119,27 @@ describe("CinetPay verified wallet credit", () => {
       assert.equal((await harness.run()).status, 422);
       assert.equal(harness.credits.length, 0);
     }
+  });
+
+  it("ignores transactions the checkout never created, without asking the provider", async () => {
+    const harness = webhookHarness(transaction(762), false, false);
+    assert.equal((await harness.run()).status, 404);
+    assert.equal(harness.checks(), 0);
+    assert.equal(harness.credits.length, 0);
+  });
+
+  it("refuses to credit an account other than the one that started the top-up", async () => {
+    const tx = { ...transaction(762), customData: JSON.stringify({ user_id: "someone-else", amount_eur_cents: 762 }) };
+    const harness = webhookHarness(tx);
+    assert.equal((await harness.run()).status, 422);
+    assert.equal(harness.credits.length, 0);
+  });
+
+  it("refuses a charged amount different from the one chosen at checkout", async () => {
+    const tx = { ...transaction(1524), amount: 10000 };
+    const harness = webhookHarness(tx);
+    assert.equal((await harness.run()).status, 422);
+    assert.equal(harness.credits.length, 0);
   });
 
   it("keeps unaccepted payments and duplicate callbacks from crediting", async () => {

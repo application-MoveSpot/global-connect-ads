@@ -850,6 +850,31 @@ export type Database = {
           },
         ]
       }
+      cinetpay_topup_intents: {
+        Row: {
+          amount_eur_cents: number
+          amount_xof: number
+          created_at: string
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_eur_cents: number
+          amount_xof: number
+          created_at?: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          amount_eur_cents?: number
+          amount_xof?: number
+          created_at?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       commercial_profiles: {
         Row: {
           active: boolean

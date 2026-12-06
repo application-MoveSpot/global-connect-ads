@@ -68,6 +68,22 @@ Deno.serve(async (req: Request) => {
     return json({ error: "campaign_id and owner_user_id are required" }, 422);
   }
 
+  // ── Le destinataire doit être le propriétaire du véhicule de la campagne ──
+  const { data: payoutCampaign } = await admin
+    .from("campaign_requests")
+    .select("vehicle_id")
+    .eq("id", campaign_id)
+    .maybeSingle();
+  const { data: payoutVehicle } = payoutCampaign?.vehicle_id
+    ? await admin.from("vehicles").select("owner_id").eq("id", payoutCampaign.vehicle_id).maybeSingle()
+    : { data: null };
+  const { data: payoutOwner } = payoutVehicle?.owner_id
+    ? await admin.from("owner_profiles").select("user_id").eq("id", payoutVehicle.owner_id).maybeSingle()
+    : { data: null };
+  if (!payoutOwner || payoutOwner.user_id !== owner_user_id) {
+    return json({ error: "owner_user_id does not own this campaign's vehicle" }, 403);
+  }
+
   // ── Idempotence : déjà traité ? ───────────────────────────────────────────
   const { data: existingTx } = await admin
     .from("wallet_transactions")

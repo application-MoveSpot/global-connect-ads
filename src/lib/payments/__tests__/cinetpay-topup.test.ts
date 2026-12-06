@@ -11,6 +11,7 @@ function checkoutHarness() {
   let status = 200;
   let databaseCalls = 0;
   const payments: Record<string, unknown>[] = [];
+  const intents: Record<string, unknown>[] = [];
   type Input = { amountXof?: unknown; returnUrl: string };
   type Result = { error: string } | { payment_url: string; transaction_id: string };
   type Context = { userId: string; supabase: unknown };
@@ -31,6 +32,13 @@ function checkoutHarness() {
     "@/lib/security/safe-return-url": { safeReturnUrl: (url: string) => url },
     "@/lib/sentry.server": { captureServerException: () => {} },
     "./cinetpay-topup-amount": { resolveCinetPayTopupAmount },
+    "@/integrations/supabase/client.server": {
+      supabaseAdmin: {
+        from: () => ({
+          insert: async (row: Record<string, unknown>) => { intents.push(row); return { error: null }; },
+        }),
+      },
+    },
     zod: { z },
   };
   const source = readFileSync(new URL("../cinetpay.server.ts", import.meta.url), "utf8");
@@ -72,6 +80,7 @@ function checkoutHarness() {
     status: () => status,
     databaseCalls: () => databaseCalls,
     payments,
+    intents,
   };
 }
 
@@ -86,6 +95,11 @@ describe("CinetPay top-up server amount policy", () => {
       const payment = harness.payments[0];
       assert.ok(payment);
       assert.equal(payment["amount"], amount);
+      // The top-up is recorded for this account before the provider is called.
+      assert.equal(harness.intents.length, 1);
+      assert.equal(harness.intents[0]?.["transaction_id"], payment["transaction_id"]);
+      assert.equal(harness.intents[0]?.["user_id"], "00000000-0000-4000-8000-000000000001");
+      assert.equal(harness.intents[0]?.["amount_xof"], amount);
       const metadata = JSON.parse(String(payment["metadata"])) as Record<string, unknown>;
       assert.equal(metadata["amount_xof"], amount);
       assert.equal(metadata["amount_eur_cents"], Math.round(amount / 655.957 * 100));
@@ -99,6 +113,7 @@ describe("CinetPay top-up server amount policy", () => {
       assert.ok("error" in result);
       assert.equal(harness.status(), 400, `invalid amount: ${String(amount)}`);
       assert.equal(harness.databaseCalls(), 0);
+      assert.equal(harness.intents.length, 0);
       assert.equal(harness.payments.length, 0);
     }
   });
