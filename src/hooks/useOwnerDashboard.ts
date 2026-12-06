@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
@@ -66,6 +66,7 @@ export function useOwnerDashboard() {
   const [vehicles, setVehicles] = useState<OwnerVehicle[]>([]);
   const [requests, setRequests] = useState<OwnerRequest[]>([]);
   const callRespondToCampaign = useServerFn(respondToCampaignRequest);
+  const vehicleIdsRef = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     const session = await getOrRefreshSession();
@@ -93,6 +94,7 @@ export function useOwnerDashboard() {
     if (vErr) throw new Error(vErr.message);
     // Les demandes sont limitées aux véhicules de ce propriétaire, en plus des règles d'accès.
     const vehicleIds = (v ?? []).map((vehicle) => vehicle.id);
+    vehicleIdsRef.current = new Set(vehicleIds);
     let r: OwnerRequest[] = [];
     if (vehicleIds.length > 0) {
       const { data: reqs, error: rErr } = await supabase
@@ -136,7 +138,13 @@ export function useOwnerDashboard() {
         "postgres_changes",
         { event: "*", schema: "public", table: "campaign_requests" },
         (payload) => {
-          if ((payload as { eventType?: string }).eventType === "INSERT") {
+          const eventType = (payload as { eventType?: string }).eventType;
+          // Une demande qui ne concerne pas un véhicule de ce propriétaire est ignorée.
+          if (eventType !== "DELETE") {
+            const vehicleId = (payload.new as Record<string, unknown>).vehicle_id;
+            if (typeof vehicleId !== "string" || !vehicleIdsRef.current.has(vehicleId)) return;
+          }
+          if (eventType === "INSERT") {
             const company = (payload.new as Record<string, unknown>).company as string | undefined;
             pushNotification(
               t("owner.new_campaign_notif"),

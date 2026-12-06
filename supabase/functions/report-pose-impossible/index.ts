@@ -124,6 +124,18 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Forbidden: you are not assigned to this mission" }, 403);
   }
 
+  // ── Photos : uniquement celles du poseur pour cette mission, sans lien signé ──
+  const ownFolder = `${user.id}/${mission_id}/`;
+  for (const p of photo_paths) {
+    if (
+      !p || typeof p.path !== "string" || p.path.includes("..") ||
+      !p.path.startsWith(ownFolder) || p.path.length <= ownFolder.length
+    ) {
+      return json({ error: "photo_paths must be your own files for this mission" }, 422);
+    }
+  }
+  const safePhotoPaths = photo_paths.map((p) => ({ path: p.path, url: null as string | null }));
+
   // ── 24h time-lock ─────────────────────────────────────────────────────────
   if (mission.scheduled_date) {
     const scheduledDay = new Date(mission.scheduled_date as string);
@@ -197,7 +209,7 @@ Deno.serve(async (req: Request) => {
     payload: {
       mission_id,
       fault_cause,
-      photo_paths,
+      photo_paths: safePhotoPaths,
       reason:      reason.trim(),
       reported_at: now,
     },
@@ -234,7 +246,7 @@ Deno.serve(async (req: Request) => {
     // 3. Owner warning email via pgmq
     const { data: { user: ownerAuth } } = await admin.auth.admin.getUserById(ownerUserId);
     if (ownerAuth?.email) {
-      const photoList = photo_paths
+      const photoList = safePhotoPaths
         .filter((p) => typeof p.url === "string" && /^https:\/\//i.test(p.url))
         .map((p, i) => `• Photo ${i + 1} : ${esc(p.url)}`)
         .join("<br/>");

@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data: signed, error: signErr } = await admin.storage
       .from("installation-validations")
-      .createSignedUrl(photo.storage_path, 60 * 60 * 24 * 7);
+      .createSignedUrl(photo.storage_path, 60 * 60 * 2);
     if (signErr || !signed?.signedUrl) {
       return json({ error: "Photo not found in storage" }, 422);
     }
@@ -174,7 +174,8 @@ Deno.serve(async (req: Request) => {
     mission_id,
     proof_type: p.proof_type,
     storage_path: p.storage_path,
-    storage_url: p.storage_url ?? null,
+    // Seul le chemin est enregistré : le lien est recréé à l'affichage (2 h au plus).
+    storage_url: null,
     uploaded_by: user.id,
   }));
 

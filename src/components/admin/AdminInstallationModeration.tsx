@@ -7,6 +7,7 @@
  */
 
 import { useState } from "react";
+import { useSignedProofUrls } from "@/hooks/useSignedProofUrls";
 import {
   CheckCircle2,
   XCircle,
@@ -180,6 +181,7 @@ function MissionCard({
   const proofsByType = Object.fromEntries(
     (mission.mission_proofs ?? []).map((p) => [p.proof_type, p]),
   );
+  const proofUrls = useSignedProofUrls(mission.mission_proofs);
 
   const submittedAt = mission.validation_submitted_at
     ? new Date(mission.validation_submitted_at).toLocaleString("fr-FR", {
@@ -257,7 +259,7 @@ function MissionCard({
         <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
           {PROOF_ORDER.map((type) => {
             const proof = proofsByType[type];
-            const url = proof?.storage_url ?? null;
+            const url = (proof && proofUrls[proof.id]) || null;
 
             return (
               <div key={type} className="flex flex-col gap-1">

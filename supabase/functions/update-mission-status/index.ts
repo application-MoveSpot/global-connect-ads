@@ -233,7 +233,7 @@ Deno.serve(async (req: Request) => {
         mission_id:   mission_id,
         proof_type:   p.type,
         storage_path: p.path,
-        storage_url:  p.url ?? null,
+        storage_url:  null, // jamais de lien signé en base : recréé à l'affichage
         uploaded_by:  user.id,
       }));
 
