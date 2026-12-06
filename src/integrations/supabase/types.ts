@@ -4382,6 +4382,8 @@ export type Database = {
           auto_insurance_verified: boolean
           auto_insurance_verified_at: string | null
           auto_insurance_verified_by: string | null
+          brand: string | null
+          color: string | null
           condition: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone: Json | null
           created_at: string
@@ -4394,6 +4396,8 @@ export type Database = {
           last_lat: number | null
           last_lng: number | null
           last_position_at: string | null
+          license_plate: string | null
+          model: string | null
           name: string
           owner_id: string
           photos: string[] | null
@@ -4413,6 +4417,8 @@ export type Database = {
           auto_insurance_verified?: boolean
           auto_insurance_verified_at?: string | null
           auto_insurance_verified_by?: string | null
+          brand?: string | null
+          color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone?: Json | null
           created_at?: string
@@ -4425,6 +4431,8 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_position_at?: string | null
+          license_plate?: string | null
+          model?: string | null
           name: string
           owner_id: string
           photos?: string[] | null
@@ -4443,6 +4451,8 @@ export type Database = {
           auto_insurance_verified?: boolean
           auto_insurance_verified_at?: string | null
           auto_insurance_verified_by?: string | null
+          brand?: string | null
+          color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone?: Json | null
           created_at?: string
@@ -4455,6 +4465,8 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_position_at?: string | null
+          license_plate?: string | null
+          model?: string | null
           name?: string
           owner_id?: string
           photos?: string[] | null
@@ -5004,6 +5016,7 @@ export type Database = {
         | "tutuk"
         | "sac_a_dos_lcd"
         | "sac_a_dos_affiche"
+        | "camion_led"
     }
     CompositeTypes: {
       [_ in never]: never
