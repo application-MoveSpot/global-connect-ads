@@ -1,10 +1,31 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { z } from "npm:zod@3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const PredictorOutputSchema = z.object({
+  impressions_estimate: z.object({
+    low: z.number().nonnegative(),
+    mid: z.number().nonnegative(),
+    high: z.number().nonnegative(),
+  }),
+  cpm_estimate: z.number().nonnegative(),
+  engagement_rate: z.number().min(0).max(100),
+  roi_score: z.number().min(0).max(100),
+  confidence: z.number().min(0).max(100),
+  daily_breakdown: z.array(
+    z.object({ day: z.string(), impressions_ratio: z.number().nonnegative() }),
+  ),
+  key_factors: z.array(z.string()),
+  risk_flags: z.array(z.string()),
+  recommendation: z.enum(["GO", "ADJUST", "NO-GO"]),
+  recommendation_reason: z.string(),
+});
 
 type PredictorInput = {
   start_date: string;
@@ -101,8 +122,8 @@ Retourne UNIQUEMENT un objet JSON :
         {
           role: "user",
           content: `Paramètres de la campagne :
-- Secteur: ${input.sector}
-- Ville: ${input.city}
+- Secteur: ${sanitizePII(input.sector ?? "")}
+- Ville: ${sanitizePII(input.city ?? "")}
 - Période: ${input.start_date} → ${endDate.toISOString().slice(0, 10)} (${input.duration_days} jours)
 - Budget total: ${input.budget}€
 - Zone: ${input.zone_type ?? "mixed"}
@@ -122,7 +143,13 @@ Retourne UNIQUEMENT un objet JSON :
     const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("Parse error — no JSON in response");
 
-    return new Response(jsonMatch[0], {
+    const validated = PredictorOutputSchema.safeParse(JSON.parse(jsonMatch[0]));
+    if (!validated.success) {
+      console.error("[BLA] LLM output non conforme:", validated.error.issues);
+      throw new Error("LLM output non conforme au schéma PredictorOutput");
+    }
+
+    return new Response(JSON.stringify(validated.data), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

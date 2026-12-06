@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { z } from "npm:zod@3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -128,22 +130,25 @@ type RefundAnalysisInput = {
   refund_request_id: string;
 };
 
+const AnalysisResultSchema = z.object({
+  compliance_eligible: z.boolean(),
+  compliance_reason: z.string(),
+  extracted_facts: z.array(z.string()),
+  policy_violations: z.array(z.string()),
+  risk_score: z.enum(["low", "medium", "high"]).default("medium"),
+  risk_score_numeric: z.number().min(0).max(100).default(50),
+  risk_signals: z.array(z.string()),
+  tone_flags: z.array(z.string()),
+  decision: z
+    .enum(["auto_approved", "auto_rejected", "requires_human_review"])
+    .default("requires_human_review"),
+  decision_justification: z.string(),
+  suggested_admin_note: z.string(),
+});
+
 type ModerationDecision = "auto_approved" | "auto_rejected" | "requires_human_review";
 type RiskScore = "low" | "medium" | "high";
-
-type AnalysisResult = {
-  compliance_eligible: boolean;
-  compliance_reason: string;
-  extracted_facts: string[];
-  policy_violations: string[];
-  risk_score: RiskScore;
-  risk_score_numeric: number;
-  risk_signals: string[];
-  tone_flags: string[];
-  decision: ModerationDecision;
-  decision_justification: string;
-  suggested_admin_note: string;
-};
+type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -295,7 +300,7 @@ Deno.serve(async (req: Request) => {
       messages: [
         {
           role: "user",
-          content: userContext,
+          content: sanitizePII(userContext),
         },
       ],
     });
@@ -310,19 +315,15 @@ Deno.serve(async (req: Request) => {
     const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("No JSON object found in Claude response");
 
-    const analysis = JSON.parse(jsonMatch[0]) as AnalysisResult;
-
-    // ── Validation et normalisation des champs ────────────────────────────────
-    const validDecisions = new Set(["auto_approved", "auto_rejected", "requires_human_review"]);
-    const validRiskScores = new Set(["low", "medium", "high"]);
-
-    if (!validDecisions.has(analysis.decision)) {
-      analysis.decision = "requires_human_review";
+    const parsed = AnalysisResultSchema.safeParse(JSON.parse(jsonMatch[0]));
+    if (!parsed.success) {
+      console.error("[BLA] LLM output non conforme:", parsed.error.issues);
+      throw new Error("LLM output non conforme au schéma AnalysisResult");
     }
-    if (!validRiskScores.has(analysis.risk_score)) {
-      analysis.risk_score = "medium";
-    }
-    analysis.risk_score_numeric = Math.max(0, Math.min(100, Math.round(Number(analysis.risk_score_numeric) || 50)));
+    const analysis: AnalysisResult = {
+      ...parsed.data,
+      risk_score_numeric: Math.max(0, Math.min(100, Math.round(parsed.data.risk_score_numeric))),
+    };
 
     // Sécurité : montant > 500€ → jamais auto_approved
     if (refund.amount_cents && refund.amount_cents > 50000 && analysis.decision === "auto_approved") {

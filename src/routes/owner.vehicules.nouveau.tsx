@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link, useSearch } from "@tanstack/react-r
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { useServerFn } from "@tanstack/react-start";
 import { estimateVehicle } from "@/lib/fleet/vehicle-estimate.functions";
@@ -457,18 +458,7 @@ function NewVehiclePage() {
       const photoUrls = estimate?.uploaded_urls ?? (await uploadPhotos());
       const { error: insErr } = await supabase.from("vehicles").insert({
         owner_id: ownerId,
-        type: (type === "camion_led" ? "camion_boxled" : type) as
-          | "camion_boxled"
-          | "food_truck"
-          | "van"
-          | "taxi"
-          | "scooter"
-          | "velo_cargo"
-          | "velo_remorque"
-          | "triporteur"
-          | "tutuk"
-          | "voiture"
-          | "autre",
+        type: type as Database["public"]["Enums"]["vehicle_type"],
         condition,
         name,
         license_plate: licensePlate.trim().toUpperCase() || null,

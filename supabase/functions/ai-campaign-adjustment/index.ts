@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -101,7 +102,7 @@ Retourne UNIQUEMENT un objet JSON :
       messages: [
         {
           role: "user",
-          content: `Date d'analyse: ${analysis_date}
+          content: sanitizePII(`Date d'analyse: ${analysis_date}
 Campagnes actives et planifiées (${campaigns.length}):
 ${calendar}`,
         },

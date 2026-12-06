@@ -2577,6 +2577,9 @@ export type Database = {
           format_publicitaire: string | null
           id: string
           km_per_day: number | null
+          last_lat: number | null
+          last_lng: number | null
+          last_position_at: string | null
           license_plate: string | null
           model: string | null
           name: string
@@ -2608,6 +2611,9 @@ export type Database = {
           format_publicitaire?: string | null
           id?: string
           km_per_day?: number | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_position_at?: string | null
           license_plate?: string | null
           model?: string | null
           name: string
@@ -2638,6 +2644,9 @@ export type Database = {
           format_publicitaire?: string | null
           id?: string
           km_per_day?: number | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_position_at?: string | null
           license_plate?: string | null
           model?: string | null
           name?: string
@@ -2965,6 +2974,7 @@ export type Database = {
         | "tutuk"
         | "sac_a_dos_lcd"
         | "sac_a_dos_affiche"
+        | "camion_led"
         | "camion_boxled"
     }
     CompositeTypes: {

@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -132,7 +133,7 @@ Retourne UNIQUEMENT un objet JSON: {"summary":"...","status":"negotiating|agreed
       messages: [
         {
           role: "user",
-          content: `Résume cette conversation de négociation (${msgList.length} messages) :\n\n${transcript}`,
+          content: `Résume cette conversation de négociation (${msgList.length} messages) :\n\n${sanitizePII(transcript)}`,
         },
       ],
     });

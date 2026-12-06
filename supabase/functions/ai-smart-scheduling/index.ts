@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sanitizePII } from "../_shared/sanitize.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 const corsHeaders = {
@@ -99,7 +100,7 @@ Analyse les données historiques et retourne UNIQUEMENT un objet JSON :
       messages: [
         {
           role: "user",
-          content: `Secteur: ${input.sector}
+          content: `Secteur: ${sanitizePII(input.sector ?? "")}
 Range d'analyse: ${input.range_start} → ${input.range_end}
 Budget indicatif: ${input.budget_hint ? `${input.budget_hint}€` : "non précisé"}
 
