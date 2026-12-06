@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3";
 
 // Supabase auto-injects SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY into all edge functions.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -511,13 +512,23 @@ Deno.serve(async (req: Request) => {
                 choices?: Array<{ message?: { content?: string } }>;
               };
               const raw = json.choices?.[0]?.message?.content ?? "{}";
-              let parsed: { score_risque?: number; verdict?: string } = {};
+              const ModerationSchema = z.object({
+                score_risque: z.number().min(0).max(100).default(0),
+                verdict: z.enum(["safe", "suspect", "blocked"]).default("safe"),
+              });
+              let score = 0;
               try {
-                parsed = JSON.parse(raw.replace(/```json\n?|\n?```/g, ""));
+                const result = ModerationSchema.safeParse(
+                  JSON.parse(raw.replace(/```json\n?|\n?```/g, "")),
+                );
+                if (!result.success) {
+                  console.error("[BLA] LLM output non conforme:", result.error.issues);
+                } else {
+                  score = result.data.score_risque;
+                }
               } catch {
-                /* ignore */
+                /* ignore malformed JSON */
               }
-              const score = Number(parsed.score_risque ?? 0);
               if (score >= 50) {
                 modStats.suspects++;
                 for (const admin of (admins ?? []) as Array<{ user_id: string }>) {
