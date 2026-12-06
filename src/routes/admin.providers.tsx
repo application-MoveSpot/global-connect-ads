@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
+import { adminListProviders, adminSetProviderStatus } from "@/lib/admin.functions";
 import { AppHeader } from "@/components/app/AppHeader";
 import { providerServiceLabel } from "@/lib/providers/provider-services";
 import { StatusHistory } from "@/components/shared/StatusHistory";
@@ -98,8 +99,8 @@ function AdminProvidersPage() {
       return;
     }
     setAuthed(true);
-    const [{ data }, { data: reports }, { data: installs }] = await Promise.all([
-      supabase.from("provider_profiles").select("user_id, company, siret, full_name, email, phone, website, description, coverage_areas, portfolio_urls, pricing_info, status, admin_notes, services, created_at, kbis_url, rc_pro_url, rc_pro_expiry, rib_url, id_doc_url, docs_ai_status, docs_ai_report").order("created_at", { ascending: false }),
+    const [providers, { data: reports }, { data: installs }] = await Promise.all([
+      adminListProviders(),
       supabase
         .from("service_quotes")
         .select(
@@ -115,9 +116,9 @@ function AdminProvidersPage() {
         .eq("installation_status", "impossible")
         .order("installation_impossible_at", { ascending: true }),
     ]);
-    setProviders((data as Provider[]) ?? []);
+    setProviders((providers as Provider[]) ?? []);
     setImpossibleReports((reports as ImpossibleReport[]) ?? []);
-    setImpossibleInstalls((installs as ImpossibleInstall[]) ?? []);
+    setImpossibleInstalls((installs as unknown as ImpossibleInstall[]) ?? []);
     setLoading(false);
   }, [navigate]);
 
@@ -146,7 +147,7 @@ function AdminProvidersPage() {
   const setStatus = async (userId: string, status: string) => {
     const notes =
       status === "rejected" || status === "suspended"
-        ? (prompt(
+        ? (window.prompt(
             t(
               status === "rejected"
                 ? "admin.providers.reject_reason"
@@ -154,10 +155,13 @@ function AdminProvidersPage() {
             ),
           ) ?? "")
         : null;
-    await supabase
-      .from("provider_profiles")
-      .update({ status, admin_notes: notes })
-      .eq("user_id", userId);
+    await adminSetProviderStatus({
+      data: {
+        userId,
+        status: status as "pending" | "approved" | "rejected" | "suspended",
+        adminNotes: notes,
+      },
+    });
     await load();
   };
 
