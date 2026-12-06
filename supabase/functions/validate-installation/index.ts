@@ -24,7 +24,14 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { singleRelation } from "../../../src/lib/data/postgrest-relation.ts";
+// Inlined from src/lib/data/postgrest-relation.ts: a deployed function can only
+// bundle files that live inside supabase/functions.
+function singleRelation<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) {
+    return value.length === 1 ? value[0] ?? null : null;
+  }
+  return value ?? null;
+}
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -146,12 +153,29 @@ Deno.serve(async (req: Request) => {
 
   const now = new Date().toISOString();
 
+  // Une preuve n'est acceptée que si elle se trouve dans le dossier du poseur pour
+  // cette mission ; le lien est créé ici, jamais repris de la requête.
+  const ownFolder = `${user.id}/${mission_id}/`;
+  for (const photo of photos) {
+    if (!photo.storage_path.startsWith(ownFolder)) {
+      return json({ error: "storage_path must be one of your own files for this mission" }, 422);
+    }
+    const { data: signed, error: signErr } = await admin.storage
+      .from("installation-validations")
+      .createSignedUrl(photo.storage_path, 60 * 60 * 2);
+    if (signErr || !signed?.signedUrl) {
+      return json({ error: "Photo not found in storage" }, 422);
+    }
+    photo.storage_url = signed.signedUrl;
+  }
+
   // ── Insert mission_proofs ─────────────────────────────────────────────────
   const proofRows = photos.map((p) => ({
     mission_id,
     proof_type: p.proof_type,
     storage_path: p.storage_path,
-    storage_url: p.storage_url ?? null,
+    // Seul le chemin est enregistré : le lien est recréé à l'affichage (2 h au plus).
+    storage_url: null,
     uploaded_by: user.id,
   }));
 

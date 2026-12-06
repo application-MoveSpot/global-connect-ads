@@ -1,3 +1,4 @@
+import { imageExtension, sniffImageMime } from "@/lib/security/image-sniff";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -23,7 +24,10 @@ export const scheduleControlPhoto = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
 
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin: _sa } = await import("@/integrations/supabase/client.server");
@@ -173,18 +177,16 @@ export const submitControlPhoto = createServerFn({ method: "POST" })
     }
 
     // Upload de la photo
-    const ext =
-      data.photoMimeType === "image/png"
-        ? "png"
-        : data.photoMimeType === "image/webp"
-          ? "webp"
-          : "jpg";
+    // Le type du fichier est lu dans ses octets, jamais dans la déclaration de l'appelant.
+    const buf = Buffer.from(data.photo, "base64");
+    const realMime = sniffImageMime(buf);
+    if (!realMime) throw new Error("Le fichier envoyé n'est pas une image JPEG, PNG ou WebP.");
+    const ext = imageExtension(realMime);
     const ts = now.toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const path = `${req.vehicle_id}/${ts}.${ext}`;
-    const buf = Buffer.from(data.photo, "base64");
     const { error: upErr } = await supabaseAdmin.storage
       .from("control-photos")
-      .upload(path, buf, { contentType: data.photoMimeType, upsert: false });
+      .upload(path, buf, { contentType: realMime, upsert: false });
     if (upErr) throw new Error(`Erreur upload : ${upErr.message}`);
 
     // Analyse des anomalies GPS
@@ -226,7 +228,10 @@ export const adminReviewControlPhoto = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin: _sa } = await import("@/integrations/supabase/client.server");
@@ -266,7 +271,10 @@ export const adminListControlPhotoRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
-    const { data: adminRow } = await supabase.from("admin_profiles").select("id").maybeSingle();
+    const { data: adminRow } = await supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!adminRow) throw new Error("Accès refusé.");
 
     const { supabaseAdmin: _sa } = await import("@/integrations/supabase/client.server");
@@ -326,12 +334,16 @@ export const getControlPhotoUrl = createServerFn({ method: "POST" })
     // Vérifie l'accès : admin ou propriétaire de la campagne
     const { data: req } = await supabaseAdmin
       .from("control_photo_requests")
-      .select("photo_path, campaign_request_id")
+      .select("photo_path, campaign_request_id, vehicle_id")
       .eq("id", data.requestId)
       .maybeSingle();
     if (!req?.photo_path) return { url: null };
+    // La photo doit se trouver dans le dossier du véhicule de la demande.
+    if (!req.vehicle_id || !String(req.photo_path).startsWith(`${req.vehicle_id}/`)) {
+      return { url: null };
+    }
 
-    const isAdmin = !!(await supabase.from("admin_profiles").select("id").maybeSingle()).data;
+    const isAdmin = !!(await supabase.rpc("has_role", { _user_id: userId, _role: "admin" })).data;
     if (!isAdmin) {
       const { data: cr } = await supabase
         .from("campaign_requests")
@@ -344,7 +356,7 @@ export const getControlPhotoUrl = createServerFn({ method: "POST" })
 
     const { data: signed } = await supabaseAdmin.storage
       .from("control-photos")
-      .createSignedUrl(req.photo_path, 3600);
+      .createSignedUrl(req.photo_path, 300);
     return { url: signed?.signedUrl ?? null };
   });
 

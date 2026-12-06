@@ -9,7 +9,6 @@ import { MapPin, Play, Square, Wifi, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { useTranslation } from "react-i18next";
-import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
 
 export const Route = createFileRoute("/provider/tracking")({
@@ -188,10 +187,6 @@ function ProviderTrackingPage() {
   return (
     <div className="min-h-screen bg-background p-4">
       <div className="mx-auto max-w-md space-y-4">
-        <div className="mb-2">
-          <LogoLink />
-        </div>
-
         <div className="flex items-center justify-between">
           <Link to="/provider" className="text-sm text-muted-foreground hover:text-foreground">
             ← {t("provider.tracking.back")}

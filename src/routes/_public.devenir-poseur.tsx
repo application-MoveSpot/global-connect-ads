@@ -95,8 +95,8 @@ function DevenirPoseur() {
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/90 to-background/30" />
         <div className="max-w-6xl mx-auto px-6 pt-20 pb-20 md:pt-28 md:pb-28">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-card/60 backdrop-blur px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary mb-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="mx-auto inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-primary/40 bg-card/60 backdrop-blur px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary mb-6">
               Poseur / Atelier covering &amp; signalétique
             </div>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
@@ -109,7 +109,7 @@ function DevenirPoseur() {
               véhicules et poseurs. <strong className="text-foreground">Zéro démarchage</strong> de
               votre côté : vos missions viennent des campagnes réservées par les annonceurs.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 to="/provider/inscription"
                 className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
@@ -133,10 +133,10 @@ function DevenirPoseur() {
 
       {/* Protocole de validation */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
+        <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           Protocole de la plateforme
         </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-10">
+        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-10">
           Trois garanties, pour chaque pose
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
@@ -152,7 +152,7 @@ function DevenirPoseur() {
 
       {/* Étapes */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-10">Comment ça marche</h2>
+        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-10">Comment ça marche</h2>
         <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {STEPS.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-border bg-card p-6">
@@ -166,13 +166,13 @@ function DevenirPoseur() {
 
       {/* Plans */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
+        <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           Abonnement prestataire
         </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-3">
+        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-3">
           {PROVIDER_TRIAL_DAYS} jours d'essai gratuit, puis un plan au choix
         </h2>
-        <p className="text-muted-foreground mb-10 max-w-2xl">
+        <p className="mx-auto text-center text-muted-foreground mb-10 max-w-2xl">
           L'abonnement rend votre atelier visible dans l'annuaire des prestataires MoveSpot. Sans
           engagement, résiliable à tout moment.
         </p>
@@ -198,13 +198,13 @@ function DevenirPoseur() {
 
       {/* Barème réel */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="text-xs uppercase tracking-widest text-primary mb-2">
+        <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           Frais de la plateforme
         </div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-3">
+        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-3">
           Le barème appliqué, sans surprise
         </h2>
-        <p className="text-muted-foreground mb-8 max-w-3xl">
+        <p className="mx-auto text-center text-muted-foreground mb-8 max-w-3xl">
           Ces montants sont ceux des conditions générales de MoveSpot. Ils sont facturés à
           l'annonceur ou refacturés au propriétaire selon les cas : ce ne sont pas des promesses de
           revenu pour le poseur. Vos tarifs de pose et de dépose figurent dans le barème consultable

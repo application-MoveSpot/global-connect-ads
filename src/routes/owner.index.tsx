@@ -131,42 +131,52 @@ function DashboardPage() {
         </div>
       )}
 
-      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+        <div className="min-w-0 text-left">
+          <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary">
+            <span className="h-2 w-2 rounded-full bg-primary" />
+            {t("owner.space_eyebrow")}
+          </div>
+          <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            {t("owner.dashboard_title")}
+          </h1>
+          <p className="mt-2 text-base text-muted-foreground">{t("owner.dashboard_subtitle")}</p>
+        </div>
         {/* Alerte vigilance Urssaf — s'affiche uniquement si nécessaire */}
         <VigAlerte />
         <OwnerConnectCard />
 
         {(vehicles.length > 0 || requests.length > 0) && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-border bg-card p-4 space-y-1">
+            <div className="rounded-3xl border border-border bg-card p-6 text-center space-y-2">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
                 {t("owner.kpi_approved_vehicles")}
               </p>
-              <p className="font-display text-2xl font-bold">
+              <p className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
                 {vehicles.filter((v) => v.status === "approved").length}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1">
+            <div className="rounded-3xl border border-warning/20 bg-warning/5 p-6 text-center space-y-2">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
                 {t("owner.kpi_pending_requests")}
               </p>
-              <p className="font-display text-2xl font-bold text-amber-600 dark:text-amber-400">
+              <p className="font-display text-4xl font-bold tracking-tight text-warning sm:text-5xl">
                 {requests.filter((r) => !r.owner_response).length}
               </p>
             </div>
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-1">
+            <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
                 {t("owner.kpi_active_campaigns")}
               </p>
-              <p className="font-display text-2xl font-bold text-primary">
+              <p className="font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">
                 {requests.filter((r) => r.status === "approved").length}
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-1">
+            <div className="rounded-3xl border border-signal/20 bg-signal/5 p-6 text-center space-y-2">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
                 {t("owner.kpi_month_revenue")}
               </p>
-              <p className="font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              <p className="font-display text-4xl font-bold tracking-tight text-signal sm:text-5xl">
                 {(() => {
                   const key = new Date().toISOString().slice(0, 7);
                   const total = requests
@@ -384,8 +394,8 @@ function DashboardPage() {
           </div>
         )}
 
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold mb-2">{t("owner.map_title")}</h2>
+        <section className="mt-16">
+          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">{t("owner.map_title")}</h2>
           <p className="text-sm text-muted-foreground mb-4">{t("owner.map_desc")}</p>
           <Suspense fallback={<div className="h-64 rounded-xl bg-secondary/40 animate-pulse" />}>
             <MobilityMap ownerMode />

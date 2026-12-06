@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
@@ -66,6 +66,7 @@ export function useOwnerDashboard() {
   const [vehicles, setVehicles] = useState<OwnerVehicle[]>([]);
   const [requests, setRequests] = useState<OwnerRequest[]>([]);
   const callRespondToCampaign = useServerFn(respondToCampaignRequest);
+  const vehicleIdsRef = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     const session = await getOrRefreshSession();
@@ -85,21 +86,27 @@ export function useOwnerDashboard() {
       return;
     }
     setProfile({ ...prof, stripe_requirements_due: null });
-    const [{ data: v, error: vErr }, { data: r, error: rErr }] = await Promise.all([
-      supabase
+    const { data: v, error: vErr } = await supabase
         .from("vehicles")
         .select("id, name, type, format_publicitaire, price_per_day, status, admin_notes, photos, created_at, condition, km_per_day, surface_m2, zones, description")
         .eq("owner_id", prof.id)
-        .order("created_at", { ascending: false }),
-      supabase
+        .order("created_at", { ascending: false });
+    if (vErr) throw new Error(vErr.message);
+    // Les demandes sont limitées aux véhicules de ce propriétaire, en plus des règles d'accès.
+    const vehicleIds = (v ?? []).map((vehicle) => vehicle.id);
+    vehicleIdsRef.current = new Set(vehicleIds);
+    let r: OwnerRequest[] = [];
+    if (vehicleIds.length > 0) {
+      const { data: reqs, error: rErr } = await supabase
         .from("campaign_requests")
         .select("id, spot_name, company, message, status, owner_response, admin_notes, start_date, end_date, total_price, created_at, route_zones, route_waypoints, route_pois, estimated_impressions_per_day, days_count, creative_files, vehicle_id")
-        .order("created_at", { ascending: false }),
-    ]);
-    if (vErr) throw new Error(vErr.message);
-    if (rErr) throw new Error(rErr.message);
+        .in("vehicle_id", vehicleIds)
+        .order("created_at", { ascending: false });
+      if (rErr) throw new Error(rErr.message);
+      r = (reqs as OwnerRequest[]) ?? [];
+    }
     setVehicles((v as OwnerVehicle[]) ?? []);
-    setRequests((r as OwnerRequest[]) ?? []);
+    setRequests(r);
     setLoading(false);
   }, [navigate]);
 
@@ -131,7 +138,13 @@ export function useOwnerDashboard() {
         "postgres_changes",
         { event: "*", schema: "public", table: "campaign_requests" },
         (payload) => {
-          if ((payload as { eventType?: string }).eventType === "INSERT") {
+          const eventType = (payload as { eventType?: string }).eventType;
+          // Une demande qui ne concerne pas un véhicule de ce propriétaire est ignorée.
+          if (eventType !== "DELETE") {
+            const vehicleId = (payload.new as Record<string, unknown>).vehicle_id;
+            if (typeof vehicleId !== "string" || !vehicleIdsRef.current.has(vehicleId)) return;
+          }
+          if (eventType === "INSERT") {
             const company = (payload.new as Record<string, unknown>).company as string | undefined;
             pushNotification(
               t("owner.new_campaign_notif"),

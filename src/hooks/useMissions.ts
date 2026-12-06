@@ -288,6 +288,7 @@ export interface AdminPendingInstallation {
   mission_proofs: Array<{
     id: string;
     proof_type: string;
+    storage_path: string | null;
     storage_url: string | null;
     uploaded_at: string;
   }>;
@@ -303,7 +304,7 @@ export function useAdminPendingInstallations() {
           `
           *,
           payee_profiles!payee_id ( full_name, phone, city ),
-          mission_proofs!mission_id ( id, proof_type, storage_url, uploaded_at )
+          mission_proofs!mission_id ( id, proof_type, storage_path, storage_url, uploaded_at )
         `,
         )
         .eq("status", "pending_validation")
@@ -436,12 +437,7 @@ export function useUploadMissionProof() {
 
       if (uploadErr) throw uploadErr;
 
-      // 2. Obtenir l'URL publique signée (1 heure)
-      const signedResult = await supabase.storage
-        .from("mission-proofs")
-        .createSignedUrl(path, 3600);
-      const signedUrl = signedResult.data?.signedUrl ?? null;
-
+      // 2. Seul le chemin est enregistré ; le lien est recréé à l'affichage.
       // 3. Insérer en base via update-mission-status (photos incluses dans payload)
       const { data, error } = await db
         .from("mission_proofs")
@@ -449,7 +445,7 @@ export function useUploadMissionProof() {
           mission_id: missionId,
           proof_type: proofType,
           storage_path: path,
-          storage_url: signedUrl,
+          storage_url: null,
           uploaded_by: (await supabase.auth.getUser()).data.user?.id,
         })
         .select()

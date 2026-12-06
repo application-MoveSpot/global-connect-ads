@@ -5,6 +5,10 @@ import { Trash2, Mail, ShieldCheck, Clock, AlertTriangle, ExternalLink } from "l
 export const Route = createFileRoute("/_public/suppression-compte")({
   head: () => ({
     meta: [
+      { property: "og:title", content: "Suppression de compte — MoveSpot" },
+      { property: "og:description", content: "Procédure de suppression de votre compte MoveSpot et de vos données personnelles." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Suppression de compte — MoveSpot" },
       { name: "description", content: "Procédure de suppression de votre compte MoveSpot et de vos données personnelles." },
       { name: "robots", content: "noindex, follow" },
@@ -49,7 +53,7 @@ function SuppressionComptePage() {
     <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-8">
+        <div className="flex flex-col items-center text-center gap-3 mb-8">
           <div className="rounded-full bg-destructive/10 p-3">
             <Trash2 className="w-6 h-6 text-destructive" />
           </div>
@@ -61,11 +65,11 @@ function SuppressionComptePage() {
 
         {/* Option 1 — Connecté */}
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 mb-6">
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex justify-center items-center text-center gap-2 mb-3">
             <ShieldCheck className="w-5 h-5 text-primary" />
             <h2 className="font-semibold text-foreground">Vous avez accès à votre compte</h2>
           </div>
-          <p className="text-sm text-muted-foreground mb-4">
+          <p className="text-center text-sm text-muted-foreground mb-4">
             La méthode la plus rapide : supprimez directement depuis vos paramètres. Vous pourrez
             vérifier et vider votre portefeuille avant la suppression définitive.
           </p>
@@ -79,11 +83,11 @@ function SuppressionComptePage() {
 
         {/* Option 2 — Sans connexion */}
         <div className="rounded-2xl border border-border bg-card p-6 mb-6">
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex justify-center items-center text-center gap-2 mb-3">
             <Mail className="w-5 h-5 text-muted-foreground" />
             <h2 className="font-semibold text-foreground">Vous n'avez plus accès à votre compte</h2>
           </div>
-          <p className="text-sm text-muted-foreground mb-5">
+          <p className="text-center text-sm text-muted-foreground mb-5">
             Envoyez votre demande par email. Notre équipe traitera votre demande dans un délai de{" "}
             <strong>30 jours</strong> conformément au RGPD (art. 17).
           </p>
@@ -137,7 +141,7 @@ function SuppressionComptePage() {
 
         {/* Ce qui est supprimé */}
         <div className="rounded-2xl border border-border bg-card p-6 mb-6">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex justify-center items-center text-center gap-2 mb-4">
             <Clock className="w-5 h-5 text-muted-foreground" />
             <h2 className="font-semibold text-foreground">Ce qui se passe lors de la suppression</h2>
           </div>

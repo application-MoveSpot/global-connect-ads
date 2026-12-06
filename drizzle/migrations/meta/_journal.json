@@ -260,6 +260,41 @@
       "when": 1796233988099,
       "tag": "0036_security_protect_insert_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796348209918,
+      "tag": "0037_security_hardening_scan_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796348441828,
+      "tag": "0038_admin_policies_signed_in_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796578822765,
+      "tag": "0039_security_verification_fields_and_topup_intents",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796578892793,
+      "tag": "0040_security_protect_commercial_and_provider_payout_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796580320968,
+      "tag": "0041_protect_driver_account_binding",
+      "breakpoints": true
     }
   ]
 }

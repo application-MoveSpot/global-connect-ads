@@ -8,6 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
+      { name: "description", content: "Réinitialisez le mot de passe de votre compte MoveSpot." },
+      { property: "og:title", content: "Réinitialiser le mot de passe — MoveSpot" },
+      { property: "og:description", content: "Réinitialisez le mot de passe de votre compte MoveSpot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Réinitialiser le mot de passe — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -90,12 +95,12 @@ function ResetPasswordPage() {
         >
           {t("reset_password.back_to_login")}
         </Link>
-        <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+        <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
           {mode === "request"
             ? t("reset_password.title_request")
             : t("reset_password.title_update")}
         </h1>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-center text-sm text-muted-foreground mb-6">
           {mode === "request"
             ? t("reset_password.subtitle_request")
             : t("reset_password.subtitle_update")}

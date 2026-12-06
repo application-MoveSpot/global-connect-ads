@@ -20,6 +20,17 @@ export const Route = createFileRoute("/api/public/cinetpay/webhook")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+        // Only transactions created by our own checkout are ever looked up at the
+        // provider: an unknown identifier stops here, before any outbound call.
+        const { data: intent } = await supabaseAdmin
+          .from("cinetpay_topup_intents")
+          .select("user_id, amount_xof")
+          .eq("transaction_id", transactionId)
+          .maybeSingle();
+        if (!intent) {
+          return new Response("Unknown transaction", { status: 404 });
+        }
+
         // Idempotency: check if already processed
         const idempotencyKey = `cinetpay:${transactionId}`;
         const { data: existing } = await supabaseAdmin
@@ -51,6 +62,32 @@ export const Route = createFileRoute("/api/public/cinetpay/webhook")({
 
           if (!userId || !amountEurCents) {
             return new Response("Missing user_id or amount in metadata", { status: 422 });
+          }
+
+          // The credited account and the charged amount are the ones recorded at checkout.
+          if (userId !== intent.user_id || tx.amount !== intent.amount_xof) {
+            captureServerException(new Error("CinetPay transaction does not match its checkout"), {
+              category: "payment",
+              extra: { transactionId },
+            });
+            return new Response("Transaction mismatch", { status: 422 });
+          }
+
+          // Metadata must never credit more than the amount confirmed by CinetPay.
+          const verifiedEurCents = Math.round((tx.amount / 655.957) * 100);
+          const tolerance = 2; // EUR cents, for rounding differences only.
+          if (
+            tx.currency.toLowerCase() !== "xof" ||
+            !Number.isFinite(tx.amount) || tx.amount <= 0 ||
+            !Number.isSafeInteger(verifiedEurCents) || verifiedEurCents <= 0 ||
+            !Number.isSafeInteger(amountEurCents) || amountEurCents <= 0 ||
+            Math.abs(amountEurCents - verifiedEurCents) > tolerance
+          ) {
+            captureServerException(
+              new Error(`Amount mismatch: credited=${amountEurCents} verified=${verifiedEurCents}`),
+              { category: "payment", extra: { transactionId } },
+            );
+            return new Response("Amount mismatch", { status: 422 });
           }
 
           // Credit wallet in EUR cents

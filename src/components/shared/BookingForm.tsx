@@ -1211,7 +1211,7 @@ export function BookingForm({ spot, onClose }: Props) {
                   periodsLoading ||
                   periodsError
                 }
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed"
               >
                 {status === "loading" ? t("booking.submitting") : t("booking.submit_btn")}
               </button>

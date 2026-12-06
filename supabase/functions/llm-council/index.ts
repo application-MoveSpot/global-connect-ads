@@ -291,8 +291,7 @@ Deno.serve(async (req: Request) => {
       admin
         .from("llm_council_calls")
         .insert({ user_id: user.id, tokens_estimate: 3500 })
-        .then(() => {})
-        .catch(() => {});
+        .then(() => {}, () => {});
 
       return json({ step: 3, chairman });
     }

@@ -6,7 +6,6 @@ import QRCode from "qrcode";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { WeatherInstallCheck } from "@/components/provider/WeatherInstallCheck";
-import { LogoLink } from "@/components/app/LogoLink";
 import { NotificationBell } from "@/components/app/NotificationBell";
 import { pushNotification } from "@/hooks/useNotifications";
 import { PayeeConnectCard } from "@/components/driver/PayeeConnectCard";
@@ -273,8 +272,7 @@ function ChauffeurEspace() {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-t-2 border-t-blue-400 border-b border-border bg-card/50 backdrop-blur px-6 py-4 mb-6">
-        <div className="mx-auto w-full max-w-3xl flex items-center justify-between">
-          <LogoLink />
+        <div className="mx-auto w-full max-w-3xl flex items-center justify-end">
           <div className="flex items-center gap-3">
             <NotificationBell userId={authUserId} />
             <Link

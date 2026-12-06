@@ -12,6 +12,10 @@ export const Route = createFileRoute("/_public/previsionnel")({
         content: "Prévisionnel financier MoveSpot sur 5 ans, version imprimable.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Prévisionnel 5 ans — MoveSpot" },
+      { property: "og:description", content: "Prévisionnel financier MoveSpot sur 5 ans, version imprimable." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
@@ -217,7 +221,7 @@ function Table({
 }) {
   return (
     <div className="mb-8 avoid-break">
-      <h3 className="font-display text-lg font-bold mb-3">{title}</h3>
+      <h3 className="text-center font-display text-lg font-bold mb-3">{title}</h3>
       <table className="w-full text-xs border-collapse">
         <thead>
           <tr className="bg-gray-100">
@@ -286,10 +290,10 @@ function PrevisionnelPage() {
 
       <div className="max-w-5xl mx-auto p-6 md:p-10">
         <header className="mb-8 border-b border-gray-300 pb-4">
-          <h1 className="font-display text-3xl md:text-4xl font-bold">
+          <h1 className="text-center font-display text-3xl md:text-4xl font-bold">
             MoveSpot — Prévisionnel 5 ans
           </h1>
-          <p className="text-sm text-gray-600 mt-2">
+          <p className="text-center text-sm text-gray-600 mt-2">
             Marketplace d'intermédiation : propriétaires de véhicules ↔ advertisers. MoveSpot
             perçoit uniquement une commission (take rate 30 %) sur le GMV.
           </p>
@@ -313,7 +317,7 @@ function PrevisionnelPage() {
         </header>
 
         <section className="mb-10 avoid-break">
-          <h2 className="font-display text-2xl font-bold mb-4">Synthèse</h2>
+          <h2 className="text-center font-display text-2xl font-bold mb-4">Synthèse</h2>
           <table className="w-full text-xs border-collapse mb-6">
             <thead>
               <tr className="bg-gray-100">
@@ -350,12 +354,12 @@ function PrevisionnelPage() {
         </section>
 
         <section className="mb-10 avoid-break">
-          <h2 className="font-display text-2xl font-bold mb-4">Formules d'abonnement</h2>
+          <h2 className="text-center font-display text-2xl font-bold mb-4">Formules d'abonnement</h2>
           <PrevisionnelFormules />
         </section>
 
         <section className="mb-10 avoid-break">
-          <h2 className="font-display text-2xl font-bold mb-4">Graphiques</h2>
+          <h2 className="text-center font-display text-2xl font-bold mb-4">Graphiques</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <BarChart title="GMV (volume facturé aux annonceurs)" data={gmv} color="#3b82f6" />
             <BarChart title="CA MoveSpot (commission)" data={commission} color="#10b981" />

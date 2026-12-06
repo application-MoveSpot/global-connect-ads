@@ -1,3 +1,4 @@
+import { isValidFullName } from "@/lib/validation/full-name";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,6 +30,11 @@ import { useTranslation } from "react-i18next";
 export const Route = createFileRoute("/provider/inscription")({
   head: () => ({
     meta: [
+      { name: "description", content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot." },
+      { property: "og:title", content: "Inscription poseur / atelier covering & signalétique — MoveSpot" },
+      { property: "og:description", content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Inscription poseur / atelier covering & signalétique — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -262,8 +268,7 @@ function ProviderSignupPage() {
       setError(t("provider.inscription.error.siret_mismatch"));
       return;
     }
-    const nameRe = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,})+$/;
-    if (!nameRe.test(fullNameTrim)) {
+    if (!isValidFullName(fullNameTrim)) {
       setError(t("provider.inscription.error.invalid_name"));
       return;
     }
@@ -392,12 +397,12 @@ function ProviderSignupPage() {
         </div>
       </header>
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <div className="inline-flex items-center rounded-full border border-primary/40 bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary mb-3">
+        <div className="mx-auto flex w-fit max-w-full items-center justify-center text-center rounded-full border border-primary/40 bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary mb-3">
           Poseur / Atelier covering &amp; signalétique
         </div>
-        <h1 className="font-display text-3xl font-bold mb-2">{t("provider.inscription.title")}</h1>
-        <p className="text-sm text-muted-foreground mb-3">{t("provider.inscription.subtitle")}</p>
-        <ul className="mb-6 flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("provider.inscription.title")}</h1>
+        <p className="text-center text-sm text-muted-foreground mb-3">{t("provider.inscription.subtitle")}</p>
+        <ul className="mb-6 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
           <li className="rounded-full border border-border bg-card px-3 py-1">
             Pose validée sur 4 photos
           </li>

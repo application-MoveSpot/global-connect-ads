@@ -72,7 +72,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
           }}
           aria-hidden="true"
         />
-        <div className="relative max-w-5xl mx-auto px-4 py-16 sm:py-24">
+        <div className="relative max-w-5xl mx-auto text-center px-4 py-16 sm:py-24">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-400 mb-6">
             <MapPin className="h-3.5 w-3.5" />
             Publicité mobile locale — {city}
@@ -81,12 +81,12 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
             Publicité sur voiture<br />
             <span className="text-[#F97316]">à {city}</span>
           </h1>
-          <p className="text-lg text-white/70 max-w-2xl mb-8 leading-relaxed">
+          <p className="mx-auto text-lg text-white/70 max-w-2xl mb-8 leading-relaxed">
             Lancez une campagne de publicité mobile GPS-certifiée sur les véhicules qui circulent
             dans vos quartiers cibles. Ciblage au km², preuve de passage, dès{" "}
             <strong className="text-white">25 €/jour</strong>.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <Link
               to="/advertiser/briefs/nouveau"
               className="inline-flex items-center gap-2 rounded-full bg-[#F97316] text-white font-semibold px-6 py-3 hover:bg-orange-400 transition-colors shadow-lg shadow-orange-500/25"
@@ -105,7 +105,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
       {/* ── Zones ciblées ──────────────────────────────────────────────────────── */}
       <section className="bg-muted/30 border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 py-6 flex flex-wrap items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 py-6 flex flex-wrap items-center justify-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Zones couvertes :
           </span>
@@ -141,7 +141,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
         {/* ── Spécificités locales ─────────────────────────────────────────────── */}
         <section>
-          <h2 className="font-display text-2xl font-bold mb-6">
+          <h2 className="text-center font-display text-2xl font-bold mb-6">
             Publicité sur véhicule à {city} : vos atouts locaux
           </h2>
           <div className="grid sm:grid-cols-3 gap-4">
@@ -157,7 +157,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
         {/* ── Comment ça marche ───────────────────────────────────────────────── */}
         <section>
-          <h2 className="font-display text-2xl font-bold mb-6">
+          <h2 className="text-center font-display text-2xl font-bold mb-6">
             Comment lancer une campagne à {cityShort} ?
           </h2>
           <div className="grid md:grid-cols-3 gap-4">
@@ -183,7 +183,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
         {/* ── Garanties ───────────────────────────────────────────────────────── */}
         <section className="rounded-2xl border border-border bg-card p-6">
-          <h2 className="font-display text-lg font-bold mb-4">Les garanties MoveSpot</h2>
+          <h2 className="text-center font-display text-lg font-bold mb-4">Les garanties MoveSpot</h2>
           <ul className="grid sm:grid-cols-2 gap-2">
             {[
               "SIRET vérifié en temps réel (INSEE Sirene)",
@@ -203,7 +203,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
         {/* ── FAQ ─────────────────────────────────────────────────────────────── */}
         <section>
-          <h2 className="font-display text-2xl font-bold mb-6">
+          <h2 className="text-center font-display text-2xl font-bold mb-6">
             Questions fréquentes — publicité sur véhicule à {city}
           </h2>
           <div className="space-y-3">
@@ -224,7 +224,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
             aria-hidden="true"
           />
           <div className="relative">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold mb-3">
+            <h2 className="text-center font-display text-2xl sm:text-3xl font-bold mb-3">
               Prêt à lancer à {city} ?
             </h2>
             <p className="text-white/70 mb-6 max-w-md mx-auto">

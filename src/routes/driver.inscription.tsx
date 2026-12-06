@@ -11,7 +11,6 @@ import { track } from "@/lib/analytics/track";
 import { Eye, EyeOff } from "lucide-react";
 import { SignedInBanner } from "@/components/app/SignedInBanner";
 import { HoneypotField } from "@/components/app/HoneypotField";
-import { LogoLink } from "@/components/app/LogoLink";
 import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { generateDriverSuggestion } from "@/lib/ai/driver-assistant.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
@@ -291,9 +290,6 @@ function ChauffeurInscription() {
   return (
     <div className="min-h-screen bg-background p-4 flex items-center justify-center">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
-        <div className="mb-4">
-          <LogoLink />
-        </div>
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
@@ -303,12 +299,12 @@ function ChauffeurInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {mode === "signup"
                 ? t("driver.inscription.title_signup")
                 : t("driver.inscription.title_signin")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("driver.inscription.desc_signup")
                 : t("driver.inscription.desc_signin")}
@@ -369,11 +365,11 @@ function ChauffeurInscription() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center font-display text-3xl font-bold mt-4 mb-2">
               {t("driver.inscription.profile_title")}
             </h1>
             <SignedInBanner onSignedOut={() => setStep("auth")} />
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-center text-sm text-muted-foreground mb-4">
               {t("driver.inscription.profile_step")}
             </p>
 

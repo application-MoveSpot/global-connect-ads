@@ -33,7 +33,7 @@ export function LegalPage({ eyebrow, title, updatedAt, showHeader = true, childr
       <section className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 bg-gradient-hero opacity-40" />
         <div className="absolute inset-0 grid-pattern opacity-20" />
-        <div className="relative max-w-4xl mx-auto px-6 pt-16 pb-12">
+        <div className="relative max-w-4xl mx-auto text-center px-6 pt-16 pb-12">
           <div className="text-xs uppercase tracking-widest text-primary mb-3">{eyebrow}</div>
           <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">{title}</h1>
           <p className="mt-4 text-sm text-muted-foreground">
@@ -84,7 +84,7 @@ export function LegalPage({ eyebrow, title, updatedAt, showHeader = true, childr
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-2xl font-bold text-foreground border-l-2 border-primary pl-4">
+      <h2 className="text-center font-display text-2xl font-bold text-foreground">
         {title}
       </h2>
       <div className="space-y-3 text-muted-foreground">{children}</div>

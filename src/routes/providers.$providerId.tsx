@@ -215,7 +215,7 @@ function ProviderDetailPage() {
         </div>
       </header>
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-start gap-4 mb-6">
+        <div className="flex flex-col items-center text-center gap-4 mb-6">
           {provider.logo_url ? (
             <img
               src={provider.logo_url}
@@ -243,7 +243,7 @@ function ProviderDetailPage() {
               </a>
             )}
             {provider.services && provider.services.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap justify-center gap-1 mt-2">
                 {provider.services.map((s) => (
                   <span
                     key={s}
@@ -258,7 +258,7 @@ function ProviderDetailPage() {
         </div>
 
         <section className="rounded-2xl border border-border bg-card p-6 mb-4 space-y-3">
-          <h2 className="font-semibold">{t("providers.detail.about")}</h2>
+          <h2 className="text-center font-semibold">{t("providers.detail.about")}</h2>
           <p className="text-sm whitespace-pre-wrap">{provider.description}</p>
           {provider.coverage_areas.length > 0 && (
             <div>
@@ -286,7 +286,7 @@ function ProviderDetailPage() {
 
         {portfolioSigned.length > 0 && (
           <section className="rounded-2xl border border-border bg-card p-6 mb-4">
-            <h2 className="font-semibold mb-3">{t("providers.detail.portfolio")}</h2>
+            <h2 className="text-center font-semibold mb-3">{t("providers.detail.portfolio")}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {portfolioSigned.map((u) => (
                 <a
@@ -324,7 +324,7 @@ function ProviderDetailPage() {
             onSubmit={submitQuote}
             className="rounded-2xl border border-border bg-card p-6 space-y-4"
           >
-            <h2 className="font-semibold">{t("providers.detail.quote_title")}</h2>
+            <h2 className="text-center font-semibold">{t("providers.detail.quote_title")}</h2>
             {provider.services && provider.services.length > 1 && (
               <Field label={t("providers.detail.service_type")}>
                 <div className="flex flex-wrap gap-2">

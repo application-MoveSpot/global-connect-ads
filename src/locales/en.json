@@ -267,7 +267,7 @@
     "email_placeholder": "you@example.com",
     "password": "Password",
     "password_placeholder": "••••••••",
-    "submit_signin": "Sign in",
+    "submit_signin": "Open my space",
     "submit_signup": "Create my account",
     "switch_to_signup": "No account yet? Create one",
     "switch_to_signin": "Already have an account? Sign in",
@@ -297,8 +297,8 @@
       "invalid_name": "Please enter the manager's first and last name.",
       "short_description": "Describe your activity in at least 30 characters."
     },
-    "signin_desc": "Access your MoveSpot workspace.",
-    "signup_desc": "Create your MoveSpot account.",
+    "signin_desc": "Your MoveSpot space is waiting.",
+    "signup_desc": "Your MoveSpot account. Free, in 2 minutes.",
     "invalid_credentials": "Incorrect email or password.",
     "mfa_code_label": "Authentication code",
     "check_email": "Check Email",
@@ -2253,17 +2253,18 @@
   },
   "campaigns": {
     "page": {
-      "title": "Active campaigns",
-      "subtitle": "Here are the mobile advertising campaigns currently running on our vehicles in France.",
+      "title": "Your campaigns, your results, at a glance",
+      "subtitle": "These campaigns are on the road right now. The next one can be yours.",
       "active_count_one": "{{count}} active campaign today.",
       "active_count_other": "{{count}} active campaigns today.",
       "empty_title": "No active campaigns at the moment",
       "empty_hint": "Come back soon or launch yours.",
-      "start_cta": "Start a campaign",
-      "join_title": "Join MoveSpot",
-      "join_subtitle": "Broadcast your brand on moving vehicles — taxis, ride-hails, trucks — and reach thousands of people every day.",
-      "join_advertiser": "I am an advertiser →",
-      "join_owner": "I have a vehicle →"
+      "start_cta": "Run my ad",
+      "join_title": "The city is waiting for you.",
+      "join_subtitle": "Your brand on vehicles on the move. Your area, your budget, your results.",
+      "join_advertiser": "Run my ad",
+      "join_owner": "Become a carrier",
+      "eyebrow": "Campaigns"
     },
     "card": {
       "active_badge": "Active",
@@ -3046,11 +3047,11 @@
     }
   },
   "partner": {
-    "badge": "🚐 Owner space",
+    "badge": "Owner space",
     "hero_line1": "Your kilometres,",
     "hero_line2": "your new income.",
-    "hero_subtitle": "Own a food truck, van, taxi, scooter or fleet of vehicles? List your advertising space on MoveSpot and generate passive income on your daily routes.",
-    "cta_signup": "Create my owner account",
+    "hero_subtitle": "You already drive. Your vehicle carries an ad. You get paid for every active day.",
+    "cta_signup": "Become a carrier",
     "cta_existing": "I already have an account",
     "steps": {
       "s1_title": "Create your profile",
@@ -3060,7 +3061,7 @@
       "s3_title": "Receive campaigns",
       "s3_desc": "Advertisers contact you. Accept or decline each request and pocket the revenue."
     },
-    "vehicles_title": "Which vehicles?",
+    "vehicles_title": "Your vehicle belongs here",
     "legal": {
       "title": "Outdoor advertising: what the regulations say",
       "p1": "Vehicle and public-space advertising is governed by the Environmental Code (articles L.581-1 et seq.) and the local advertising regulations (RLP) of each municipality.",
@@ -3073,9 +3074,9 @@
       "note": "MoveSpot verifies every campaign to guarantee compliance."
     },
     "faq_badge": "💬 Frequently asked questions",
-    "faq_title": "Everything you need to know",
-    "cta_bottom_title": "Ready to monetize your routes?",
-    "cta_start": "Get started now",
+    "faq_title": "Your questions, our answers",
+    "cta_bottom_title": "Your kilometres are waiting.",
+    "cta_start": "Become a carrier",
     "partner_promo": "Are you a business referrer, agency or reseller? (Network Partner — €149/month)",
     "partner_link": "Join the Network Partner programme",
     "vehicle": {
@@ -3196,7 +3197,16 @@
       "error_invalid_credentials": "Incorrect email or password.",
       "auth_hint_signup": "Create your partner space — it's free.",
       "auth_hint_signin": "Already have an account? Enter your credentials to access your space."
-    }
+    },
+    "hero_title": "Your trips are worth money",
+    "cta_advertiser": "Run my ad",
+    "profile_title": "You are…",
+    "stat_min_label": "Guaranteed minimum",
+    "stat_min_value": "€17.50/day",
+    "stat_share_label": "Your share",
+    "stat_share_value": "70%",
+    "stat_valid_label": "Approval",
+    "stat_valid_value": "within 48 h"
   },
   "refund": {
     "back": "Home",
@@ -3427,7 +3437,7 @@
     "forbidden_desc": "Ads of a religious or religious holiday nature, political or electoral, sexist, pornographic or inciting violence.",
     "accept_label": "I accept the content charter and confirm my ad complies with these rules.",
     "offplatform_warning": "⚠ Any agreement outside the platform (direct payment, private contract) is not covered by MoveSpot guarantees — no moderation, GPS tracking or secure payout.",
-    "submit_btn": "Submit campaign",
+    "submit_btn": "Book my campaign",
     "submitting": "Sending...",
     "checklist_title": "📋 Validation criteria",
     "checklist_hide": "Hide",
@@ -4871,7 +4881,10 @@
       "unknown_referee": "Unknown owner",
       "status_pending": "Pending",
       "copy_link": "Copy link"
-    }
+    },
+    "space_eyebrow": "Owner space",
+    "dashboard_title": "Your dashboard",
+    "dashboard_subtitle": "Your vehicles. Your requests. Your revenue."
   },
   "advertiser": {
     "analytics": {
@@ -5180,7 +5193,7 @@
       "track": "Track",
       "leave_review": "Leave a review"
     },
-    "campaigns_subtitle": "Campaigns Subtitle",
+    "campaigns_subtitle": "Everything on the road for you, at a glance.",
     "contrat": {
       "back": "Back",
       "col_qty": "Col Qty",
@@ -5315,11 +5328,11 @@
       "address_placeholder": "Street no., street, postcode, city",
       "auth_signin_desc": "Sign in to your advertiser account.",
       "auth_signin_title": "Advertiser Sign In",
-      "auth_signup_desc": "Create your advertiser account.",
-      "auth_signup_title": "Advertiser Sign Up",
+      "auth_signup_desc": "Create your account. It's free.",
+      "auth_signup_title": "Your ad starts here",
       "back": "Back",
       "btn_continue": "Continue",
-      "btn_signin": "Sign in",
+      "btn_signin": "Open my space",
       "btn_signup": "Create my account",
       "cgu_label": "I have read and accept the <a href=\"/cgu\" class=\"underline hover:text-foreground\">Terms of Use</a>",
       "error_address": "Please enter a complete postal address.",
@@ -5392,7 +5405,7 @@
     "ip_notice": "Ip Notice",
     "map_desc": "Explore available vehicles on the map.",
     "map_title": "Vehicle Map",
-    "my_campaigns": "My Campaigns",
+    "my_campaigns": "Your campaigns",
     "nav": {
       "briefs": "Campaigns",
       "browse_spots": "Browse Spots",
@@ -5690,7 +5703,8 @@
       "status_closed": "Closed",
       "status_fulfilled": "Fulfilled",
       "status_cancelled": "Cancelled"
-    }
+    },
+    "space_eyebrow": "Advertiser space"
   },
   "driver": {
     "confirm_no": "That's not my vehicle",

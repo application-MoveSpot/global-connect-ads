@@ -5,6 +5,10 @@ import { RouteError } from "@/components/app/RouteError";
 export const Route = createFileRoute("/_public/remboursement")({
   head: () => ({
     meta: [
+      { property: "og:title", content: "Politique de remboursement — MoveSpot" },
+      { property: "og:description", content: "Conditions et procédure de remboursement MoveSpot pour les annonceurs." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Politique de remboursement — MoveSpot" },
       {
         name: "description",
@@ -26,7 +30,7 @@ function RemboursementPage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="max-w-3xl mx-auto px-4 py-12 space-y-10">
-        <div>
+        <div className="text-center">
           <Link
             to="/"
             className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-4"
@@ -38,14 +42,14 @@ function RemboursementPage() {
         </div>
 
         <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
-          <h2 className="font-semibold text-xl">{t("refund.general_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.general_title")}</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             {t("refund.general_text")}
           </p>
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-semibold text-xl">{t("refund.eligible_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.eligible_title")}</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {eligibleCases.map((i) => (
               <div key={i} className="rounded-xl border border-border bg-card p-4 space-y-1.5">
@@ -62,7 +66,7 @@ function RemboursementPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-semibold text-xl">{t("refund.non_eligible_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.non_eligible_title")}</h2>
           <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-5 space-y-2">
             {nonEligibleCases.map((i) => (
               <p key={i} className="text-sm text-muted-foreground flex gap-2">
@@ -74,7 +78,7 @@ function RemboursementPage() {
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
-          <h2 className="font-semibold text-xl">{t("refund.delays_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.delays_title")}</h2>
           <div className="grid sm:grid-cols-3 gap-4 text-center text-sm">
             {delays.map((i) => (
               <div key={i} className="rounded-xl bg-secondary/40 p-3">
@@ -86,7 +90,7 @@ function RemboursementPage() {
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
-          <h2 className="font-semibold text-xl">{t("refund.request_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.request_title")}</h2>
           <ol className="space-y-3 text-sm text-muted-foreground list-none">
             <li className="flex gap-3">
               <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">
@@ -115,7 +119,7 @@ function RemboursementPage() {
               {t("refund.step4")}
             </li>
           </ol>
-          <div className="pt-2">
+          <div className="pt-2 text-center">
             <Link
               to="/advertiser"
               className="inline-block rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-semibold hover:bg-primary/90 transition"
@@ -126,7 +130,7 @@ function RemboursementPage() {
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-6 space-y-2">
-          <h2 className="font-semibold text-xl">{t("refund.contact_title")}</h2>
+          <h2 className="text-center font-semibold text-xl">{t("refund.contact_title")}</h2>
           <p className="text-sm text-muted-foreground">
             {t("refund.contact_text")}{" "}
             <a href="mailto:support@move-spot.com" className="text-primary underline">

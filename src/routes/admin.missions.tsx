@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/app/AppHeader";
 import { RouteError } from "@/components/app/RouteError";
 import { useCampaignMissions, useDispatchMission, useValidateMission, useMissionProofs } from "@/hooks/useMissions";
 import { supabase } from "@/integrations/supabase/client";
+import { useSignedProofUrls } from "@/hooks/useSignedProofUrls";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import {
   MISSION_STATUS_LABELS,
@@ -234,6 +235,7 @@ function MissionCard({ mission }: { mission: InstallationMission }) {
   const [adminNotes, setAdminNotes] = useState(mission.admin_notes ?? "");
   const validate = useValidateMission();
   const proofs = useMissionProofs(expanded ? mission.id : "");
+  const proofUrls = useSignedProofUrls(proofs.data);
 
   const handleValidate = async () => {
     if (!confirm("Confirmer la validation de cette mission ?")) return;
@@ -339,14 +341,14 @@ function MissionCard({ mission }: { mission: InstallationMission }) {
                 {proofs.data.map((proof) => (
                   <a
                     key={proof.id}
-                    href={proof.storage_url ?? "#"}
+                    href={proofUrls[proof.id] || "#"}
                     target="_blank"
                     rel="noreferrer"
                     className="rounded-lg overflow-hidden border border-border block w-20 h-20 hover:opacity-80 transition"
                   >
-                    {proof.storage_url ? (
+                    {proofUrls[proof.id] ? (
                       <img
-                        src={proof.storage_url}
+                        src={proofUrls[proof.id]}
                         alt={proof.proof_type}
                         className="w-full h-full object-cover"
                       />

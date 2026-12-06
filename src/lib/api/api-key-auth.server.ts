@@ -49,6 +49,16 @@ export async function authenticateApiKey(
     });
   }
 
+  // Une clé ne vaut plus rien dès que son compte est supprimé ou en cours de suppression.
+  const { data: owner } = await supabaseAdmin.auth.admin.getUserById(data.user_id as string);
+  const metadata = (owner?.user?.user_metadata ?? {}) as Record<string, unknown>;
+  if (!owner?.user || metadata["deleted"] === true) {
+    return new Response(JSON.stringify({ error: "API key revoked" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   // Update last_used_at (fire & forget)
   void supabaseAdmin
     .from("api_keys")

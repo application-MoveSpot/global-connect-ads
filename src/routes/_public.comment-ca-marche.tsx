@@ -1,3 +1,5 @@
+import { FinalCta, PageHero, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { useTranslation } from "react-i18next";
@@ -70,8 +72,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 const CONTENT = {
   fr: {
-    h1: "Comment marche MoveSpot ?",
-    desc: "La marketplace qui transforme tout véhicule en média publicitaire géolocalisé. Trois rôles, un flux simple, des données 100 % vérifiables.",
+    eyebrow: "Comment ça marche",
+    h1: "Simple du début à la fin",
+    desc: "Vous choisissez votre zone. Un véhicule porte votre pub. Chaque kilomètre est vérifié par GPS.",
+    hero_cta: "Je diffuse ma pub",
     answer_geo:
       "MoveSpot est une régie publicitaire mobile basée à Baie-Mahault (Guadeloupe). Les annonceurs créent un brief géolocalisé (zone, budget, durée) ; des propriétaires de véhicules — taxi, VTC, van, food truck — acceptent la campagne, activent le suivi GPS et portent le vinyle publicitaire. Chaque kilomètre parcouru dans la zone est enregistré et certifié toutes les 30 secondes. Tarif plancher : 25 €/jour par véhicule.",
     advertiser_h2: "🎯 Annonceur (entreprise ou particulier)",
@@ -160,13 +164,15 @@ const CONTENT = {
       "Conformité RGPD : les positions sont liées au véhicule, pas à l'identité du chauffeur",
       "Mises à jour sans coupure : les nouvelles versions se chargent sans vous déconnecter",
     ],
-    cta_h2: "Prêt à démarrer ?",
-    cta_advertiser: "Je suis annonceur",
-    cta_owner: "J'ai des véhicules",
+    cta_h2: "La ville vous attend.",
+    cta_advertiser: "Je diffuse ma pub",
+    cta_owner: "Je deviens diffuseur",
   },
   en: {
-    h1: "How does MoveSpot work?",
-    desc: "The marketplace that turns any vehicle into a geolocated advertising medium. Three roles, one simple flow, 100% verifiable data.",
+    eyebrow: "How it works",
+    h1: "Simple from start to finish",
+    desc: "You pick your area. A vehicle carries your ad. Every kilometre is GPS-verified.",
+    hero_cta: "Run my ad",
     answer_geo:
       "MoveSpot is a mobile advertising agency based in Baie-Mahault, Guadeloupe (France). Advertisers create a geolocated brief (zone, budget, dates); vehicle owners — taxis, ride-hails, vans, food trucks — accept the campaign, activate GPS tracking and carry the ad vinyl. Every kilometre driven in the target zone is recorded and certified every 30 seconds. Floor price: €25/day per vehicle.",
     advertiser_h2: "🎯 Advertiser (business or individual)",
@@ -255,9 +261,9 @@ const CONTENT = {
       "GDPR compliant: positions are linked to the vehicle, not the driver's identity",
       "Zero-downtime updates: new versions load without signing you out",
     ],
-    cta_h2: "Ready to get started?",
-    cta_advertiser: "I'm an advertiser",
-    cta_owner: "I have vehicles",
+    cta_h2: "The city is waiting for you.",
+    cta_advertiser: "Run my ad",
+    cta_owner: "Become a carrier",
   },
 };
 
@@ -267,19 +273,23 @@ function HowItWorks() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main id="main-content" className="max-w-4xl mx-auto px-4 py-12">
-        <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">{c.h1}</h1>
-        <p className="text-lg text-muted-foreground mb-6">{c.desc}</p>
+      <PageHero eyebrow={c.eyebrow} title={c.h1} subtitle={c.desc}>
+        <Link to="/advertiser" className={brandPrimaryCta}>
+          {c.hero_cta}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </PageHero>
+      <main id="main-content" className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <p
           id="geo-answer"
-          className="text-sm text-muted-foreground/80 border-l-2 border-primary/40 pl-4 mb-12 italic"
+          className="mx-auto text-center mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
         >
           {c.answer_geo}
         </p>
 
         {/* Annonceur / Advertiser */}
-        <section className="mb-12">
-          <h2 className="font-display text-2xl font-bold mb-4">{c.advertiser_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.advertiser_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.advertiser.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -290,8 +300,8 @@ function HowItWorks() {
         </section>
 
         {/* Propriétaire / Owner */}
-        <section className="mb-12">
-          <h2 className="font-display text-2xl font-bold mb-4">{c.owner_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.owner_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.owner_step1_title}>
               {c.owner_step1_prefix}
@@ -309,8 +319,8 @@ function HowItWorks() {
         </section>
 
         {/* Chauffeur / Driver */}
-        <section className="mb-12">
-          <h2 className="font-display text-2xl font-bold mb-4">{c.driver_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.driver_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.driver_step1_title}>
               {c.driver_step1_prefix}
@@ -328,8 +338,8 @@ function HowItWorks() {
         </section>
 
         {/* Paiement / Payment */}
-        <section className="mb-12">
-          <h2 className="font-display text-2xl font-bold mb-4">{c.payment_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.payment_h2}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.payment.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -340,8 +350,8 @@ function HowItWorks() {
         </section>
 
         {/* Garanties / Guarantees */}
-        <section className="mb-12">
-          <h2 className="font-display text-2xl font-bold mb-4">{c.guarantees_h2}</h2>
+        <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.guarantees_h2}</h2>
           <ul className="space-y-2 text-sm">
             {c.guarantees.map((g, i) => (
               <li key={i}>✅ {g}</li>
@@ -349,24 +359,17 @@ function HowItWorks() {
           </ul>
         </section>
 
-        <div className="rounded-2xl bg-gradient-signal p-8 text-center">
-          <h2 className="font-display text-2xl font-bold mb-3">{c.cta_h2}</h2>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              to="/advertiser"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold"
-            >
-              {c.cta_advertiser}
-            </Link>
-            <Link
-              to="/owner"
-              className="rounded-full bg-card text-foreground border border-border px-6 py-3 font-semibold"
-            >
-              {c.cta_owner}
-            </Link>
-          </div>
-        </div>
       </main>
+      <FinalCta title={c.cta_h2}>
+        <Link to="/advertiser" className={brandPrimaryCta}>
+          {c.cta_advertiser}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/owner" className={brandSecondaryCta}>
+          {c.cta_owner}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </FinalCta>
     </div>
   );
 }

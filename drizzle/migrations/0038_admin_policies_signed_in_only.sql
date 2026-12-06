@@ -1,0 +1,14 @@
+ALTER POLICY "Admins can view all advertiser profiles" ON public.advertiser_profiles TO authenticated;
+ALTER POLICY "Admins can update campaign requests" ON public.campaign_requests TO authenticated;
+ALTER POLICY "Admins can view campaign requests" ON public.campaign_requests TO authenticated;
+ALTER POLICY "incident_reports_admin_select" ON public.incident_reports TO authenticated;
+ALTER POLICY "incident_reports_admin_update" ON public.incident_reports TO authenticated;
+ALTER POLICY "Admins can view all owner profiles" ON public.owner_profiles TO authenticated;
+ALTER POLICY "admins manage refunds" ON public.refunds TO authenticated;
+ALTER POLICY "admin_all_messages" ON public.support_messages TO authenticated;
+ALTER POLICY "admin_all_rooms" ON public.support_rooms TO authenticated;
+ALTER POLICY "Admins can view all roles" ON public.user_roles TO authenticated;
+ALTER POLICY "Admins can update all vehicles" ON public.vehicles TO authenticated;
+ALTER POLICY "Admins can view all vehicles" ON public.vehicles TO authenticated;
+ALTER POLICY "admins see all wallet transactions" ON public.wallet_transactions TO authenticated;
+ALTER POLICY "admins see all wallets" ON public.wallets TO authenticated;

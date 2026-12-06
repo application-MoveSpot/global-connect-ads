@@ -2,7 +2,6 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "@/components/app/LanguageSwitcher";
 import logo from "@/assets/movespot-logo.png.asset.json";
 
 export function Navbar() {
@@ -66,7 +65,6 @@ export function Navbar() {
           </Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <LanguageSwitcher className="hidden lg:flex" />
           <Link
             to="/advertiser"
             className="hidden sm:inline-block rounded-full border border-header-border bg-header-card px-4 py-2 text-sm font-medium text-header-foreground hover:bg-header-muted/15 transition"
@@ -169,7 +167,6 @@ export function Navbar() {
             >
               {tx("nav.owner", "Espace propriétaire")}
             </Link>
-            <LanguageSwitcher className="py-2 lg:hidden [&>button]:text-header-muted [&>button:hover]:text-header-foreground" />
             <Link
               to="/commencer"
               onClick={() => setMobileMenuOpen(false)}

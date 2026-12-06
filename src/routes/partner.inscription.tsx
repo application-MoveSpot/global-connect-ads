@@ -1,3 +1,4 @@
+import { isValidFullName } from "@/lib/validation/full-name";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,6 +17,11 @@ import { Eye, EyeOff } from "lucide-react";
 export const Route = createFileRoute("/partner/inscription")({
   head: () => ({
     meta: [
+      { name: "description", content: "Créez votre compte partenaire MoveSpot." },
+      { property: "og:title", content: "Inscription partenaire — MoveSpot" },
+      { property: "og:description", content: "Créez votre compte partenaire MoveSpot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Inscription partenaire — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -179,8 +185,7 @@ function PartnerSignupPage() {
       setError(t("auth.invalid_company"));
       return;
     }
-    const nameRe = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,})+$/;
-    if (!nameRe.test(fullName.trim())) {
+    if (!isValidFullName(fullName)) {
       setError(t("auth.invalid_name"));
       return;
     }
@@ -244,8 +249,8 @@ function PartnerSignupPage() {
         </div>
       </header>
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="font-display text-3xl font-bold mb-2">{t("partner.inscription.title")}</h1>
-        <p className="text-sm text-muted-foreground mb-6">{t("partner.inscription.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("partner.inscription.title")}</h1>
+        <p className="text-center text-sm text-muted-foreground mb-6">{t("partner.inscription.subtitle")}</p>
 
         {step === "auth" ? (
           <form

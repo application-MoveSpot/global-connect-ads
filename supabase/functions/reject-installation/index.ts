@@ -16,7 +16,14 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { singleRelation } from "../../../src/lib/data/postgrest-relation.ts";
+// Inlined from src/lib/data/postgrest-relation.ts: a deployed function can only
+// bundle files that live inside supabase/functions.
+function singleRelation<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) {
+    return value.length === 1 ? value[0] ?? null : null;
+  }
+  return value ?? null;
+}
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

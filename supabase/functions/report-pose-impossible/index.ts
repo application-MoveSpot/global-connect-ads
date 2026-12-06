@@ -78,7 +78,16 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { mission_id, reason, photo_paths, fault_cause } = body;
+  const { mission_id, photo_paths, fault_cause } = body;
+  // Le motif est du texte brut : sans balises, liens ni caractères de contrôle, et borné.
+  const reason =
+    typeof body.reason === "string"
+      ? body.reason
+          .replace(/[\u0000-\u001f\u007f<>]/g, " ")
+          .replace(/(?:https?:\/\/|www\.)\S+/gi, "[lien retiré]")
+          .replace(/\s+/g, " ")
+          .trim()
+      : "";
 
   // ── Validate inputs ───────────────────────────────────────────────────────
   if (!mission_id || typeof mission_id !== "string") {
@@ -87,7 +96,7 @@ Deno.serve(async (req: Request) => {
   if (!reason || typeof reason !== "string" || reason.trim().length < 10) {
     return json({ error: "reason must be at least 10 characters" }, 422);
   }
-  if (reason.trim().length > 1000) {
+  if (reason.length > 1000) {
     return json({ error: "reason must be at most 1000 characters" }, 422);
   }
   if (!Array.isArray(photo_paths) || photo_paths.length < 2) {
@@ -114,6 +123,18 @@ Deno.serve(async (req: Request) => {
   if (mission.payee_user_id !== user.id) {
     return json({ error: "Forbidden: you are not assigned to this mission" }, 403);
   }
+
+  // ── Photos : uniquement celles du poseur pour cette mission, sans lien signé ──
+  const ownFolder = `${user.id}/${mission_id}/`;
+  for (const p of photo_paths) {
+    if (
+      !p || typeof p.path !== "string" || p.path.includes("..") ||
+      !p.path.startsWith(ownFolder) || p.path.length <= ownFolder.length
+    ) {
+      return json({ error: "photo_paths must be your own files for this mission" }, 422);
+    }
+  }
+  const safePhotoPaths = photo_paths.map((p) => ({ path: p.path, url: null as string | null }));
 
   // ── 24h time-lock ─────────────────────────────────────────────────────────
   if (mission.scheduled_date) {
@@ -188,7 +209,7 @@ Deno.serve(async (req: Request) => {
     payload: {
       mission_id,
       fault_cause,
-      photo_paths,
+      photo_paths: safePhotoPaths,
       reason:      reason.trim(),
       reported_at: now,
     },
@@ -225,7 +246,7 @@ Deno.serve(async (req: Request) => {
     // 3. Owner warning email via pgmq
     const { data: { user: ownerAuth } } = await admin.auth.admin.getUserById(ownerUserId);
     if (ownerAuth?.email) {
-      const photoList = photo_paths
+      const photoList = safePhotoPaths
         .filter((p) => typeof p.url === "string" && /^https:\/\//i.test(p.url))
         .map((p, i) => `• Photo ${i + 1} : ${esc(p.url)}`)
         .join("<br/>");

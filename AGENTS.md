@@ -4,9 +4,9 @@
 - Admin insurance-lock queries cast only the lagging column names and payloads (`as never`) while generated types lack `auto_insurance_verified` / `rcpro_verified`; remove the casts once the columns exist and types are regenerated, never edit generated types by hand.
 - Legacy financial query results use scoped PostgREST overrideTypes when generated types lag existing migrations; keep generated clients untouched and preserve the selected fields and charging rules during type-only repairs.
 - Legacy function helpers use the imported SupabaseClient type and native promises before catch; normalize to-one relations with singleRelation and reject missing or ambiguous assigned profiles, because query builders and embedded cardinality are not ordinary promises or guaranteed objects.
-- The standalone /promo-short studio omits site chrome but retains BetaGuard; an AudioContext clock drives a client-only R3F scene composited with aligned captions onto one 1080×1920 canvas. MediaRecorder combines its video track with a Web Audio destination, so export includes the same picture and audio as preview in the actual supported format; saved narration is reused without page-load regeneration. Studio vinyl uses DecalGeometry projected onto body triangles, avoiding floating panels and wheel/glass coverage.
+- The standalone /promo-short studio omits site chrome but keeps BetaGuard; one AudioContext clock drives a client-only R3F scene and captions on a 1080×1920 canvas, and MediaRecorder merges its video track with a Web Audio destination so export matches preview. Saved narration is reused, never regenerated on load. Vinyl: DecalGeometry on body triangles.
 
-- Standalone promo films live at `/promo-*` routes (root omits site chrome for that prefix, BetaGuard stays); `/promo-poseur` is a deterministic 1080×1920 DOM film driven by one clock and `src/lib/promo/poseur-timeline.ts`. It is internal: `beforeLoad` permits preview hosts or a signed-in admin (`isAdmin`), else `notFound()`; never link to it publicly. Its download prepares frames offline through mediabunny, then plays the prepared film onto `canvas.captureStream(30)` for native MediaRecorder export, because live DOM rasterisation cannot sustain 30 fps. Validation previews use four distinct schematic orientations, never zooms of one photograph, to distinguish front, rear, driver and passenger views.
+- Standalone promo films live at `/promo-*` routes (root omits site chrome for that prefix, BetaGuard stays); `/promo-poseur` is a deterministic 1080×1920 DOM film driven by one clock and `src/lib/promo/poseur-timeline.ts`. It is internal: `beforeLoad` permits preview hosts or a signed-in admin (`isAdmin`), else `notFound()`; never link to it publicly. Its download prepares frames offline through mediabunny, then plays the prepared film onto `canvas.captureStream(30)` for native MediaRecorder export. Validation previews are four distinct schematics, never zooms of one photo.
 
 - Public provider listings use the restricted public_provider_profiles view with approved status and Stripe active/trialing filtering; its explicit public-field allowlist permits anonymous reads without exposing private profile fields.
 
@@ -73,3 +73,11 @@ Si une section témoignages est vide, utiliser systématiquement le composant pl
 
 - A valid QR signature is not enough: every token-authenticated server function calls `assertQrTokenActive` (`src/lib/qr/qr-access.server.ts`) so a driver token dies when the vehicle's `driver_id` no longer matches, because tokens may have no expiry.
 - Client INSERTs get the same field protection as UPDATEs: `campaign_requests_a_protect_insert` and `obstacle_reports_a_protect_fields` reset payment, status and admin-validation columns for non-service, non-admin callers, because an UPDATE-only guard lets a crafted INSERT set them.
+
+- `has_role(uid,'admin')`/`is_admin()` need `aal2` (sign-in page uses `check_is_admin()`); admin policies are `TO authenticated` since `anon` cannot run `has_role`. Admin checks use the `has_role` RPC, never `admin_profiles`.
+- Triggers own campaign price, owner payout/vigilance fields and the quote↔AI-brief link for non-service callers.
+- `anon` reads `vehicles` through a column grant: extend it before a visitor page selects a new column; no `select("*")`.
+- Uploads are typed by `sniffImageMime`; a path is signed only inside its vehicle, mission or user folder.
+- Edge functions import only files under `supabase/functions`.
+
+- Public pages build hero, stats and final CTA from `src/components/shared/BrandPage.tsx` to stay in the home page look.

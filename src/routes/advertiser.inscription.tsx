@@ -11,7 +11,6 @@ import { firePixelEvent } from "@/lib/analytics/pixels";
 import { htmlEscape } from "@/lib/security/csp";
 import { SignedInBanner } from "@/components/app/SignedInBanner";
 import { HoneypotField } from "@/components/app/HoneypotField";
-import { LogoLink } from "@/components/app/LogoLink";
 import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { RouteError } from "@/components/app/RouteError";
 import { resolveReferralCode } from "@/lib/commercial/commercial.functions";
@@ -28,6 +27,11 @@ type Search = { redirect?: string; ref?: string; invite?: string; mode?: "signin
 export const Route = createFileRoute("/advertiser/inscription")({
   head: () => ({
     meta: [
+      { name: "description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      { property: "og:title", content: "Inscription annonceur — MoveSpot" },
+      { property: "og:description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Inscription annonceur — MoveSpot" },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -364,10 +368,7 @@ function AnnonceurInscription() {
 
   return (
     <div className="min-h-screen bg-background p-4 flex items-center justify-center">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-elevated">
-        <div className="mb-4">
-          <LogoLink />
-        </div>
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-left shadow-elevated sm:p-8">
         <Link
           to="/"
           className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
@@ -377,12 +378,12 @@ function AnnonceurInscription() {
 
         {step === "auth" ? (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {mode === "signup"
                 ? t("advertiser.inscription.auth_signup_title")
                 : t("advertiser.inscription.auth_signin_title")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-center text-sm text-muted-foreground mb-6">
               {mode === "signup"
                 ? t("advertiser.inscription.auth_signup_desc")
                 : t("advertiser.inscription.auth_signin_desc")}
@@ -432,7 +433,7 @@ function AnnonceurInscription() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
               >
                 {loading
                   ? "..."
@@ -455,7 +456,7 @@ function AnnonceurInscription() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold mt-4 mb-2">
+            <h1 className="text-center mt-5 mb-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               {t("advertiser.inscription.profile_title")}
             </h1>
             <SignedInBanner onSignedOut={() => setStep("auth")} />
@@ -699,7 +700,7 @@ function AnnonceurInscription() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
+                className="w-full min-h-14 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-base font-bold shadow-orange-glow hover:bg-primary/90 transition disabled:opacity-60 disabled:shadow-none"
               >
                 {loading ? "..." : t("advertiser.inscription.btn_continue")}
               </button>

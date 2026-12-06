@@ -113,7 +113,7 @@ export function ValidateInstallationModal({
   const { mutateAsync: submitInstallation } = useSubmitInstallation();
 
   const allUploaded = PHOTO_SLOTS.every(
-    ({ key }) => slots[key].storageUrl !== null && !slots[key].uploading,
+    ({ key }) => slots[key].storagePath !== null && !slots[key].uploading,
   );
 
   const anyUploading = PHOTO_SLOTS.some(({ key }) => slots[key].uploading);
@@ -149,16 +149,12 @@ export function ValidateInstallationModal({
       return;
     }
 
-    const { data: signed } = await supabase.storage
-      .from("installation-validations")
-      .createSignedUrl(path, 60 * 60 * 24 * 7);
-
+    // Aucun lien signé n'est créé à l'envoi : seul le chemin est transmis.
     setSlots((prev) => ({
       ...prev,
       [slotKey]: {
         ...prev[slotKey],
         storagePath: path,
-        storageUrl: signed?.signedUrl ?? null,
         uploading: false,
         error: null,
       },
@@ -181,7 +177,7 @@ export function ValidateInstallationModal({
       const photos = PHOTO_SLOTS.map(({ key }) => ({
         proof_type: key,
         storage_path: slots[key].storagePath!,
-        storage_url: slots[key].storageUrl,
+        storage_url: null,
       }));
 
       await submitInstallation({
@@ -324,7 +320,7 @@ export function ValidateInstallationModal({
           <div className="grid grid-cols-2 gap-3">
             {PHOTO_SLOTS.map(({ key, label, description }) => {
               const slot = slots[key];
-              const hasPhoto = slot.storageUrl !== null && !slot.uploading;
+              const hasPhoto = slot.storagePath !== null && !slot.uploading;
 
               return (
                 <div key={key} className="flex flex-col gap-1.5">
@@ -405,11 +401,11 @@ export function ValidateInstallationModal({
 
           {/* Compteur */}
           <p className="text-xs text-muted-foreground">
-            {PHOTO_SLOTS.filter(({ key }) => slots[key].storageUrl !== null).length}/4 photos
+            {PHOTO_SLOTS.filter(({ key }) => slots[key].storagePath !== null).length}/4 photos
             téléversées
             {!allUploaded && (
               <span className="text-rose-500 ml-1">
-                — {PHOTO_SLOTS.filter(({ key }) => slots[key].storageUrl === null).length}{" "}
+                — {PHOTO_SLOTS.filter(({ key }) => slots[key].storagePath === null).length}{" "}
                 manquante(s)
               </span>
             )}

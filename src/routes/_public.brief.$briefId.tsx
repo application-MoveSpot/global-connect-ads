@@ -7,7 +7,13 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_public/brief/$briefId")({
   head: () => ({
-    meta: [{ name: "robots", content: "noindex,nofollow" }],
+    meta: [
+      { title: "Brief publicitaire — MoveSpot" },
+      { name: "description", content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot." },
+      { property: "og:title", content: "Brief publicitaire — MoveSpot" },
+      { property: "og:description", content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },{ name: "robots", content: "noindex,nofollow" }],
   }),
   component: PublicBriefPage,
   errorComponent: ({ error }: { error: Error }) => <RouteError error={error} />,
@@ -119,7 +125,7 @@ function PublicBriefPage() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-6">
         {/* Header */}
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 space-y-3">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="flex flex-col items-center text-center gap-3">
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
                 Brief publicitaire
@@ -131,7 +137,7 @@ function PublicBriefPage() {
             </span>
           </div>
 
-          <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+          <p className="text-center text-sm text-foreground leading-relaxed whitespace-pre-wrap">
             {brief.description}
           </p>
         </div>

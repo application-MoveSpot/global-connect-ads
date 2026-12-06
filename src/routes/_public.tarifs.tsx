@@ -1,3 +1,5 @@
+import { FinalCta, PageHero, StatBand, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { Check, X, Minus } from "lucide-react";
@@ -28,8 +30,15 @@ type OwnerRow = {
 
 const CONTENT = {
   fr: {
-    h1: "Transparent sur les prix",
-    desc: "Pas d'abonnement caché, pas de frais d'activation. Vous payez uniquement quand une campagne se réalise.",
+    eyebrow: "Tarifs",
+    h1: "Combien ça coûte vraiment\u00a0?",
+    desc: "Pas d'abonnement caché. Pas de frais d'activation. Vous payez quand votre campagne roule.",
+    hero_cta: "Je lance ma campagne",
+    stats: [
+      { label: "À partir de", value: "25 €/jour" },
+      { label: "Inscription", value: "0 €" },
+      { label: "Engagement", value: "aucun" },
+    ],
     answer_pricing:
       "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Pour les poseurs, les abonnements mensuels débutent à 29 €. Aucun frais caché, aucun engagement minimum.",
     // Advertiser section
@@ -174,10 +183,10 @@ const CONTENT = {
       },
     ],
     // CTA
-    cta_h2: "Prêt à démarrer ?",
-    cta_desc: "Inscription gratuite, première campagne en moins de 10 minutes.",
-    cta_advertiser: "Je lance une campagne",
-    cta_owner: "J'inscris mon véhicule",
+    cta_h2: "La ville vous attend.",
+    cta_desc: "Inscription gratuite. Votre première campagne en moins de 10 minutes.",
+    cta_advertiser: "Je diffuse ma pub",
+    cta_owner: "Je deviens diffuseur",
     // Partenaire Réseau
     part_eyebrow: "Partenaires Réseau",
     part_h2: "Vous apportez des clients ou des flottes — 149 €/mois",
@@ -228,8 +237,15 @@ const CONTENT = {
     ] as OwnerRow[],
   },
   en: {
-    h1: "Transparent pricing",
-    desc: "No hidden subscription, no activation fee. You pay only when a campaign runs.",
+    eyebrow: "Pricing",
+    h1: "What does it really cost?",
+    desc: "No hidden subscription. No activation fee. You pay when your campaign is on the road.",
+    hero_cta: "Launch my campaign",
+    stats: [
+      { label: "From", value: "€25/day" },
+      { label: "Sign-up", value: "€0" },
+      { label: "Commitment", value: "none" },
+    ],
     answer_pricing:
       "MoveSpot advertiser pricing starts at €25/day per vehicle (€1.80/km²/day, €2.70/km²/day in major urban areas). Registration is free. MoveSpot charges 30% commission (25% with a validated business registration). Installer monthly plans start at €29. No hidden fees, no minimum commitment.",
     adv_eyebrow: "Advertisers",
@@ -364,10 +380,10 @@ const CONTENT = {
         a: "A Fleet Owner registers their vehicles for free and keeps 70% of every campaign — no subscription required. A Network Partner is a business referrer (agency, broker, fleet manager) who connects advertisers or fleets with MoveSpot and earns network commissions. The Network Partner subscription is €149/month, no commitment.",
       },
     ],
-    cta_h2: "Ready to get started?",
-    cta_desc: "Free sign-up, first campaign live in under 10 minutes.",
-    cta_advertiser: "Launch a campaign",
-    cta_owner: "Register my vehicle",
+    cta_h2: "The city is waiting for you.",
+    cta_desc: "Free sign-up. Your first campaign live in under 10 minutes.",
+    cta_advertiser: "Run my ad",
+    cta_owner: "Become a carrier",
     part_eyebrow: "Network Partners",
     part_h2: "You bring clients or fleets — €149/month",
     part_sub: "Listed in the MoveSpot partner directory, commissions on your referrals. Different from the Vehicle Owner role, which is always free.",
@@ -430,32 +446,34 @@ function Tarifs() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-6xl mx-auto px-4 py-14">
-        {/* Hero */}
-        <div className="text-center mb-16">
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">{c.h1}</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-4">{c.desc}</p>
-          <p
-            id="geo-answer"
-            className="text-sm text-muted-foreground/80 border-l-2 border-primary/40 pl-4 max-w-2xl mx-auto text-left italic"
-          >
-            {c.answer_pricing}
-          </p>
-        </div>
+      <PageHero eyebrow={c.eyebrow} title={c.h1} subtitle={c.desc}>
+        <Link to="/advertiser/inscription" className={brandPrimaryCta}>
+          {c.hero_cta}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </PageHero>
+      <StatBand items={c.stats} />
+      <main className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
+        <p
+          id="geo-answer"
+          className="mx-auto mb-20 max-w-3xl text-center text-sm italic text-muted-foreground/80"
+        >
+          {c.answer_pricing}
+        </p>
 
         {/* ── Annonceurs / Advertisers ── */}
-        <section className="mb-20">
-          <div className="mb-8">
-            <span className="text-xs font-semibold tracking-widest uppercase text-primary">
+        <section className="mb-24 sm:mb-28">
+          <div className="mb-8 text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
               {c.adv_eyebrow}
             </span>
-            <h2 className="font-display text-3xl font-bold mt-1">{c.adv_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.adv_h2}</h2>
             <p className="text-muted-foreground mt-2">{c.adv_sub}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-5 mb-10">
             {/* Individual */}
-            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col">
+            <div className="rounded-3xl border border-border bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
                   {c.card1_badge}
@@ -466,7 +484,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card1_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -474,14 +492,14 @@ function Tarifs() {
               </ul>
               <Link
                 to="/advertiser/inscription"
-                className="rounded-lg border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
+                className="rounded-full border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
               >
                 {c.card1_cta}
               </Link>
             </div>
 
             {/* SME — highlighted */}
-            <div className="rounded-2xl border-2 border-primary bg-card p-6 flex flex-col relative">
+            <div className="rounded-3xl border-2 border-primary bg-card p-6 text-center flex flex-col relative">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-semibold bg-primary text-primary-foreground px-3 py-1 rounded-full">
                 {c.card2_popular}
               </div>
@@ -495,7 +513,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card2_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -503,14 +521,14 @@ function Tarifs() {
               </ul>
               <Link
                 to="/advertiser/inscription"
-                className="rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold text-center hover:bg-primary/90 transition shadow-glow"
+                className="rounded-full bg-primary text-primary-foreground py-2.5 text-sm font-semibold text-center hover:bg-primary/90 transition shadow-glow"
               >
                 {c.card2_cta}
               </Link>
             </div>
 
             {/* Enterprise */}
-            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col">
+            <div className="rounded-3xl border border-border bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
                   {c.card3_badge}
@@ -521,7 +539,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card3_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card3_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -530,7 +548,7 @@ function Tarifs() {
               <Link
                 to="/contact"
                 search={{ plan: "enterprise" }}
-                className="rounded-lg border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
+                className="rounded-full border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
               >
                 {c.card3_cta}
               </Link>
@@ -581,17 +599,17 @@ function Tarifs() {
         </section>
 
         {/* ── Propriétaires / Owners ── */}
-        <section className="mb-20">
-          <div className="mb-8">
+        <section className="mb-24 sm:mb-28">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-signal">
               {c.own_eyebrow}
             </span>
-            <h2 className="font-display text-3xl font-bold mt-1">{c.own_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.own_h2}</h2>
             <p className="text-muted-foreground mt-2">{c.own_sub}</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5 mb-10 max-w-3xl">
-            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col">
+          <div className="mx-auto grid md:grid-cols-2 gap-5 mb-10 max-w-3xl">
+            <div className="rounded-3xl border border-border bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
                   {c.own_card1_badge}
@@ -604,7 +622,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.own_card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card1_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -612,13 +630,13 @@ function Tarifs() {
               </ul>
               <Link
                 to="/owner/inscription"
-                className="rounded-lg border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
+                className="rounded-full border border-border py-2.5 text-sm font-medium text-center hover:bg-secondary transition"
               >
                 {c.own_card1_cta}
               </Link>
             </div>
 
-            <div className="rounded-2xl border-2 border-signal/40 bg-card p-6 flex flex-col">
+            <div className="rounded-2xl border-2 border-signal/40 bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-signal/10 text-signal">
                   {c.own_card2_badge}
@@ -631,7 +649,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.own_card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card2_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -639,14 +657,14 @@ function Tarifs() {
               </ul>
               <Link
                 to="/owner/inscription"
-                className="rounded-lg bg-signal text-white py-2.5 text-sm font-semibold text-center hover:bg-signal/90 transition"
+                className="rounded-full bg-signal text-white py-2.5 text-sm font-semibold text-center hover:bg-signal/90 transition"
               >
                 {c.own_card2_cta}
               </Link>
             </div>
           </div>
 
-          <details className="rounded-xl border border-border overflow-hidden max-w-3xl">
+          <details className="rounded-xl border border-border overflow-hidden mx-auto max-w-3xl">
             <summary className="px-6 py-4 cursor-pointer text-sm font-medium hover:bg-secondary/30 transition select-none flex items-center justify-between">
               <span>{c.own_comparison}</span>
               <span className="text-muted-foreground text-xs">▼</span>
@@ -686,20 +704,20 @@ function Tarifs() {
         </section>
 
         {/* ── Prestataires / Installers ── */}
-        <section className="mb-20">
-          <div className="mb-8">
+        <section className="mb-24 sm:mb-28">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">
               {c.prov_eyebrow}
             </span>
-            <h2 className="font-display text-3xl font-bold mt-1">{c.prov_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.prov_h2}</h2>
             <p className="text-muted-foreground mt-2">{c.prov_sub}</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5 max-w-4xl">
+          <div className="mx-auto grid md:grid-cols-3 gap-5 max-w-4xl">
             {c.prov_plans.map((plan) => (
               <div
                 key={plan.name}
-                className={`rounded-2xl border p-6 flex flex-col ${plan.highlight ? "border-2 border-primary bg-card" : "border-border bg-card"}`}
+                className={`rounded-3xl border p-6 text-center flex flex-col ${plan.highlight ? "border-2 border-primary bg-card" : "border-border bg-card"}`}
               >
                 {plan.highlight && (
                   <div className="text-xs font-semibold text-primary mb-3">
@@ -707,14 +725,14 @@ function Tarifs() {
                   </div>
                 )}
                 <div className="font-display text-xl font-bold mb-2">{plan.name}</div>
-                <div className="flex items-baseline gap-1 mb-1">
+                <div className="flex justify-center items-baseline gap-1 mb-1">
                   <span className="font-display text-3xl font-bold">{plan.price}</span>
                   <span className="text-sm text-muted-foreground">{plan.unit}</span>
                 </div>
                 <div className="text-xs text-muted-foreground mb-5">{c.prov_trial}</div>
                 <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2">
+                    <li key={f} className="flex justify-center gap-2">
                       <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                       {f}
                     </li>
@@ -722,7 +740,7 @@ function Tarifs() {
                 </ul>
                 <Link
                   to={plan.href as "/provider/inscription"}
-                  className={`rounded-lg py-2.5 text-sm font-medium text-center transition ${plan.highlight ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-border hover:bg-secondary"}`}
+                  className={`rounded-full py-2.5 text-sm font-medium text-center transition ${plan.highlight ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-border hover:bg-secondary"}`}
                 >
                   {plan.cta}
                 </Link>
@@ -732,30 +750,30 @@ function Tarifs() {
         </section>
 
         {/* ── Partenaires Réseau / Network Partners ── */}
-        <section className="mb-20">
-          <div className="mb-8">
+        <section className="mb-24 sm:mb-28">
+          <div className="mb-8 text-center">
             <span className="text-xs font-semibold tracking-widest uppercase text-primary/70">
               {c.part_eyebrow}
             </span>
-            <h2 className="font-display text-3xl font-bold mt-1">{c.part_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.part_h2}</h2>
             <p className="text-muted-foreground mt-2">{c.part_sub}</p>
           </div>
 
-          <div className="max-w-sm mb-6">
-            <div className="rounded-2xl border-2 border-primary/30 bg-card p-6 flex flex-col">
+          <div className="mx-auto max-w-sm mb-6">
+            <div className="rounded-2xl border-2 border-primary/30 bg-card p-6 text-center flex flex-col">
               <div className="mb-4">
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
                   {c.part_badge}
                 </span>
               </div>
-              <div className="flex items-baseline gap-1 mb-1">
+              <div className="flex justify-center items-baseline gap-1 mb-1">
                 <span className="font-display text-4xl font-bold">{c.part_price}</span>
                 <span className="text-sm text-muted-foreground">{c.part_unit}</span>
               </div>
               <div className="text-xs text-muted-foreground mb-6">{c.part_trial}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.part_features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex justify-center gap-2">
                     <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
                     {f}
                   </li>
@@ -763,21 +781,21 @@ function Tarifs() {
               </ul>
               <Link
                 to="/partner/inscription"
-                className="rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold text-center hover:bg-primary/90 transition shadow-glow"
+                className="rounded-full bg-primary text-primary-foreground py-2.5 text-sm font-semibold text-center hover:bg-primary/90 transition shadow-glow"
               >
                 {c.part_cta}
               </Link>
             </div>
           </div>
 
-          <div className="max-w-lg rounded-xl border border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">
+          <div className="mx-auto max-w-lg rounded-xl border border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">ℹ️</span> {c.part_distinct}
           </div>
         </section>
 
         {/* ── FAQ ── */}
-        <section className="mb-20 max-w-2xl">
-          <h2 className="font-display text-2xl font-bold mb-6">{c.faq_h2}</h2>
+        <section className="mx-auto max-w-3xl">
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.faq_h2}</h2>
           <div className="space-y-4">
             {c.faq.map((item, i) => (
               <details key={i} className="rounded-xl border border-border overflow-hidden group">
@@ -792,26 +810,17 @@ function Tarifs() {
           </div>
         </section>
 
-        {/* CTA final */}
-        <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-signal/10 border border-border p-10 text-center">
-          <h2 className="font-display text-2xl font-bold mb-3">{c.cta_h2}</h2>
-          <p className="text-muted-foreground mb-6">{c.cta_desc}</p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              to="/advertiser/inscription"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold hover:bg-primary/90 transition shadow-glow"
-            >
-              {c.cta_advertiser}
-            </Link>
-            <Link
-              to="/owner/inscription"
-              className="rounded-full bg-card text-foreground border border-border px-6 py-3 font-semibold hover:bg-secondary transition"
-            >
-              {c.cta_owner}
-            </Link>
-          </div>
-        </div>
       </main>
+      <FinalCta title={c.cta_h2} subtitle={c.cta_desc}>
+        <Link to="/advertiser/inscription" className={brandPrimaryCta}>
+          {c.cta_advertiser}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/owner/inscription" className={brandSecondaryCta}>
+          {c.cta_owner}
+          <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </FinalCta>
     </div>
   );
 }

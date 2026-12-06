@@ -80,8 +80,8 @@ function UnsubscribePage() {
 
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col justify-center px-6 py-16">
-      <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">MoveSpot</p>
-      <h1 className="mt-3 font-display text-3xl font-bold">{t("unsubscribe.title")}</h1>
+      <p className="text-center text-xs uppercase tracking-[0.3em] text-muted-foreground">MoveSpot</p>
+      <h1 className="text-center mt-3 font-display text-3xl font-bold">{t("unsubscribe.title")}</h1>
 
       {state === "loading" ? (
         <p className="mt-4 text-muted-foreground">{t("unsubscribe.loading")}</p>

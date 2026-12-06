@@ -1,5 +1,7 @@
 import { safeReturnUrl } from "@/lib/security/safe-return-url";
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
+import { resolveCinetPayTopupAmount } from "./cinetpay-topup-amount";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { captureServerException } from "@/lib/sentry.server";
@@ -62,7 +64,9 @@ export async function verifyCinetPayTransaction(transactionId: string): Promise<
 // ================== ADVERTISER — Wallet top-up via CinetPay ==================
 
 const CinetPayTopupInput = z.object({
-  amountXof: z.number().int().min(100).max(5_000_000),
+  // Validate in the handler so every invalid amount gets HTTP 400, including
+  // missing, fractional and non-numeric values, before any payment side effect.
+  amountXof: z.unknown(),
   returnUrl: z
     .string()
     .url()
@@ -74,6 +78,12 @@ export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: z.infer<typeof CinetPayTopupInput>) => CinetPayTopupInput.parse(d))
   .handler(async ({ data, context }): Promise<{ payment_url: string; transaction_id: string } | { error: string }> => {
+    const amountXof = resolveCinetPayTopupAmount(data.amountXof);
+    if (amountXof === null) {
+      setResponseStatus(400);
+      return { error: "Montant de recharge non autorisé." };
+    }
+
     const { userId, supabase } = context;
 
     const { apiKey, siteId } = getCinetPayCredentials();
@@ -109,13 +119,27 @@ export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
 
     // Store EUR cents alongside XOF so the webhook can credit the correct amount.
     // 655.957 XOF = 1 EUR (fixed peg for CFA franc)
-    const amountEurCents = Math.round((data.amountXof / 655.957) * 100);
+    const amountEurCents = Math.round((amountXof / 655.957) * 100);
     const customData = JSON.stringify({
       user_id: userId,
-      amount_xof: data.amountXof,
+      amount_xof: amountXof,
       amount_eur_cents: amountEurCents,
       ...(data.campaignBriefId ? { campaign_brief_id: data.campaignBriefId } : {}),
     });
+
+    // Record the top-up before the provider is called: the payment notification is
+    // only processed for a transaction this server created, for this account.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: intentError } = await supabaseAdmin.from("cinetpay_topup_intents").insert({
+      transaction_id: transactionId,
+      user_id: userId,
+      amount_xof: amountXof,
+      amount_eur_cents: amountEurCents,
+    });
+    if (intentError) {
+      captureServerException(new Error(intentError.message), { category: "payment", userId });
+      return { error: "Erreur lors de l'initialisation du paiement mobile." };
+    }
 
     try {
       const res = await fetch(CINETPAY_API_URL, {
@@ -125,7 +149,7 @@ export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
           apikey: apiKey,
           site_id: siteId,
           transaction_id: transactionId,
-          amount: data.amountXof,
+          amount: amountXof,
           currency: "XOF",
           description: "Recharge portefeuille MoveSpot",
           return_url: data.returnUrl,

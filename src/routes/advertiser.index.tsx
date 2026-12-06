@@ -165,11 +165,17 @@ function AnnonceurDashboard() {
         </div>
       )}
 
-      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-        <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold">{t("advertiser.my_campaigns")}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0 text-left">
+            <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              {t("advertiser.space_eyebrow")}
+            </div>
+            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+              {t("advertiser.my_campaigns")}
+            </h1>
+            <p className="mt-2 text-base text-muted-foreground">
               {t("advertiser.campaigns_subtitle")}
             </p>
           </div>
@@ -419,8 +425,8 @@ function AnnonceurDashboard() {
 
         {!isIndividual &&
           requests.some((r) => ["approved", "paid", "completed"].includes(r.status)) && (
-            <section className="mt-10">
-              <h2 className="font-display text-2xl font-bold mb-4">
+            <section className="mt-16">
+              <h2 className="mb-5 font-display text-3xl font-bold leading-tight tracking-tight">
                 {t("advertiser.analytics.title")}
               </h2>
               <AnalyticsDashboard requests={requests} />
@@ -429,17 +435,17 @@ function AnnonceurDashboard() {
 
         {userId && <AdvertiserCreativeMissions userId={userId} />}
 
-        <section className="mt-12">
+        <section className="mt-16">
           <AdvertiserReports />
         </section>
 
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold mb-2">{t("advertiser.map_title")}</h2>
+        <section className="mt-16">
+          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">{t("advertiser.map_title")}</h2>
           <p className="text-sm text-muted-foreground mb-4">{t("advertiser.map_desc")}</p>
           <MobilityMap />
         </section>
 
-        <section className="mt-12">
+        <section className="mt-16">
           <ReferralWidget />
         </section>
 
@@ -811,25 +817,25 @@ function AnalyticsDashboard({ requests }: { requests: AdvertiserReq[] }) {
   return (
     <div className="space-y-4">
       <div className="grid sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-1">
+        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {t("advertiser.analytics.campaigns_count")}
           </p>
-          <p className="font-display text-3xl font-bold text-primary">{done.length}</p>
+          <p className="font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">{done.length}</p>
         </div>
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-1">
+        <div className="rounded-3xl border border-primary/30 bg-primary/5 p-6 text-center space-y-2">
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {t("advertiser.analytics.total_impressions")}
           </p>
-          <p className="font-display text-3xl font-bold text-primary">
+          <p className="font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">
             {totalImpressions.toLocaleString(locale)}
           </p>
         </div>
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-1">
+        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {t("advertiser.analytics.cpm")}
           </p>
-          <p className="font-display text-3xl font-bold">
+          <p className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
             {cpm > 0
               ? cpm.toLocaleString(locale, {
                   style: "currency",
