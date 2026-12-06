@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 export type CommissionTier = "particulier" | "pme" | "enterprise";
 
@@ -29,7 +30,7 @@ export type MarginRow = {
 
 // ── Lecture des taux (admin) ──────────────────────────────────────────────────
 export const getCommissionRates = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -65,7 +66,7 @@ const NewRateInput = z.object({
 });
 
 export const addCommissionRate = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .inputValidator((d: z.infer<typeof NewRateInput>) => NewRateInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -100,7 +101,7 @@ export const addCommissionRate = createServerFn({ method: "POST" })
 
 // ── Stats de marge par campagne (admin) ──────────────────────────────────────
 export const getCampaignMarginStats = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
