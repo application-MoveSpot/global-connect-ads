@@ -4,6 +4,23 @@ import { removeBackground } from "@imgly/background-removal";
 const cache = new Map<string, string>();
 const detouredCache = new Map<string, boolean>();
 
+// Allowlist: seuls les logos hébergés sur notre Supabase ou en data: URI sont traités.
+// Empêche le hook de fetcher des URLs arbitraires passées en entrée.
+function isAllowedLogoUrl(url: string): boolean {
+  if (url.startsWith("data:image/") || url.startsWith("blob:")) return true;
+  try {
+    const { protocol, hostname } = new URL(url);
+    return (
+      protocol === "https:" &&
+      (hostname.endsWith(".supabase.co") ||
+        hostname.endsWith(".supabase.in") ||
+        hostname === "supabase.co")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function useProcessedLogo(logoUrl: string | null | undefined) {
   const [processedUrl, setProcessedUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -14,6 +31,7 @@ export function useProcessedLogo(logoUrl: string | null | undefined) {
     setIsProcessing(false);
     setIsDetoured(false);
     if (!logoUrl) return;
+    if (!isAllowedLogoUrl(logoUrl)) return;
 
     const cached = cache.get(logoUrl);
     if (cached) {
