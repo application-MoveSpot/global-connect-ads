@@ -509,7 +509,9 @@ export function BookingForm({ spot, onClose }: Props) {
           creative_files: uploadedPaths,
           pose_fee_cents: installerFees.poseFee,
           depose_fee_cents: installerFees.deposeFee,
-          installation_notes: installationAddress.trim() || null,
+          installation_notes: null,
+          pose_location_type: poseLocationType ?? null,
+          installation_address: installationAddress.trim() || null,
           ad_format: spot.format ?? null,
         },
       });
