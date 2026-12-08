@@ -24,6 +24,8 @@ const CreateCampaignRequestInput = z.object({
   pose_fee_cents: z.number().int().nonnegative().optional().default(0),
   depose_fee_cents: z.number().int().nonnegative().optional().default(0),
   installation_notes: z.string().max(500).nullable().optional(),
+  pose_location_type: z.enum(["garage", "domicile"]).nullable().optional(),
+  installation_address: z.string().max(500).nullable().optional(),
   ad_format: z.string().max(100).nullable().optional(),
 });
 
@@ -94,6 +96,8 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
       pose_fee_cents: data.pose_fee_cents,
       depose_fee_cents: data.depose_fee_cents,
       installation_notes: data.installation_notes ?? null,
+      pose_location_type: data.pose_location_type ?? null,
+      installation_address: data.installation_address ?? null,
       ad_format: data.ad_format ?? null,
     };
 
