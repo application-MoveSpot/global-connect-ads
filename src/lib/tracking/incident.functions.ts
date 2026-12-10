@@ -128,6 +128,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
     }
 
     // Trouver le poseur le plus récent pour ce véhicule (best-effort)
+    // Sécurité : on vérifie que le provider_id résolu correspond bien à un profil
+    // prestataire enregistré — empêche qu'un annonceur injecte son propre user_id
+    // comme provider_id dans service_quotes pour usurper le rôle de poseur.
     let installerId: string | null = null;
     if (isVinyl) {
       try {
@@ -138,7 +141,15 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
           .order("created_at" as never, { ascending: false })
           .limit(1);
         const firstQuote = ((quotes ?? []) as Array<{ provider_id: string | null }>)[0];
-        if (firstQuote?.provider_id) installerId = firstQuote.provider_id;
+        if (firstQuote?.provider_id) {
+          // Vérifier que ce provider_id est bien un prestataire réel
+          const { data: provCheck } = await supabaseAdmin
+            .from("provider_profiles" as never)
+            .select("id")
+            .eq("user_id" as never, firstQuote.provider_id)
+            .maybeSingle();
+          if (provCheck) installerId = firstQuote.provider_id;
+        }
       } catch { /* best-effort */ }
     }
 
@@ -809,11 +820,25 @@ export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
         ...(ownerSet.data ?? []),
         ...(installerSet.data ?? []),
       ];
+
+      // Vérifier si l'accès via installer_id est légitime : l'utilisateur doit
+      // avoir un profil prestataire réel pour éviter qu'un installer_id forgé
+      // (via service_quotes) ouvre les photos d'un autre propriétaire.
+      let installerVerified = false;
+      if (reports.some((r) => r.installer_id === userId)) {
+        const { data: provProfile } = await supabaseAdmin
+          .from("provider_profiles" as never)
+          .select("id")
+          .eq("user_id" as never, userId)
+          .maybeSingle();
+        installerVerified = !!provProfile;
+      }
+
       // Un signalement ne donne accès qu'aux photos rangées dans le dossier de son
       // propre véhicule : y inscrire le chemin d'une photo d'autrui ne l'ouvre pas.
       const allowed = reports.some(
         (r) =>
-          (r.user_id === userId || r.installer_id === userId) &&
+          (r.user_id === userId || (r.installer_id === userId && installerVerified)) &&
           (data.path.startsWith(`${r.vehicle_id}/`) ||
             data.path.startsWith(`installer/${r.vehicle_id}/`)),
       );
