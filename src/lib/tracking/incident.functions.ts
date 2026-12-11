@@ -143,9 +143,10 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
         const firstQuote = ((quotes ?? []) as Array<{ provider_id: string | null }>)[0];
         if (firstQuote?.provider_id) {
           // Vérifier que ce provider_id est bien un prestataire réel
+          // provider_profiles.user_id est la PK (pas "id")
           const { data: provCheck } = await supabaseAdmin
             .from("provider_profiles" as never)
-            .select("id")
+            .select("user_id")
             .eq("user_id" as never, firstQuote.provider_id)
             .maybeSingle();
           if (provCheck) installerId = firstQuote.provider_id;
@@ -826,9 +827,10 @@ export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
       // (via service_quotes) ouvre les photos d'un autre propriétaire.
       let installerVerified = false;
       if (reports.some((r) => r.installer_id === userId)) {
+        // provider_profiles.user_id est la PK (pas "id")
         const { data: provProfile } = await supabaseAdmin
           .from("provider_profiles" as never)
-          .select("id")
+          .select("user_id")
           .eq("user_id" as never, userId)
           .maybeSingle();
         installerVerified = !!provProfile;
