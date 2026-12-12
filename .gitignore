@@ -1,4 +1,9 @@
 supabase/.temp/
+
+# Secrets — ne jamais commiter
+.env
+.env.local
+.env.*.local
 .claude/*
 !.claude/skills/
 
