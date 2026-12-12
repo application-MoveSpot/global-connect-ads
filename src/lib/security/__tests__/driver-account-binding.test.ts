@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chownSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { chownSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -11,10 +11,21 @@ const root = process.getuid?.() === 0;
 if (root) chownSync(dir, 65534, 65534);
 const port = "15439";
 let started = false;
+
+// Locate the PostgreSQL bin directory; needed when running as nobody via runuser.
+function findPgBin(): string {
+  for (const v of ["17", "16", "15", "14"]) {
+    const p = `/usr/lib/postgresql/${v}/bin`;
+    if (existsSync(p)) return p;
+  }
+  return "/usr/bin";
+}
+const pgBinEnv = { ...process.env, PATH: `${findPgBin()}:${process.env.PATH ?? ""}` };
+
 function command(binary: string, args: string[], input?: string) {
   const result = spawnSync(root ? "runuser" : binary,
     root ? ["-u", "nobody", "--", binary, ...args] : args,
-    { encoding: "utf8", ...(input === undefined ? {} : { input }) });
+    { encoding: "utf8", env: pgBinEnv, ...(input === undefined ? {} : { input }) });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
