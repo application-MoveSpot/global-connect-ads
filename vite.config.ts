@@ -83,6 +83,7 @@ export default defineConfig({
     },
     resolve: {
       alias: {
+        // htmlparser2 v8 (top-level) imports from entities 4.x paths
         "entities/lib/decode.js": path.resolve(
           process.cwd(),
           "node_modules/entities/lib/decode.js",
@@ -90,6 +91,16 @@ export default defineConfig({
         "entities/lib/encode.js": path.resolve(
           process.cwd(),
           "node_modules/entities/lib/encode.js",
+        ),
+        // htmlparser2 v10 (@react-email/render) imports entities/decode (entities 7.x subpath)
+        // Vite deduplies entities to top-level 4.x which lacks this subpath — alias to nested 7.x
+        "entities/decode": path.resolve(
+          process.cwd(),
+          "node_modules/@react-email/render/node_modules/htmlparser2/node_modules/entities/dist/esm/decode.js",
+        ),
+        "entities/escape": path.resolve(
+          process.cwd(),
+          "node_modules/@react-email/render/node_modules/htmlparser2/node_modules/entities/dist/esm/escape.js",
         ),
         entities: path.resolve(process.cwd(), "node_modules/entities"),
       },

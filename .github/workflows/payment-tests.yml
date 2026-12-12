@@ -26,6 +26,8 @@ jobs:
   test-payments:
     name: Payment, Settlement & Webhook Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     env:
       SUPABASE_URL:               ${{ secrets.STAGING_SUPABASE_URL }}
