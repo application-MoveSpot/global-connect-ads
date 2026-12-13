@@ -353,13 +353,18 @@ export function InstallationJobsPanel() {
 
                     {/* Type de pose + adresse */}
                     {job.pose_location_type && (
-                      <div className="mb-2 flex items-center gap-2">
+                      <div className="mb-2 flex items-center gap-2 flex-wrap">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${job.pose_location_type === "garage" ? "bg-blue-500/15 text-blue-600 dark:text-blue-400" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"}`}
                         >
                           {job.pose_location_type === "garage" ? "🏪" : "🏠"}{" "}
                           {t(`install_jobs.pose_type_${job.pose_location_type}`)}
                         </span>
+                        {job.pose_location_type === "domicile" && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/30 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                            🚗 Déplacement — vérifiez la distance avant d'accepter
+                          </span>
+                        )}
                       </div>
                     )}
                     {job.installation_address && (

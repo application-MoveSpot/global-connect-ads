@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   computeEarlyTerminationPenaltyCents,
   computeAmortizationDays,
 } from "@/lib/payments/setup-fee";
-import { createPenaltyCheckout } from "@/lib/payments/payments.functions";
+import { createPenaltyCheckout, cancelCampaignServer } from "@/lib/payments/payments.functions";
 import { toast } from "sonner";
 
 interface CancellationPreview {
@@ -54,32 +53,24 @@ export function useCampaignCancellation() {
   ): Promise<{ penalty_cents: number; requires_payment: boolean }> {
     setLoading(true);
     try {
-      const preview = previewCancellation(campaign);
+      const result = await cancelCampaignServer({ data: { campaignId: campaign.id, reason } });
 
-      const { error } = await supabase
-        .from("campaign_requests")
-        .update({
-          status: preview.fullyAmortized ? "cancelled" : "cancellation_pending",
-          cancelled_at: new Date().toISOString(),
-          cancellation_reason: reason,
-          early_termination_penalty_cents: preview.penaltyCents,
-          penalty_payment_status: preview.fullyAmortized ? "none" : "pending",
-        })
-        .eq("id", campaign.id);
+      if ("error" in result) {
+        toast.error(result.error);
+        throw new Error(result.error);
+      }
 
-      if (error) throw error;
-
-      if (preview.fullyAmortized) {
+      if (!result.requiresPayment) {
         toast.success("Campagne résiliée sans pénalité.");
       } else {
         toast.warning(
-          `Résiliation enregistrée. Une pénalité de ${(preview.penaltyCents / 100).toFixed(2)} € est due.`,
+          `Résiliation enregistrée. Une pénalité de ${(result.penaltyCents / 100).toFixed(2)} € est due.`,
         );
       }
 
       return {
-        penalty_cents: preview.penaltyCents,
-        requires_payment: !preview.fullyAmortized,
+        penalty_cents: result.penaltyCents,
+        requires_payment: result.requiresPayment,
       };
     } finally {
       setLoading(false);

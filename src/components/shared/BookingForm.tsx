@@ -956,16 +956,24 @@ export function BookingForm({ spot, onClose }: Props) {
                   </div>
                 </div>
                 {daysCount > 0 && (
-                  <div className="rounded-md bg-primary/10 text-primary px-3 py-2 text-xs flex flex-wrap items-baseline gap-x-3">
-                    <span>
-                      <strong>{daysCount}</strong> {t("booking.days_label", { count: daysCount })} ·{" "}
-                      <strong>{hoursPerDay.toFixed(1)}h</strong>
-                      {t("booking.per_day_label")}
-                    </span>
-                    <span className="opacity-80">·</span>
-                    <span>
-                      {t("booking.total_label")} <strong>{fmtAmount(totalPrice)}</strong>
-                    </span>
+                  <div className="rounded-md bg-primary/10 text-primary px-3 py-2 text-xs space-y-1">
+                    <div className="flex flex-wrap items-baseline gap-x-3">
+                      <span>
+                        <strong>{daysCount}</strong> {t("booking.days_label", { count: daysCount })} ·{" "}
+                        <strong>{hoursPerDay.toFixed(1)}h</strong>
+                        {t("booking.per_day_label")}
+                      </span>
+                      <span className="opacity-80">·</span>
+                      <span>
+                        {t("booking.total_label")} <strong>{fmtAmount(totalPrice)}</strong>
+                      </span>
+                    </div>
+                    {poseLocationType === "domicile" && (
+                      <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                        <span>🚗</span>
+                        <span>+ 35,00 € supplément déplacement (pose à domicile)</span>
+                      </div>
+                    )}
                   </div>
                 )}
                 {daysCount > 6 && (
