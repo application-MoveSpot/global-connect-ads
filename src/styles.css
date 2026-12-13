@@ -19,6 +19,68 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fixed Play Store artwork; legacy sRGB tokens also support html2canvas. */
+.play-store-studio {
+  --store-night: #06091A;
+  --store-orange: #FF6B35;
+  --store-white: #FFFFFF;
+  --store-border: #343749;
+  --store-badge: #161B2D;
+  --background: var(--store-night);
+  --foreground: var(--store-white);
+  --primary: var(--store-orange);
+  --primary-foreground: var(--store-night);
+  --ring: var(--store-orange);
+  --border: var(--store-border);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  overflow: hidden;
+  background: var(--store-night);
+  color: var(--store-white);
+}
+body:has(.play-store-studio) { overflow: hidden; }
+.play-graphic-frame { position: relative; flex-shrink: 0; }
+.play-graphic {
+  width: 1024px;
+  height: 500px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  grid-template-columns: 480px 544px;
+  overflow: hidden;
+  transform-origin: top left;
+  background: var(--store-night);
+  color: var(--store-white);
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+.play-graphic, .play-graphic * { border-color: var(--store-border); letter-spacing: 0; }
+.play-graphic-copy { position: relative; padding: 48px 30px 40px 48px; z-index: 1; }
+.play-graphic-bar { position: absolute; left: 24px; top: 48px; width: 5px; height: 404px; background: var(--store-orange); }
+.play-graphic-logo { width: 208px; height: 120px; display: flex; align-items: center; justify-content: center; background: var(--store-white); }
+.play-graphic-logo img { width: auto; height: 104px; max-width: 176px; }
+.play-graphic-tagline { margin: 24px 0 28px; color: var(--store-orange); font-size: 34px; font-weight: 700; line-height: 1.15; }
+.play-graphic-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.play-graphic-badge { height: 62px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--store-border); border-radius: 6px; background: var(--store-badge); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.play-graphic-badge svg { width: 20px; height: 20px; color: var(--store-orange); flex-shrink: 0; }
+.play-graphic-visual { position: relative; overflow: hidden; }
+.play-graphic-photo { position: absolute; width: 544px; height: 363px; top: 137px; left: 0; }
+.play-graphic-photo img { width: 544px; height: 363px; object-fit: cover; }
+.play-graphic-vinyl { position: absolute; left: 213px; top: 94px; width: 280px; height: 106px; border-radius: 5px; background: var(--store-orange); mix-blend-mode: multiply; transform: skewY(-1deg); }
+.play-graphic-vinyl-text { position: absolute; left: 232px; top: 114px; font-weight: 700; font-size: 24px; line-height: 1.2; color: var(--store-white); transform: skewY(-1deg); }
+.play-graphic-vinyl-text small { display: block; margin-top: 6px; font-size: 12px; }
+.play-graphic-pin { position: absolute; color: var(--store-orange); fill: var(--store-orange); stroke: var(--store-night); stroke-width: 1.3; }
+.play-graphic-pin-one { width: 64px; height: 64px; left: 52px; top: 66px; transform: rotate(-12deg); }
+.play-graphic-pin-two { width: 86px; height: 86px; left: 227px; top: 24px; }
+.play-graphic-pin-three { width: 58px; height: 58px; right: 48px; top: 82px; transform: rotate(12deg); }
+.play-graphic-connection { position: absolute; left: 102px; top: 99px; width: 328px; border-top: 2px dashed var(--store-border); transform: rotate(4deg); }
+.play-store-error { color: var(--store-white); font-size: 14px; }
+
 @theme inline {
   /* MoveSpot brand: Space Grotesk (impact/B2B) + Inter (UI) + JetBrains Mono (data) */
   --font-display: "Space Grotesk", system-ui, sans-serif;

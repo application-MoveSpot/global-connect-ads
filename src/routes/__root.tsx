@@ -234,7 +234,8 @@ export const Route = (createRootRouteWithContext as any)()({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const isPromoStudio = useLocation().pathname.startsWith("/promo-");
+  const pathname = useLocation().pathname;
+  const isPromoStudio = pathname.startsWith("/promo-") || pathname === "/play-store/feature-graphic";
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -270,7 +271,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const isPromoStudio = useLocation().pathname.startsWith("/promo-");
+  const pathname = useLocation().pathname;
+  const isPromoStudio = pathname.startsWith("/promo-") || pathname === "/play-store/feature-graphic";
 
   useEffect(() => {
     captureUtm();

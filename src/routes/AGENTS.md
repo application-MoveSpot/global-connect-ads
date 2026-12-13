@@ -1,0 +1,1 @@
+- The Play Store feature graphic is an unlinked, noindex standalone page; keep BetaGuard and omit site chrome only for its exact path, so other pages retain their navigation. Its fixed 1024×500 artwork is scaled only for preview and exported unscaled with html2canvas using scoped sRGB tokens for renderer compatibility.
