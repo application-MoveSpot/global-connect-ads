@@ -31,6 +31,8 @@ export type AdvertiserReq = {
   payment_status: string;
   installation_status: string | null;
   subscription_status: string | null;
+  start_date: string | null;
+  installer_total_cost_cents: number | null;
 };
 
 export type AdvertiserProfile = {

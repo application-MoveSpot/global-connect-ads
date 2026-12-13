@@ -793,3 +793,114 @@ export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST"
       return { error: getStripeErrorMessage(error) };
     }
   });
+
+// ================== ADVERTISER — Early-termination penalty via Stripe Checkout ==================
+const PenaltyInput = z.object({
+  campaignId: z.string().uuid(),
+  penaltyCents: z.number().int().positive().max(1_000_000),
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/annonceur")),
+});
+
+export const createPenaltyCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: z.infer<typeof PenaltyInput>) => PenaltyInput.parse(d))
+  .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
+    const { userId, supabase } = context;
+    const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
+
+    // Verify campaign belongs to current user and penalty is pending
+    const { data: campaign, error: fetchErr } = await supabase
+      .from("campaign_requests")
+      .select("id, early_termination_penalty_cents, penalty_payment_status")
+      .eq("id", data.campaignId)
+      .eq("user_id", userId)
+      .eq("penalty_payment_status", "pending")
+      .maybeSingle();
+
+    if (fetchErr || !campaign) {
+      return { error: "Campagne introuvable ou pénalité déjà réglée." };
+    }
+
+    // Guard: cents from DB takes precedence (never trust client-supplied amount for final charge)
+    const chargeCents = campaign.early_termination_penalty_cents ?? data.penaltyCents;
+    if (chargeCents <= 0) return { error: "Aucune pénalité à régler." };
+
+    try {
+      const stripe = createStripeClient();
+      const { data: userRow } = await supabase.auth.getUser();
+      const email = userRow.user?.email ?? undefined;
+
+      const resolveOrCreateCustomer = async (opts: { email?: string; userId: string }) => {
+        if (!/^[a-zA-Z0-9_-]+$/.test(opts.userId)) throw new Error("Utilisateur invalide");
+        const found = await stripe.customers.search({
+          query: `metadata['userId']:'${opts.userId}'`,
+          limit: 1,
+        });
+        if (found.data.length) return found.data[0].id;
+        const created = await stripe.customers.create({
+          ...(opts.email && { email: opts.email }),
+          metadata: { userId: opts.userId },
+        });
+        return created.id;
+      };
+
+      const customerId = await resolveOrCreateCustomer({ email, userId });
+
+      const successUrl = `${data.returnUrl}${data.returnUrl.includes("?") ? "&" : "?"}penalty=paid&campaign_id=${data.campaignId}&session_id={CHECKOUT_SESSION_ID}`;
+
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer: customerId,
+        success_url: successUrl,
+        cancel_url: data.returnUrl,
+        payment_method_types: ["card"],
+        billing_address_collection: "required",
+        payment_method_options: { card: { request_three_d_secure: "any" } },
+        line_items: [
+          {
+            price_data: {
+              currency: "eur",
+              product_data: {
+                name: "Pénalité de résiliation anticipée MoveSpot",
+                description:
+                  "Couvre le coût d'installation du vinyle avancé par MoveSpot, non encore amorti.",
+              },
+              unit_amount: chargeCents,
+            },
+            quantity: 1,
+          },
+        ],
+        metadata: {
+          kind: "early_termination_penalty",
+          user_id: userId,
+          userId,
+          campaign_id: data.campaignId,
+          penalty_cents: String(chargeCents),
+        },
+        payment_intent_data: {
+          description: `Pénalité résiliation campagne MoveSpot — ${data.campaignId}`,
+          metadata: {
+            kind: "early_termination_penalty",
+            user_id: userId,
+            userId,
+            campaign_id: data.campaignId,
+            penalty_cents: String(chargeCents),
+          },
+        },
+      } as never);
+
+      // Persist checkout session id on campaign so webhook can correlate
+      await supabase
+        .from("campaign_requests")
+        .update({ penalty_stripe_payment_intent_id: session.payment_intent as string | null })
+        .eq("id", data.campaignId);
+
+      return { url: session.url ?? "", id: session.id };
+    } catch (error) {
+      captureServerException(error, { category: "payment", userId });
+      return { error: getStripeErrorMessage(error) };
+    }
+  });

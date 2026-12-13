@@ -61,3 +61,48 @@ export function computeIncidentChargeCents(
   const base = INCIDENT_CHARGE_TTC_CENTS[getVinylTier(adFormat)];
   return base + (withTravel ? TRAVEL_SUPPLEMENT_TTC_CENTS : 0);
 }
+
+/** Coût poseur par défaut (pose + dépose) si non négocié — centimes HT. */
+export const DEFAULT_INSTALLER_COST_HT_CENTS = 65_000; // 650 € HT
+
+/** Marge MoveSpot sur le tarif annonceur (30 %). */
+export const MOVESPOT_MARGIN_RATE = 0.30;
+
+/**
+ * Calcule la pénalité de résiliation anticipée en centimes HT.
+ *
+ * Principe : MoveSpot a avancé le coût poseur. Chaque jour de campagne écoulé
+ * rembourse une fraction de ce coût via la marge MoveSpot. La pénalité est
+ * le solde non encore amorti — ce que l'annonceur doit couvrir s'il résilie.
+ *
+ * @param installerCostCents  Coût total pose+dépose en centimes (défaut 650 €)
+ * @param dailyRateCents      Tarif journalier annonceur en centimes
+ * @param daysElapsed         Jours de campagne déjà effectués
+ * @returns Pénalité en centimes HT (0 si déjà amorti)
+ */
+export function computeEarlyTerminationPenaltyCents(
+  installerCostCents: number | null | undefined,
+  dailyRateCents: number | null | undefined,
+  daysElapsed: number,
+): number {
+  const cost = installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS;
+  const dailyMargin = Math.round((dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE);
+  const recovered = dailyMargin * Math.max(0, daysElapsed);
+  return Math.max(0, cost - recovered);
+}
+
+/**
+ * Calcule le nombre de jours minimum avant résiliation sans pénalité.
+ * @param installerCostCents  Coût total pose+dépose en centimes
+ * @param dailyRateCents      Tarif journalier annonceur en centimes
+ * @returns Nombre de jours pour amortissement complet
+ */
+export function computeAmortizationDays(
+  installerCostCents: number | null | undefined,
+  dailyRateCents: number | null | undefined,
+): number {
+  const cost = installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS;
+  const dailyMargin = (dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE;
+  if (dailyMargin <= 0) return Infinity;
+  return Math.ceil(cost / dailyMargin);
+}
