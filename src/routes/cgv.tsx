@@ -28,7 +28,7 @@ export const Route = createFileRoute("/cgv")({
 function CGV() {
   const { t } = useTranslation();
   return (
-    <LegalPage eyebrow={t("cgv.eyebrow")} title={t("cgv.title")} updatedAt="21 novembre 2026">
+    <LegalPage eyebrow={t("cgv.eyebrow")} title={t("cgv.title")} updatedAt="13 décembre 2026">
       <LegalSection title={t("cgv.s1")}>
         <p>
           Les présentes Conditions Générales de Vente (« CGV ») régissent les relations
@@ -60,20 +60,23 @@ function CGV() {
         </p>
         <p>
           <strong>Option support fourni par l'annonceur.</strong> À titre exceptionnel, si
-          l'annonceur dispose déjà de supports publicitaires physiques préalablement imprimés
-          (ex. : vinyle prédécoupé, stickers en rouleau), il peut convenir directement avec le
-          prestataire certifié que ces supports lui seront remis ou expédiés avant la date
-          d'intervention. Dans ce cas, l'annonceur est seul responsable de la conformité, des
-          dimensions et de la qualité d'adhérence de ses supports, et aucun remboursement ne sera
-          accordé en cas de pose impossible due à un support inadapté fourni par ses soins. Le
-          propriétaire du véhicule n'est en aucun cas destinataire ni dépositaire de ces supports.
+          l'annonceur dispose déjà de supports publicitaires physiques préalablement imprimés (ex. :
+          vinyle prédécoupé, stickers en rouleau), il peut convenir directement avec le prestataire
+          certifié que ces supports lui seront remis ou expédiés avant la date d'intervention. Dans
+          ce cas, l'annonceur est seul responsable de la conformité, des dimensions et de la qualité
+          d'adhérence de ses supports, et aucun remboursement ne sera accordé en cas de pose
+          impossible due à un support inadapté fourni par ses soins. Le propriétaire du véhicule
+          n'est en aucun cas destinataire ni dépositaire de ces supports.
         </p>
         <p>
           <strong>Impression haute définition &amp; pose professionnelle en atelier agréé.</strong>{" "}
           Pour toute campagne d'une durée <strong>égale ou supérieure à 15 jours</strong>, ou
-          souscrite par abonnement mensuel, l'impression haute définition du support et la pose
-          professionnelle en atelier agréé MoveSpot sont <strong>incluses sans surcoût</strong>. Pour
-          les campagnes courtes (inférieures à 15 jours), un{" "}
+          souscrite par abonnement mensuel, un <strong>forfait d'activation de 150 € HT</strong> est
+          facturé à l'Annonceur au moment du règlement ; il couvre l'impression haute définition du
+          support et la pose professionnelle en atelier agréé MoveSpot, ainsi que la gestion
+          logistique et la mobilisation prioritaire du prestataire certifié. Ce forfait est{" "}
+          <strong>non remboursable</strong> dès validation de la commande (voir art.&nbsp;8ter).
+          Pour les campagnes courtes (inférieures à 15 jours), un{" "}
           <strong>forfait de mise en service</strong> (impression + pose en atelier) est facturé à
           l'Annonceur :
         </p>
@@ -85,8 +88,8 @@ function CGV() {
             <strong>79 € HT</strong> — Support double (2 portières latérales)
           </li>
           <li>
-            <strong>99 € HT</strong> — Support complet / grand format (2 portières + lunette arrière,
-            ou véhicule utilitaire / van)
+            <strong>99 € HT</strong> — Support complet / grand format (2 portières + lunette
+            arrière, ou véhicule utilitaire / van)
           </li>
         </ul>
         <p className="text-sm text-muted-foreground">
@@ -162,8 +165,8 @@ function CGV() {
         </table>
         <p>
           L'abonnement est reconductible mensuellement et résiliable à tout moment depuis l'espace
-          annonceur ; la résiliation prend effet à la fin de la période en cours, sans
-          remboursement au prorata.
+          annonceur ; la résiliation prend effet à la fin de la période en cours, sans remboursement
+          au prorata.
         </p>
 
         <p>
@@ -204,10 +207,10 @@ function CGV() {
         <p>Les modes de règlement suivants sont proposés :</p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong>Carte bancaire (et moyens équivalents)</strong> via notre prestataire de paiement
-            Stripe, en paiement unique ou par abonnement. Certaines campagnes peuvent être proposées
-            avec une période d'essai gratuite de 14 jours, à l'issue de laquelle l'abonnement est
-            automatiquement facturé sauf résiliation avant son terme.
+            <strong>Carte bancaire (et moyens équivalents)</strong> via notre prestataire de
+            paiement Stripe, en paiement unique ou par abonnement. Certaines campagnes peuvent être
+            proposées avec une période d'essai gratuite de 14 jours, à l'issue de laquelle
+            l'abonnement est automatiquement facturé sauf résiliation avant son terme.
           </li>
           <li>
             <strong>Portefeuille MoveSpot</strong> : l'Annonceur approvisionne un solde prépayé en
@@ -236,15 +239,26 @@ function CGV() {
 
       <LegalSection title={t("cgv.s6")}>
         <p>
-          MoveSpot prélève une commission d'intermédiation de 30 % du montant hors taxes. Sur les
-          70 % restants, MoveSpot verse directement au propriétaire du véhicule sa part de
-          diffusion, et directement au poseur certifié ses honoraires de pose et de dépose, chacun
-          via leur compte Stripe Connect respectif. Ces honoraires sont fixés par MoveSpot au moment
-          de la planification de la mission et communiqués au poseur avant acceptation. Le chauffeur,
-          en tant qu'indépendant lié au propriétaire du véhicule, est rémunéré par ce dernier selon
+          MoveSpot prélève une commission d'intermédiation de 30 % du montant hors taxes. Sur les 70
+          % restants, MoveSpot verse directement au propriétaire du véhicule sa part de diffusion,
+          et directement au poseur certifié ses honoraires de pose et de dépose, chacun via leur
+          compte Stripe Connect respectif. Ces honoraires sont fixés par MoveSpot au moment de la
+          planification de la mission et communiqués au poseur avant acceptation. Le chauffeur, en
+          tant qu'indépendant lié au propriétaire du véhicule, est rémunéré par ce dernier selon
           l'accord bilatéral conclu entre eux ; MoveSpot n'est pas partie à cet accord. Les
           reversements sont effectués après validation des métriques de campagne et finalisation de
           la vérification d'identité et de l'IBAN des bénéficiaires.
+        </p>
+        <p>
+          <strong>Créateurs (vidéastes et graphistes).</strong> Pour les campagnes nécessitant la
+          production de contenus créatifs (motion design, vidéo, identité graphique), MoveSpot peut
+          faire appel à un créateur indépendant certifié. Lorsque MoveSpot prend en charge la
+          production créative pour le compte de l'Annonceur, les honoraires du créateur sont imputés
+          sur la commission d'intermédiation MoveSpot (30 %) et n'affectent pas la part reversée au
+          propriétaire du véhicule (70 %). La mission est communiquée au créateur avant acceptation
+          ; la rémunération est versée via Stripe Connect après livraison et validation des
+          livrables par MoveSpot. Lorsque l'Annonceur fournit ses propres créations, aucun honoraire
+          de création n'est imputé à la campagne.
         </p>
       </LegalSection>
 
@@ -332,6 +346,58 @@ function CGV() {
         </p>
       </LegalSection>
 
+      <LegalSection
+        title={t("cgv.s8ter", {
+          defaultValue: "Article 8ter — Période d'engagement et indemnité de résiliation anticipée",
+        })}
+      >
+        <p>
+          Pour les campagnes d'une durée <strong>égale ou supérieure à 15 jours</strong>, MoveSpot
+          avance en début de campagne les coûts logistiques liés à la mise en œuvre (frais de pose,
+          de dépose et fourniture du support vinyle, ci-après les « coûts avancés »). Ces coûts sont
+          amortis progressivement au fil de la diffusion via la marge d'intermédiation MoveSpot. La
+          durée d'amortissement (ci-après la « période d'engagement ») est calculée automatiquement
+          par la Plateforme et communiquée à l'Annonceur avant tout paiement.
+        </p>
+        <p>
+          <strong>a) Information pendant la période d'engagement.</strong> Depuis son tableau de
+          bord, l'Annonceur visualise le nombre de jours restants avant la fin de l'amortissement et
+          le montant de l'indemnité applicable en cas de résiliation immédiate. L'Annonceur doit
+          valider explicitement ces conditions avant que la résiliation ne soit effective.
+        </p>
+        <p>
+          <strong>b) Calcul de l'indemnité de résiliation anticipée.</strong> En cas de résiliation
+          avant la fin de la période d'engagement, l'indemnité due à MoveSpot est calculée selon la
+          formule :
+        </p>
+        <div className="bg-muted/50 rounded-lg p-4 my-3 font-mono text-sm text-center">
+          Indemnité = max(0,&nbsp; coûts avancés&nbsp;−&nbsp;marge journalière × jours écoulés)
+        </div>
+        <p className="text-sm text-muted-foreground">
+          La <em>marge journalière</em> correspond à 30 % du tarif journalier hors taxes payé par
+          l'Annonceur. Les <em>jours écoulés</em> sont comptés à partir de la date de validation de
+          la pose par MoveSpot.
+        </p>
+        <p>
+          <strong>c) Coûts créatifs dans la formule.</strong> Lorsque MoveSpot prend en charge la
+          production d'un contenu créatif pour le compte de l'Annonceur (motion design, vidéo,
+          identité graphique), le coût de production validé est intégré aux coûts avancés et entre
+          dans le calcul de l'indemnité selon la même formule. Cette disposition ne s'applique pas
+          lorsque l'Annonceur fournit ses propres créations.
+        </p>
+        <p>
+          <strong>d) Modalités de prélèvement.</strong> L'indemnité est prélevée automatiquement sur
+          le portefeuille MoveSpot de l'Annonceur ou, à défaut, par débit du moyen de paiement
+          enregistré via Stripe. Un justificatif de calcul est adressé par email dans les 24 heures
+          suivant la résiliation.
+        </p>
+        <p>
+          <strong>e) Après la période d'engagement.</strong> À l'issue de la période d'engagement,
+          l'Annonceur peut résilier la campagne sans indemnité, sous réserve d'un préavis de 48
+          heures.
+        </p>
+      </LegalSection>
+
       <LegalSection title={t("cgv.s9")}>
         <p>
           L'Annonceur garantit qu'il détient l'ensemble des droits nécessaires sur les éléments
@@ -387,8 +453,8 @@ function CGV() {
           </li>
           <li>
             <strong>Repose gratuite.</strong> Si l'arbitrage MoveSpot retient un défaut
-            d'installation ou de matériau, la repose du vinyle est prise en charge sans
-            facturation supplémentaire. La campagne reprend à l'issue de la repose.
+            d'installation ou de matériau, la repose du vinyle est prise en charge sans facturation
+            supplémentaire. La campagne reprend à l'issue de la repose.
           </li>
           <li>
             <strong>Responsabilité du propriétaire.</strong> Si l'arbitrage retient un mauvais
@@ -401,8 +467,7 @@ function CGV() {
                 <strong>49 € TTC</strong>
               </li>
               <li>
-                <strong>Support double</strong> (2 portières latérales) :{" "}
-                <strong>69 € TTC</strong>
+                <strong>Support double</strong> (2 portières latérales) : <strong>69 € TTC</strong>
               </li>
               <li>
                 <strong>Support complet / grand format</strong> (2 portières + lunette arrière, ou
