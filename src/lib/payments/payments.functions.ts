@@ -904,3 +904,80 @@ export const createPenaltyCheckout = createServerFn({ method: "POST" })
       return { error: getStripeErrorMessage(error) };
     }
   });
+
+// ================== ADVERTISER — Server-side cancellation guard ==================
+const CancelCampaignInput = z.object({
+  campaignId: z.string().uuid(),
+  reason: z.string().max(1000).optional(),
+});
+
+type CancelCampaignResult =
+  | { ok: true; penaltyCents: number; requiresPayment: boolean }
+  | { error: string };
+
+export const cancelCampaignServer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: z.infer<typeof CancelCampaignInput>) => CancelCampaignInput.parse(d))
+  .handler(async ({ data, context }): Promise<CancelCampaignResult> => {
+    const { userId, supabase } = context;
+
+    const { data: campaign, error: fetchErr } = await supabase
+      .from("campaign_requests")
+      .select(
+        "id, start_date, spot_price, installer_total_cost_cents, status, penalty_payment_status",
+      )
+      .eq("id", data.campaignId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (fetchErr || !campaign) return { error: "Campagne introuvable." };
+
+    if (["cancelled", "cancellation_pending", "completed"].includes(campaign.status as string)) {
+      return { error: "Cette campagne est déjà résiliée ou terminée." };
+    }
+
+    // Guard engagement period server-side
+    const {
+      computeEarlyTerminationPenaltyCents,
+      computeAmortizationDays,
+    } = await import("@/lib/payments/setup-fee");
+
+    const dailyRateCents = Math.round(((campaign.spot_price as number | null) ?? 0) * 100);
+    const startDate = campaign.start_date ? new Date(campaign.start_date as string) : new Date();
+    const daysElapsed = Math.floor((Date.now() - startDate.getTime()) / 86_400_000);
+    const amortDays = computeAmortizationDays(
+      campaign.installer_total_cost_cents as number | null,
+      dailyRateCents,
+    );
+
+    if (isFinite(amortDays) && daysElapsed < amortDays) {
+      return {
+        error: `Résiliation bloquée : période d'engagement contractuelle (${daysElapsed}/${amortDays} jours écoulés). Contactez le support si vous avez besoin d'une dérogation.`,
+      };
+    }
+
+    const penaltyCents = computeEarlyTerminationPenaltyCents(
+      campaign.installer_total_cost_cents as number | null,
+      dailyRateCents,
+      daysElapsed,
+    );
+
+    const { error: updateErr } = await supabase
+      .from("campaign_requests")
+      .update({
+        status: penaltyCents === 0 ? "cancelled" : "cancellation_pending",
+        cancelled_at: new Date().toISOString(),
+        cancellation_reason: data.reason ?? null,
+        early_termination_penalty_cents: penaltyCents,
+        penalty_payment_status: penaltyCents === 0 ? "none" : "pending",
+      })
+      .eq("id", data.campaignId)
+      .eq("user_id", userId);
+
+    if (updateErr) {
+      captureServerException(updateErr, { category: "payment", userId });
+      return { error: "Erreur lors de la résiliation. Veuillez réessayer." };
+    }
+
+    return { ok: true, penaltyCents, requiresPayment: penaltyCents > 0 };
+  });

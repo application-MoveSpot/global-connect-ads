@@ -31,6 +31,7 @@ import { template as adminIntrusionAlertTemplate } from "./admin-intrusion-alert
 import { template as adminIncidentAlertTemplate } from "./admin-incident-alert";
 import { template as briefDecisionTemplate } from "./brief-decision";
 import { template as campaignOwnerResponseTemplate } from "./campaign-owner-response";
+import { template as campaignCancellationConfirmedTemplate } from "./campaign-cancellation-confirmed";
 
 export interface TemplateEntry {
   component: ComponentType<any>;
@@ -78,4 +79,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   "admin-incident-alert": adminIncidentAlertTemplate,
   "brief-decision": briefDecisionTemplate,
   "campaign-owner-response": campaignOwnerResponseTemplate,
+  "campaign-cancellation-confirmed": campaignCancellationConfirmedTemplate,
 };

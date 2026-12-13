@@ -176,6 +176,39 @@ export async function handleStripeEvent(
             log.warn("penalty_webhook_update_failed", { session_id: s.id, campaign_id: campaignId, error });
           } else {
             log.info("penalty_paid", { campaign_id: campaignId, payment_intent: paymentIntentId });
+            // Email de confirmation résiliation + reçu pénalité
+            try {
+              const userId = s.metadata?.user_id;
+              if (userId) {
+                const { data: userData } = await supabaseAdmin.auth.admin.getUserById(userId);
+                const email = userData.user?.email;
+                if (email) {
+                  const { data: camp } = await supabaseAdmin
+                    .from("campaign_requests")
+                    .select("spot_name, early_termination_penalty_cents, cancelled_at")
+                    .eq("id", campaignId)
+                    .maybeSingle();
+                  const { sendAppEmailSafe } = await import("@/lib/email/send.server");
+                  await sendAppEmailSafe({
+                    templateName: "campaign-cancellation-confirmed",
+                    recipientEmail: email,
+                    idempotencyKey: `cancellation-confirmed-${campaignId}`,
+                    templateData: {
+                      campaignName: (camp as { spot_name?: string } | null)?.spot_name ?? "votre campagne",
+                      penaltyEur: (
+                        ((camp as { early_termination_penalty_cents?: number } | null)
+                          ?.early_termination_penalty_cents ?? 0) / 100
+                      ).toLocaleString("fr-FR", { minimumFractionDigits: 2 }),
+                      cancelledAt: (camp as { cancelled_at?: string | null } | null)?.cancelled_at
+                        ? new Date((camp as { cancelled_at: string }).cancelled_at).toLocaleDateString("fr-FR")
+                        : "",
+                    },
+                  });
+                }
+              }
+            } catch {
+              // Email non-bloquant
+            }
           }
         }
       }
