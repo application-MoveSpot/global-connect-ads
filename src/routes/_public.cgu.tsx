@@ -535,6 +535,43 @@ function CGU() {
         </p>
       </LegalSection>
 
+      <LegalSection
+        title={t("cgu.s14ter", {
+          defaultValue: "Article 14ter — Engagement du Propriétaire en cours de campagne",
+        })}
+      >
+        <p>
+          En acceptant une mission de campagne, le Propriétaire s'engage à maintenir son véhicule
+          disponible et opérationnel pour la durée contractuelle convenue. Cet engagement prend
+          effet à compter de la validation des photographies de pose par MoveSpot et s'achève à la
+          date de fin de campagne confirmée.
+        </p>
+        <p>
+          <strong>Indisponibilité non justifiée.</strong> Toute indisponibilité volontaire du
+          véhicule en cours de campagne (retrait de la Plateforme, refus de conduire,
+          inaccessibilité prolongée non liée à une panne ou à un cas de force majeure) donne lieu à
+          une <strong>retenue forfaitaire de 30 € TTC</strong> sur le prochain versement MoveSpot dû
+          au Propriétaire, par journée d'indisponibilité non justifiée. Cette retenue couvre les
+          frais de coordination engagés par MoveSpot pour trouver un véhicule de remplacement.
+        </p>
+        <p>
+          <strong>Panne ou force majeure.</strong> En cas d'immobilisation du véhicule due à une
+          panne mécanique, un accident ou tout événement indépendant de la volonté du Propriétaire,
+          celui-ci doit en informer MoveSpot dans les <strong>24 heures</strong> via son espace
+          propriétaire. MoveSpot s'efforce alors de mobiliser un véhicule de remplacement sans
+          pénalité pour le Propriétaire concerné. La rémunération est suspendue pour les journées
+          d'immobilisation dûment justifiées.
+        </p>
+        <p>
+          <strong>Résiliation volontaire en cours de campagne.</strong> Si le Propriétaire souhaite
+          retirer son véhicule avant la fin d'une campagne active, il doit en faire la demande
+          depuis son espace propriétaire. MoveSpot examine la demande et peut accepter le retrait
+          sous réserve de trouver un véhicule de substitution dans un délai raisonnable. En
+          l'absence de substitution possible, le retrait peut être différé jusqu'à la fin de la
+          campagne ou donner lieu à la retenue forfaitaire décrite ci-dessus.
+        </p>
+      </LegalSection>
+
       <LegalSection title={t("cgu.s15")}>
         <p>
           La pose du covering est réalisée exclusivement par un poseur professionnel certifié
