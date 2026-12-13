@@ -78,21 +78,23 @@ function CreateurDashboard() {
       if (!user) { setLoading(false); return; }
 
       const { data: prof } = await supabase
-        .from("createur_profiles")
+        .from("createur_profiles" as never)
         .select("id, full_name, company, status, specialties, stripe_connect_onboarded")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .eq("user_id" as never, user.id)
+        .maybeSingle()
+        .overrideTypes<CreateurProfile | null, { merge: false }>();
 
       if (!prof) { setNotFound(true); setLoading(false); return; }
-      setProfile(prof as CreateurProfile);
+      setProfile(prof);
 
       const { data: camps } = await supabase
         .from("campaign_requests")
         .select("id, spot_name, company, start_date, end_date, creative_cost_cents, creative_ownership, creative_payout_status, status, ad_format, creative_files")
-        .eq("createur_user_id", user.id)
-        .order("created_at", { ascending: false });
+        .eq("createur_user_id" as never, user.id)
+        .order("created_at", { ascending: false })
+        .overrideTypes<AssignedCampaign[], { merge: false }>();
 
-      setCampaigns((camps ?? []) as AssignedCampaign[]);
+      setCampaigns(camps ?? []);
       setLoading(false);
     }
     load();
