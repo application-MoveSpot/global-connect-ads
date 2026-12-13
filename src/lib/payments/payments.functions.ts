@@ -945,10 +945,13 @@ export const cancelCampaignServer = createServerFn({ method: "POST" })
     const dailyRateCents = Math.round(((campaign.spot_price as number | null) ?? 0) * 100);
     const startDate = campaign.start_date ? new Date(campaign.start_date as string) : new Date();
     const daysElapsed = Math.floor((Date.now() - startDate.getTime()) / 86_400_000);
-    const amortDays = computeAmortizationDays(
-      campaign.installer_total_cost_cents as number | null,
-      dailyRateCents,
-    );
+    const costs = {
+      installer: campaign.installer_total_cost_cents as number | null,
+      creative: (campaign.creative_ownership as string | null) === "movespot"
+        ? (campaign.creative_cost_cents as number | null)
+        : null,
+    };
+    const amortDays = computeAmortizationDays(costs, dailyRateCents);
 
     if (isFinite(amortDays) && daysElapsed < amortDays) {
       return {
@@ -956,11 +959,7 @@ export const cancelCampaignServer = createServerFn({ method: "POST" })
       };
     }
 
-    const penaltyCents = computeEarlyTerminationPenaltyCents(
-      campaign.installer_total_cost_cents as number | null,
-      dailyRateCents,
-      daysElapsed,
-    );
+    const penaltyCents = computeEarlyTerminationPenaltyCents(costs, dailyRateCents, daysElapsed);
 
     const { error: updateErr } = await supabase
       .from("campaign_requests")

@@ -428,7 +428,10 @@ function AnnonceurDashboard() {
                           : 0;
                         const dailyRateCents = Math.round((r.spot_price ?? 0) * 100);
                         const amortDays = computeAmortizationDays(
-                          r.installer_total_cost_cents,
+                          {
+                            installer: r.installer_total_cost_cents,
+                            creative: r.creative_ownership === "movespot" ? r.creative_cost_cents : null,
+                          },
                           dailyRateCents,
                         );
                         const inEngagement =
