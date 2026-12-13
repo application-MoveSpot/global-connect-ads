@@ -156,20 +156,19 @@ export const payCampaignWithWallet = createServerFn({ method: "POST" })
         if (!campaign.total_price || Number(campaign.total_price) <= 0)
           throw new Error("Montant invalide");
 
-        // Calcule et persiste le forfait mise en service si ce n'est pas encore fait.
-        const existingFee = Number((campaign as { setup_fee_cents?: number }).setup_fee_cents ?? 0);
-        if (existingFee === 0) {
+        // Calcule et persiste le forfait mise en service uniquement si jamais posé (null).
+        // Un null signifie "jamais calculé" ; un 0 explicite signifie "exempté volontairement"
+        // (ex. campagnes grandfathered avant l'introduction du forfait activation 150 €).
+        if ((campaign as { setup_fee_cents?: number | null }).setup_fee_cents === null) {
           const { computeSetupFeeCents } = await import("@/lib/payments/setup-fee");
           const feeCents = computeSetupFeeCents(
             (campaign as { ad_format?: string | null }).ad_format,
             (campaign as { days_count?: number | null }).days_count,
           );
-          if (feeCents > 0) {
-            await supabase
-              .from("campaign_requests")
-              .update({ setup_fee_cents: feeCents } as never)
-              .eq("id", campaign.id);
-          }
+          await supabase
+            .from("campaign_requests")
+            .update({ setup_fee_cents: feeCents } as never)
+            .eq("id", campaign.id);
         }
 
         const { settleCampaignFromWallet } =
