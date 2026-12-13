@@ -18,6 +18,8 @@ interface CampaignRow {
   start_date: string | null;
   spot_price: number | null;
   installer_total_cost_cents: number | null;
+  creative_cost_cents?: number | null;
+  creative_ownership?: string | null;
   status: string;
 }
 
@@ -30,15 +32,12 @@ export function useCampaignCancellation() {
     const daysElapsed = Math.floor(
       (Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24),
     );
-    const penaltyCents = computeEarlyTerminationPenaltyCents(
-      campaign.installer_total_cost_cents,
-      dailyRateCents,
-      daysElapsed,
-    );
-    const amortizationDays = computeAmortizationDays(
-      campaign.installer_total_cost_cents,
-      dailyRateCents,
-    );
+    const costs = {
+      installer: campaign.installer_total_cost_cents,
+      creative: campaign.creative_ownership === "movespot" ? campaign.creative_cost_cents : null,
+    };
+    const penaltyCents = computeEarlyTerminationPenaltyCents(costs, dailyRateCents, daysElapsed);
+    const amortizationDays = computeAmortizationDays(costs, dailyRateCents);
     return {
       daysElapsed,
       amortizationDays,

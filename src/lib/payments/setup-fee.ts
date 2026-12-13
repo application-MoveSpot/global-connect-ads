@@ -77,48 +77,53 @@ export const DEFAULT_INSTALLER_COST_HT_CENTS = 65_000; // 650 € HT
 export const MOVESPOT_MARGIN_RATE = 0.30;
 
 /**
+ * Coûts avancés par MoveSpot et inclus dans le calcul d'amortissement.
+ * Chaque champ est optionnel ; les champs absents ou null sont ignorés.
+ *
+ * - installer : pose + dépose du vinyl (défaut 650 € si omis)
+ * - creative  : vidéaste / graphiste (seulement si creative_ownership = 'movespot')
+ */
+export type CampaignCosts = {
+  installer?: number | null;
+  creative?: number | null;
+};
+
+function sumCosts(costs: CampaignCosts): number {
+  return (costs.installer ?? DEFAULT_INSTALLER_COST_HT_CENTS) + (costs.creative ?? 0);
+}
+
+/**
  * Calcule la pénalité de résiliation anticipée en centimes HT.
  *
- * MoveSpot avance le coût poseur ET éventuellement le coût créatif
- * (vidéaste/graphiste, si creative_ownership = 'movespot').
- * Chaque jour de campagne écoulé rembourse une fraction via la marge MoveSpot.
- *
- * @param installerCostCents  Coût pose+dépose (défaut 650 €)
- * @param dailyRateCents      Tarif journalier annonceur en centimes
- * @param daysElapsed         Jours de campagne déjà effectués
- * @param creativeCostCents   Coût créatif avancé par MoveSpot (optionnel)
+ * @param costs           Coûts avancés par MoveSpot (poseur, créatif…)
+ * @param dailyRateCents  Tarif journalier annonceur en centimes
+ * @param daysElapsed     Jours de campagne déjà effectués
  * @returns Pénalité en centimes HT (0 si déjà amorti)
  */
 export function computeEarlyTerminationPenaltyCents(
-  installerCostCents: number | null | undefined,
+  costs: CampaignCosts,
   dailyRateCents: number | null | undefined,
   daysElapsed: number,
-  creativeCostCents?: number | null,
 ): number {
-  const cost =
-    (installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS) +
-    (creativeCostCents ?? 0);
+  const totalCost = sumCosts(costs);
   const dailyMargin = Math.round((dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE);
   const recovered = dailyMargin * Math.max(0, daysElapsed);
-  return Math.max(0, cost - recovered);
+  return Math.max(0, totalCost - recovered);
 }
 
 /**
  * Calcule le nombre de jours minimum avant résiliation sans pénalité.
- * @param installerCostCents  Coût pose+dépose en centimes
- * @param dailyRateCents      Tarif journalier annonceur en centimes
- * @param creativeCostCents   Coût créatif avancé par MoveSpot (optionnel)
- * @returns Nombre de jours pour amortissement complet
+ *
+ * @param costs           Coûts avancés par MoveSpot
+ * @param dailyRateCents  Tarif journalier annonceur en centimes
+ * @returns Nombre de jours pour amortissement complet (Infinity si tarif nul)
  */
 export function computeAmortizationDays(
-  installerCostCents: number | null | undefined,
+  costs: CampaignCosts,
   dailyRateCents: number | null | undefined,
-  creativeCostCents?: number | null,
 ): number {
-  const cost =
-    (installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS) +
-    (creativeCostCents ?? 0);
+  const totalCost = sumCosts(costs);
   const dailyMargin = (dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE;
   if (dailyMargin <= 0) return Infinity;
-  return Math.ceil(cost / dailyMargin);
+  return Math.ceil(totalCost / dailyMargin);
 }
