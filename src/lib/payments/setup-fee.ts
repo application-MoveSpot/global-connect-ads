@@ -79,21 +79,25 @@ export const MOVESPOT_MARGIN_RATE = 0.30;
 /**
  * Calcule la pénalité de résiliation anticipée en centimes HT.
  *
- * Principe : MoveSpot a avancé le coût poseur. Chaque jour de campagne écoulé
- * rembourse une fraction de ce coût via la marge MoveSpot. La pénalité est
- * le solde non encore amorti — ce que l'annonceur doit couvrir s'il résilie.
+ * MoveSpot avance le coût poseur ET éventuellement le coût créatif
+ * (vidéaste/graphiste, si creative_ownership = 'movespot').
+ * Chaque jour de campagne écoulé rembourse une fraction via la marge MoveSpot.
  *
- * @param installerCostCents  Coût total pose+dépose en centimes (défaut 650 €)
+ * @param installerCostCents  Coût pose+dépose (défaut 650 €)
  * @param dailyRateCents      Tarif journalier annonceur en centimes
  * @param daysElapsed         Jours de campagne déjà effectués
+ * @param creativeCostCents   Coût créatif avancé par MoveSpot (optionnel)
  * @returns Pénalité en centimes HT (0 si déjà amorti)
  */
 export function computeEarlyTerminationPenaltyCents(
   installerCostCents: number | null | undefined,
   dailyRateCents: number | null | undefined,
   daysElapsed: number,
+  creativeCostCents?: number | null,
 ): number {
-  const cost = installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS;
+  const cost =
+    (installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS) +
+    (creativeCostCents ?? 0);
   const dailyMargin = Math.round((dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE);
   const recovered = dailyMargin * Math.max(0, daysElapsed);
   return Math.max(0, cost - recovered);
@@ -101,15 +105,19 @@ export function computeEarlyTerminationPenaltyCents(
 
 /**
  * Calcule le nombre de jours minimum avant résiliation sans pénalité.
- * @param installerCostCents  Coût total pose+dépose en centimes
+ * @param installerCostCents  Coût pose+dépose en centimes
  * @param dailyRateCents      Tarif journalier annonceur en centimes
+ * @param creativeCostCents   Coût créatif avancé par MoveSpot (optionnel)
  * @returns Nombre de jours pour amortissement complet
  */
 export function computeAmortizationDays(
   installerCostCents: number | null | undefined,
   dailyRateCents: number | null | undefined,
+  creativeCostCents?: number | null,
 ): number {
-  const cost = installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS;
+  const cost =
+    (installerCostCents ?? DEFAULT_INSTALLER_COST_HT_CENTS) +
+    (creativeCostCents ?? 0);
   const dailyMargin = (dailyRateCents ?? 0) * MOVESPOT_MARGIN_RATE;
   if (dailyMargin <= 0) return Infinity;
   return Math.ceil(cost / dailyMargin);

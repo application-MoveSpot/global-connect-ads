@@ -824,7 +824,12 @@ export type Database = {
           company: string
           country_code: string
           created_at: string
+          createur_user_id: string | null
+          creative_cost_cents: number | null
           creative_files: string[]
+          creative_ownership: string | null
+          creative_payout_status: string | null
+          creative_stripe_transfer_id: string | null
           daily_end_time: string | null
           daily_start_time: string | null
           days_count: number | null
@@ -906,7 +911,12 @@ export type Database = {
           company: string
           country_code?: string
           created_at?: string
+          createur_user_id?: string | null
+          creative_cost_cents?: number | null
           creative_files?: string[]
+          creative_ownership?: string | null
+          creative_payout_status?: string | null
+          creative_stripe_transfer_id?: string | null
           daily_end_time?: string | null
           daily_start_time?: string | null
           days_count?: number | null
@@ -987,7 +997,12 @@ export type Database = {
           company?: string
           country_code?: string
           created_at?: string
+          createur_user_id?: string | null
+          creative_cost_cents?: number | null
           creative_files?: string[]
+          creative_ownership?: string | null
+          creative_payout_status?: string | null
+          creative_stripe_transfer_id?: string | null
           daily_end_time?: string | null
           daily_start_time?: string | null
           days_count?: number | null
@@ -1400,6 +1415,100 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      createur_profiles: {
+        Row: {
+          admin_notes: string | null
+          company: string
+          coverage_areas: string[]
+          created_at: string
+          default_rate_cents: number | null
+          description: string
+          email: string
+          full_name: string
+          id: string
+          kbis_url: string | null
+          logo_url: string | null
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          phone: string | null
+          portfolio_urls: string[]
+          privacy_accepted_at: string | null
+          rc_pro_url: string | null
+          showreel_url: string | null
+          siret: string | null
+          specialties: string[]
+          status: string
+          stripe_connect_id: string | null
+          stripe_connect_onboarded: boolean
+          stripe_customer_id: string | null
+          terms_accepted_at: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          company?: string
+          coverage_areas?: string[]
+          created_at?: string
+          default_rate_cents?: number | null
+          description?: string
+          email: string
+          full_name: string
+          id?: string
+          kbis_url?: string | null
+          logo_url?: string | null
+          marketing_consent?: boolean
+          marketing_consent_at?: string | null
+          phone?: string | null
+          portfolio_urls?: string[]
+          privacy_accepted_at?: string | null
+          rc_pro_url?: string | null
+          showreel_url?: string | null
+          siret?: string | null
+          specialties?: string[]
+          status?: string
+          stripe_connect_id?: string | null
+          stripe_connect_onboarded?: boolean
+          stripe_customer_id?: string | null
+          terms_accepted_at?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          company?: string
+          coverage_areas?: string[]
+          created_at?: string
+          default_rate_cents?: number | null
+          description?: string
+          email?: string
+          full_name?: string
+          id?: string
+          kbis_url?: string | null
+          logo_url?: string | null
+          marketing_consent?: boolean
+          marketing_consent_at?: string | null
+          phone?: string | null
+          portfolio_urls?: string[]
+          privacy_accepted_at?: string | null
+          rc_pro_url?: string | null
+          showreel_url?: string | null
+          siret?: string | null
+          specialties?: string[]
+          status?: string
+          stripe_connect_id?: string | null
+          stripe_connect_onboarded?: boolean
+          stripe_customer_id?: string | null
+          terms_accepted_at?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
       }
       creative_assets: {
         Row: {
@@ -4999,6 +5108,7 @@ export type Database = {
         | "driver"
         | "provider"
         | "partner"
+        | "createur"
       brief_status: "open" | "closed" | "fulfilled" | "cancelled"
       incident_type:
         | "accident_sinistre"
@@ -5157,6 +5267,7 @@ export const Constants = {
         "driver",
         "provider",
         "partner",
+        "createur",
       ],
       brief_status: ["open", "closed", "fulfilled", "cancelled"],
       incident_type: [
