@@ -17,6 +17,7 @@ import {
   computeSetupFeeCents,
   computeIncidentChargeCents,
   SETUP_FEE_HT_CENTS,
+  ACTIVATION_FEE_HT_CENTS,
   INCIDENT_CHARGE_TTC_CENTS,
   TRAVEL_SUPPLEMENT_TTC_CENTS,
 } from "../setup-fee.ts";
@@ -53,14 +54,14 @@ describe("getVinylTier", () => {
 // ─── 2. computeSetupFeeCents ─────────────────────────────────────────────────
 
 describe("computeSetupFeeCents — forfait mise en service", () => {
-  describe("campagne ≥ 15 jours → offert (0 €)", () => {
+  describe("campagne ≥ 15 jours → frais d'activation 150 € HT (CGV Art. 2)", () => {
     const formats = ["covering_total", "demi_covering", "stickers", "affiche", "boxled"];
     for (const f of formats) {
-      it(`${f} × 15 jours → 0 (frontière, CGV Art. 2)`, () => {
-        assert.equal(computeSetupFeeCents(f, 15), 0);
+      it(`${f} × 15 jours → 15 000 centimes (frontière, CGV Art. 2)`, () => {
+        assert.equal(computeSetupFeeCents(f, 15), 15_000);
       });
-      it(`${f} × 30 jours → 0`, () => {
-        assert.equal(computeSetupFeeCents(f, 30), 0);
+      it(`${f} × 30 jours → 15 000 centimes`, () => {
+        assert.equal(computeSetupFeeCents(f, 30), 15_000);
       });
     }
     it("daysCount null → 0 (défaut sécurisé)", () => {
@@ -183,6 +184,9 @@ describe("Constantes barème — valeurs nominales CGV/CGU", () => {
   it("barèmes croissants : simple < double < complet (incident)", () => {
     assert.ok(INCIDENT_CHARGE_TTC_CENTS.simple < INCIDENT_CHARGE_TTC_CENTS.double);
     assert.ok(INCIDENT_CHARGE_TTC_CENTS.double < INCIDENT_CHARGE_TTC_CENTS.complet);
+  });
+  it("ACTIVATION_FEE_HT_CENTS = 15 000 (150,00 € HT — campagnes ≥ 15 j)", () => {
+    assert.equal(ACTIVATION_FEE_HT_CENTS, 15_000);
   });
 });
 
