@@ -204,10 +204,10 @@ function CGU() {
         <p>
           <strong>Prise en charge intégrale des frais de pose et de dépose.</strong> Dans le cadre
           d'une campagne MoveSpot, le Propriétaire bénéficie d'une prise en charge intégrale (
-          <strong>0 € d'avance de frais</strong>) pour l'impression haute définition du support, la
-          pose initiale et la dépose en fin de campagne, lorsqu'il se rend sur rendez-vous dans un
-          atelier de pose agréé MoveSpot, ou lorsqu'il reçoit directement un kit magnétique ou
-          micro-ventousé prêt à poser.
+          <strong>0 € d'avance de frais à la charge du Propriétaire</strong>) pour l'impression
+          haute définition du support, la pose initiale et la dépose en fin de campagne, lorsqu'il
+          se rend sur rendez-vous dans un atelier de pose agréé MoveSpot, ou lorsqu'il reçoit
+          directement un kit magnétique ou micro-ventousé prêt à poser.
         </p>
         <p>
           <strong>Supplément forfaitaire de déplacement.</strong> Si le Propriétaire demande une
