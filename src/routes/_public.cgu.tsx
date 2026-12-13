@@ -31,7 +31,7 @@ function CGU() {
     <LegalPage
       eyebrow={t("cgu.eyebrow")}
       title={t("cgu.title")}
-      updatedAt="21 novembre 2026"
+      updatedAt="13 décembre 2026"
       showHeader={false}
     >
       <LegalSection title={t("cgu.s1")}>
@@ -92,10 +92,10 @@ function CGU() {
           juridiquement (qualité de président·e, trésorier·ère, ou mandataire désigné·e par
           délibération du bureau ou de l'assemblée générale). Elle renseigne lors de l'inscription
           le <strong>numéro RNA</strong> (Répertoire National des Associations, format{" "}
-          <code>W + 9 chiffres</code>) et, le cas échéant, le <strong>numéro SIREN</strong>{" "}
-          attribué par l'INSEE. Elle s'engage également à déclarer l'usage publicitaire de tout
-          véhicule associatif à l'<strong>assureur de ce véhicule</strong> préalablement à la
-          pose du covering, l'absence de déclaration pouvant entraîner la déchéance de garantie.
+          <code>W + 9 chiffres</code>) et, le cas échéant, le <strong>numéro SIREN</strong> attribué
+          par l'INSEE. Elle s'engage également à déclarer l'usage publicitaire de tout véhicule
+          associatif à l'<strong>assureur de ce véhicule</strong> préalablement à la pose du
+          covering, l'absence de déclaration pouvant entraîner la déchéance de garantie.
         </p>
       </LegalSection>
 
@@ -196,8 +196,8 @@ function CGU() {
         <p>
           <strong>Fourniture du support publicitaire.</strong> Le support publicitaire (vinyle
           adhésif, covering, sticker) est exclusivement imprimé et fourni par le prestataire
-          certifié MoveSpot, à partir du fichier de création validé par MoveSpot. Le propriétaire
-          du véhicule n'assure en aucun cas l'impression, la fourniture ni le transport du support
+          certifié MoveSpot, à partir du fichier de création validé par MoveSpot. Le propriétaire du
+          véhicule n'assure en aucun cas l'impression, la fourniture ni le transport du support
           publicitaire. Il n'est pas tenu de se procurer, de commander ni de réceptionner de
           matériau publicitaire physique dans le cadre d'une campagne MoveSpot.
         </p>
@@ -215,9 +215,9 @@ function CGU() {
           dans un rayon maximal de 25 km), un supplément forfaitaire de déplacement de{" "}
           <strong>35 € TTC</strong> s'applique, à sa charge (ou déduit de sa cagnotte disponible).
           Au-delà de 25 km, l'intervention fait l'objet d'un devis préalable. Ce supplément
-          s'ajoute, le cas échéant, au barème forfaitaire de remise en état prévu à l'article 25
-          (49 € / 69 € / 89 € TTC selon le format) lorsque la réintervention est motivée par un
-          incident imputable au Propriétaire.
+          s'ajoute, le cas échéant, au barème forfaitaire de remise en état prévu à l'article 25 (49
+          € / 69 € / 89 € TTC selon le format) lorsque la réintervention est motivée par un incident
+          imputable au Propriétaire.
         </p>
         <p>
           Le propriétaire du véhicule s'engage à présenter son véhicule dans un état compatible avec
@@ -245,10 +245,10 @@ function CGU() {
         </ul>
 
         <p>
-          <strong>Frais de traitement en cas de non-présentation.</strong> Si un poseur certifié MoveSpot déclare
-          une pose impossible en sélectionnant comme cause « Véhicule trop sale », « Carrosserie
-          endommagée / Surface incompatible » ou « Véhicule absent au rendez-vous », cette
-          déclaration entraîne automatiquement le prélèvement de{" "}
+          <strong>Frais de traitement en cas de non-présentation.</strong> Si un poseur certifié
+          MoveSpot déclare une pose impossible en sélectionnant comme cause « Véhicule trop sale »,
+          « Carrosserie endommagée / Surface incompatible » ou « Véhicule absent au rendez-vous »,
+          cette déclaration entraîne automatiquement le prélèvement de{" "}
           <strong>frais de traitement et de dérangement d'un montant de 30 € TTC</strong> sur le
           portefeuille prépayé du propriétaire ou, à défaut de solde suffisant, sur sa prochaine
           campagne. Ces frais couvrent les coûts administratifs et logistiques supportés par
@@ -256,9 +256,9 @@ function CGU() {
         </p>
 
         <p>
-          <strong>Non-exécution de campagne.</strong> Le propriétaire est
-          automatiquement retiré de la campagne concernée, sans perception d'aucune commission ni
-          rémunération pour cette campagne, conformément à l'article 15 bis des présentes CGU.
+          <strong>Non-exécution de campagne.</strong> Le propriétaire est automatiquement retiré de
+          la campagne concernée, sans perception d'aucune commission ni rémunération pour cette
+          campagne, conformément à l'article 15 bis des présentes CGU.
         </p>
 
         <p>
@@ -269,13 +269,15 @@ function CGU() {
             contact@move-spot.com
           </a>
           . MoveSpot examine la contestation dans les 5 jours ouvrés et notifie sa décision. En
-          l'absence de contestation dans ce délai, les frais de traitement sont définitivement acquis.
+          l'absence de contestation dans ce délai, les frais de traitement sont définitivement
+          acquis.
         </p>
 
         <p className="mt-3">
-          <strong>Absence du propriétaire ou du conducteur au rendez-vous de pose (no-show
-          conducteur).</strong> Tout empêchement au rendez-vous de pose doit être signalé à
-          MoveSpot{" "}
+          <strong>
+            Absence du propriétaire ou du conducteur au rendez-vous de pose (no-show conducteur).
+          </strong>{" "}
+          Tout empêchement au rendez-vous de pose doit être signalé à MoveSpot{" "}
           <strong>au moins vingt-quatre (24) heures avant l'heure prévue</strong>, par email à{" "}
           <a href="mailto:contact@move-spot.com" className="text-primary hover:underline">
             contact@move-spot.com
@@ -289,14 +291,15 @@ function CGU() {
           prépayé ou déduits de sa prochaine rémunération de campagne.
         </p>
         <p className="mt-2">
-          <em>Pour les Conducteurs Particuliers agissant en qualité de consommateurs</em>, ces
-          frais de déplacement à vide correspondent à un{" "}
+          <em>Pour les Conducteurs Particuliers agissant en qualité de consommateurs</em>, ces frais
+          de déplacement à vide correspondent à un{" "}
           <strong>préjudice matériel réel et justifié</strong> subi par le poseur certifié déplacé
           inutilement ; ils ne constituent pas une pénalité forfaitaire mais le remboursement d'un
           coût effectif. — <strong>Réciprocité :</strong> si MoveSpot annule ou reporte le
           rendez-vous de pose sans faute du conducteur et sans délai de préavis de 24 heures,
-          MoveSpot versera au conducteur concerné une <strong>indemnité compensatrice équivalente</strong>{" "}
-          (jusqu'à 50 € TTC) sur son portefeuille Plateforme, dans les 5 jours ouvrés.
+          MoveSpot versera au conducteur concerné une{" "}
+          <strong>indemnité compensatrice équivalente</strong> (jusqu'à 50 € TTC) sur son
+          portefeuille Plateforme, dans les 5 jours ouvrés.
         </p>
 
         <p className="mt-3">
@@ -311,7 +314,8 @@ function CGU() {
             responsabilité du propriétaire pour les frais d'impression et de pose du support
           </strong>{" "}
           selon le barème forfaitaire applicable (49 € / 69 € / 89 € TTC selon le format), ces
-          sommes étant déductibles des versements en attente ou facturées directement au propriétaire.
+          sommes étant déductibles des versements en attente ou facturées directement au
+          propriétaire.
         </p>
         <p className="mt-2">
           <em>Pour les Conducteurs Particuliers consommateurs</em>, les sommes retenues au titre
@@ -334,8 +338,8 @@ function CGU() {
           MoveSpot au moment de la planification de la mission (montant communiqué au poseur avant
           acceptation) et prélevés sur le budget de campagne avant reversement au propriétaire. Le
           chauffeur, en tant qu'indépendant lié au propriétaire du véhicule, est rémunéré par ce
-          dernier selon l'accord bilatéral qu'ils ont conclu entre eux ; MoveSpot n'est pas partie
-          à cet accord.
+          dernier selon l'accord bilatéral qu'ils ont conclu entre eux ; MoveSpot n'est pas partie à
+          cet accord.
         </p>
         <p>
           Les gains sont cumulés sur le compte du propriétaire et deviennent exigibles après
@@ -396,7 +400,8 @@ function CGU() {
           , sans abattement ni franchise. Il n'existe pas de seuil de non-imposition pour les
           revenus de location de support publicitaire mobile. Chaque Conducteur Particulier est seul
           responsable de la déclaration de ces revenus à l'administration fiscale (case appropriée
-          de la déclaration annuelle de revenus 2042) et du règlement des impositions correspondantes.
+          de la déclaration annuelle de revenus 2042) et du règlement des impositions
+          correspondantes.
         </p>
         <p>
           Chaque bénéficiaire (propriétaire de véhicule, poseur certifié, apporteur d'affaires) est
@@ -407,10 +412,53 @@ function CGU() {
           Les propriétaires de véhicules personnes physiques (particuliers) sont informés que, si
           leur activité sur la Plateforme présente un caractère régulier ou génère des revenus
           excédant les seuils légaux en vigueur, ils peuvent être tenus de s'immatriculer sous un
-          statut professionnel (notamment micro-entrepreneur) et d'acquitter les cotisations sociales
-          afférentes. MoveSpot ne fournit pas de conseil fiscal ou social ; les utilisateurs sont
-          invités à se rapprocher d'un expert-comptable ou de l'URSSAF pour toute question relative à
-          leur situation personnelle.
+          statut professionnel (notamment micro-entrepreneur) et d'acquitter les cotisations
+          sociales afférentes. MoveSpot ne fournit pas de conseil fiscal ou social ; les
+          utilisateurs sont invités à se rapprocher d'un expert-comptable ou de l'URSSAF pour toute
+          question relative à leur situation personnelle.
+        </p>
+      </LegalSection>
+
+      <LegalSection
+        title={t("cgu.s12quater", {
+          defaultValue: "Article 12quater — Créateurs (vidéastes et graphistes)",
+        })}
+      >
+        <p>
+          MoveSpot peut faire appel à des créateurs indépendants certifiés (vidéastes, graphistes,
+          motion designers, ci-après « Créateurs ») pour la production de contenus créatifs à
+          intégrer dans les campagnes de ses annonceurs. Le Créateur s'inscrit sur la Plateforme,
+          complète son profil prestataire et connecte son compte Stripe Connect avant toute mission.
+        </p>
+        <p>
+          <strong>Missions et livrables.</strong> Chaque mission est définie par un brief transmis
+          par MoveSpot, précisant le type de contenu (vidéo, motion design, identité graphique), le
+          format attendu, la date limite de livraison et la rémunération. Le Créateur livre ses
+          fichiers via la Plateforme dans les délais convenus. MoveSpot dispose d'un délai de{" "}
+          <strong>5 jours ouvrés</strong> à compter de la réception pour approuver les livrables ou
+          demander des modifications motivées.
+        </p>
+        <p>
+          <strong>Propriété intellectuelle.</strong> Sauf accord contraire stipulé dans le brief,
+          les droits de reproduction, de représentation et d'adaptation des livrables sont cédés à
+          MoveSpot pour une durée de trois (3) ans, à titre mondial, pour toute utilisation liée à
+          la campagne commandée. MoveSpot se réserve le droit de concéder ces droits à l'Annonceur
+          concerné. Le Créateur conserve le droit de faire figurer les livrables dans son portfolio
+          personnel, sans divulgation d'informations confidentielles relatives à la campagne.
+        </p>
+        <p>
+          <strong>Rémunération.</strong> Les honoraires du Créateur sont fixés par MoveSpot et
+          communiqués avant acceptation de la mission. Ils sont prélevés sur la commission
+          d'intermédiation MoveSpot (30 %) et versés via Stripe Connect après validation des
+          livrables. Aucun reversement n'est effectué en cas de non-livraison dans les délais ou de
+          livrables non conformes au brief.
+        </p>
+        <p>
+          <strong>Obligations du Créateur.</strong> Le Créateur s'engage à : (i) être titulaire de
+          tous les droits sur les éléments intégrés dans ses livrables (musiques libres de droit,
+          images stock, polices) ; (ii) ne pas sous-traiter la mission sans accord préalable de
+          MoveSpot ; (iii) respecter la charte graphique et les règles éditoriales transmises ; (iv)
+          garantir MoveSpot contre tout recours de tiers lié au contenu de ses livrables.
         </p>
       </LegalSection>
 
@@ -431,16 +479,16 @@ function CGU() {
 
       <LegalSection title={t("cgu.s14")}>
         <p>
-          Les relevés de géolocalisation transmis par les chauffeurs sont agrégés (distance parcourue,
-          minutes actives, part du trajet effectuée à l'intérieur de la zone de ciblage) et
-          restitués à l'annonceur dans son tableau de suivi de campagne. Ces métriques, calculées
+          Les relevés de géolocalisation transmis par les chauffeurs sont agrégés (distance
+          parcourue, minutes actives, part du trajet effectuée à l'intérieur de la zone de ciblage)
+          et restitués à l'annonceur dans son tableau de suivi de campagne. Ces métriques, calculées
           côté serveur, constituent la base contractuelle des reversements.
         </p>
         <p>
-          Les positions sont mises en mémoire tampon sur le terminal du chauffeur (y compris en mémoire
-          locale persistante) puis envoyées par lots au serveur. Ce mécanisme garantit qu'une
-          interruption de réseau temporaire, un rechargement de page lié à une mise à jour de la
-          Plateforme ou une reconnexion normale n'entraîne pas de perte de relevés : les données
+          Les positions sont mises en mémoire tampon sur le terminal du chauffeur (y compris en
+          mémoire locale persistante) puis envoyées par lots au serveur. Ce mécanisme garantit
+          qu'une interruption de réseau temporaire, un rechargement de page lié à une mise à jour de
+          la Plateforme ou une reconnexion normale n'entraîne pas de perte de relevés : les données
           horodatées sont conservées localement et transmises automatiquement dès le rétablissement
           de la connexion. La rémunération est donc calculée sur les données effectivement
           enregistrées sur nos serveurs, indépendamment des interruptions de session.
@@ -452,14 +500,49 @@ function CGU() {
         </p>
       </LegalSection>
 
+      <LegalSection
+        title={t("cgu.s14bis", {
+          defaultValue: "Article 14bis — Période d'engagement Annonceur et résiliation anticipée",
+        })}
+      >
+        <p>
+          Pour les campagnes d'une durée <strong>égale ou supérieure à 15 jours</strong>, MoveSpot
+          avance les coûts logistiques liés à la mise en œuvre (pose, dépose, support vinyle, et, le
+          cas échéant, production créative prise en charge par MoveSpot). Ces coûts sont récupérés
+          progressivement sur la marge d'intermédiation MoveSpot au fil de la diffusion. La durée
+          d'amortissement (ci-après la « période d'engagement ») est calculée automatiquement par la
+          Plateforme et présentée à l'Annonceur avant tout paiement.
+        </p>
+        <p>
+          <strong>Information en cours de campagne.</strong> Depuis son tableau de bord, l'Annonceur
+          visualise à tout moment le nombre de jours restants de sa période d'engagement et le
+          montant de l'indemnité qui s'appliquerait en cas de résiliation immédiate. Ces données
+          sont mises à jour quotidiennement.
+        </p>
+        <p>
+          <strong>Résiliation pendant la période d'engagement.</strong> L'Annonceur peut résilier sa
+          campagne à tout moment, y compris pendant la période d'engagement. Dans ce cas, une
+          indemnité de résiliation anticipée lui est présentée pour accord explicite avant que la
+          résiliation ne soit effective. Cette indemnité, calculée selon la formule de l'article
+          8ter des CGV, couvre les coûts avancés non encore amortis à la date de résiliation. Elle
+          est prélevée automatiquement sur le portefeuille MoveSpot de l'Annonceur ou, à défaut, sur
+          son moyen de paiement enregistré.
+        </p>
+        <p>
+          <strong>Résiliation après la période d'engagement.</strong> À l'issue de la période
+          d'engagement, la résiliation est libre et sans indemnité, sous réserve d'un préavis de 48
+          heures depuis l'espace annonceur.
+        </p>
+      </LegalSection>
+
       <LegalSection title={t("cgu.s15")}>
         <p>
           La pose du covering est réalisée exclusivement par un poseur professionnel certifié
-          MoveSpot. Ni le chauffeur ni le propriétaire du véhicule ne peuvent procéder eux-mêmes à la
-          pose. Le support publicitaire (vinyle adhésif, covering, sticker) est imprimé et apporté
-          sur site par le poseur certifié, à partir du fichier validé par MoveSpot. L'annonceur
-          n'a pas à livrer de support physique au poseur ni au propriétaire du véhicule ; le
-          propriétaire du véhicule ne réceptionne, ne stocke ni ne transporte aucun matériau
+          MoveSpot. Ni le chauffeur ni le propriétaire du véhicule ne peuvent procéder eux-mêmes à
+          la pose. Le support publicitaire (vinyle adhésif, covering, sticker) est imprimé et
+          apporté sur site par le poseur certifié, à partir du fichier validé par MoveSpot.
+          L'annonceur n'a pas à livrer de support physique au poseur ni au propriétaire du véhicule
+          ; le propriétaire du véhicule ne réceptionne, ne stocke ni ne transporte aucun matériau
           publicitaire.
         </p>
         <p>
@@ -478,13 +561,13 @@ function CGU() {
           dans la base de rémunération du propriétaire du véhicule.
         </p>
         <p>
-          <strong>Absence du prestataire poseur indépendant (no-show).</strong> Dans l'hypothèse
-          où le prestataire poseur indépendant ne se présente pas au rendez-vous prévu sans avoir
+          <strong>Absence du prestataire poseur indépendant (no-show).</strong> Dans l'hypothèse où
+          le prestataire poseur indépendant ne se présente pas au rendez-vous prévu sans avoir
           préalablement notifié MoveSpot, MoveSpot s'engage{" "}
           <strong>exclusivement à reprogrammer le rendez-vous</strong> dans les meilleurs délais,
           sans frais supplémentaires pour l'annonceur ou le propriétaire du véhicule. Aucune
-          indemnité, pénalité ou compensation financière ne peut être réclamée à MoveSpot du fait
-          de l'absence d'un prestataire indépendant. Le prestataire poseur est seul responsable des
+          indemnité, pénalité ou compensation financière ne peut être réclamée à MoveSpot du fait de
+          l'absence d'un prestataire indépendant. Le prestataire poseur est seul responsable des
           conséquences de son absence vis-à-vis de MoveSpot, conformément aux dispositions du
           contrat de prestation applicable (contrat prestataire poseur, art. 5).
         </p>
@@ -613,8 +696,8 @@ function CGU() {
 
       <LegalSection title={t("cgu.s21")}>
         <p>
-          Certaines situations indépendantes de la volonté du chauffeur ou du propriétaire du véhicule
-          peuvent empêcher ou limiter la circulation dans la zone de ciblage déclarée par
+          Certaines situations indépendantes de la volonté du chauffeur ou du propriétaire du
+          véhicule peuvent empêcher ou limiter la circulation dans la zone de ciblage déclarée par
           l'annonceur. Sont notamment visés :
         </p>
         <ul className="list-disc pl-6 space-y-2">
@@ -687,34 +770,34 @@ function CGU() {
           de dommages et intérêts correspondant au minimum à la commission MoveSpot perdue (30 % du
           montant hors taxes de la transaction détournée). La commission reste due et exigible même
           en l'absence de transaction via la Plateforme, dès lors que la mise en relation initiale a
-          été effectuée par son intermédiaire, pendant une durée de{" "}
-          <strong>douze (12) mois</strong> suivant la date de la mise en relation initiale ou de la
-          fin de la dernière campagne réalisée en commun.
+          été effectuée par son intermédiaire, pendant une durée de <strong>douze (12) mois</strong>{" "}
+          suivant la date de la mise en relation initiale ou de la fin de la dernière campagne
+          réalisée en commun.
         </p>
       </LegalSection>
 
       <LegalSection title={t("cgu.s24")}>
         <p>
-          Lorsqu'un propriétaire de véhicule signale un problème sur le support publicitaire
-          vinyle apposé par un prestataire certifié MoveSpot (décollement, déchirure, dégradation),
-          la résolution de l'incident suit la procédure de constat contradictoire décrite ci-après.
+          Lorsqu'un propriétaire de véhicule signale un problème sur le support publicitaire vinyle
+          apposé par un prestataire certifié MoveSpot (décollement, déchirure, dégradation), la
+          résolution de l'incident suit la procédure de constat contradictoire décrite ci-après.
         </p>
         <ol className="mt-2 space-y-2 list-decimal list-inside">
           <li>
             <strong>Obligation de preuve photo du propriétaire.</strong> Tout signalement portant
             sur un incident de type « décollement / dégradation vinyle » doit être accompagné{" "}
-            <em>d'au moins deux photographies</em> : une vue d'ensemble du véhicule et un gros
-            plan de la zone endommagée. La soumission est bloquée tant que ces deux photos ne
-            sont pas téléchargées. Les photos sont horodatées et conservées dans le système pour
-            la durée du litige.
+            <em>d'au moins deux photographies</em> : une vue d'ensemble du véhicule et un gros plan
+            de la zone endommagée. La soumission est bloquée tant que ces deux photos ne sont pas
+            téléchargées. Les photos sont horodatées et conservées dans le système pour la durée du
+            litige.
           </li>
           <li>
             <strong>Délai de confirmation du poseur (48 heures).</strong> Dès réception du
             signalement, le prestataire qui a effectué la pose est automatiquement notifié. Il
             dispose d'un délai de <strong>48 heures</strong> pour soumettre son propre constat
-            contradictoire : deux photos minimum de son intervention, un diagnostic parmi les
-            quatre catégories officielles (défaut d'installation, défaut de matériau, mauvais
-            usage propriétaire, dommage extérieur) et des notes complémentaires. Passé ce délai,
+            contradictoire : deux photos minimum de son intervention, un diagnostic parmi les quatre
+            catégories officielles (défaut d'installation, défaut de matériau, mauvais usage
+            propriétaire, dommage extérieur) et des notes complémentaires. Passé ce délai,
             l'arbitrage est effectué par MoveSpot sur la base des seuls éléments disponibles.
           </li>
           <li>
@@ -728,31 +811,36 @@ function CGU() {
                 frais supplémentaires pour l'annonceur et le propriétaire.
               </li>
               <li>
-                <strong>Rejet / frais à la charge du propriétaire</strong> : si le diagnostic
-                retenu est un mauvais usage ou un dommage extérieur imputable au propriétaire,
-                les frais de remplacement sont à la charge de ce dernier, conformément aux CGV.
+                <strong>Rejet / frais à la charge du propriétaire</strong> : si le diagnostic retenu
+                est un mauvais usage ou un dommage extérieur imputable au propriétaire, les frais de
+                remplacement sont à la charge de ce dernier, conformément aux CGV.
               </li>
             </ul>
           </li>
         </ol>
         <p className="mt-2">
-          La campagne est automatiquement mise en pause (statut{" "}
-          <em>« vérification d'incident »</em>) dès l'ouverture du constat et reprend son cours
-          normal après la résolution.
+          La campagne est automatiquement mise en pause (statut <em>« vérification d'incident »</em>
+          ) dès l'ouverture du constat et reprend son cours normal après la résolution.
         </p>
       </LegalSection>
 
-      <LegalSection title={t("cgu.s25_contradictoire", { defaultValue: "Article 25 — Constat contradictoire pour les incidents vinyle" })}>
+      <LegalSection
+        title={t("cgu.s25_contradictoire", {
+          defaultValue: "Article 25 — Constat contradictoire pour les incidents vinyle",
+        })}
+      >
         <p>
           Lorsqu'un propriétaire de véhicule signale un problème relatif au vinyle publicitaire
-          (décollement, dégradation), la Plateforme met en œuvre un <strong>constat
-          contradictoire</strong> impliquant le prestataire poseur certifié qui a effectué la pose.
+          (décollement, dégradation), la Plateforme met en œuvre un{" "}
+          <strong>constat contradictoire</strong> impliquant le prestataire poseur certifié qui a
+          effectué la pose.
         </p>
         <p className="mt-2">
-          <strong>Procédure de signalement.</strong> Le signalement ne peut être soumis qu'accompagné
-          d'au moins <strong>deux (2) photographies</strong> documentant l'état du vinyle. Le dépôt
-          de ces photos est obligatoire ; à défaut, le formulaire de signalement est bloqué. La
-          campagne publicitaire associée est automatiquement mise en pause le temps de la vérification.
+          <strong>Procédure de signalement.</strong> Le signalement ne peut être soumis
+          qu'accompagné d'au moins <strong>deux (2) photographies</strong> documentant l'état du
+          vinyle. Le dépôt de ces photos est obligatoire ; à défaut, le formulaire de signalement
+          est bloqué. La campagne publicitaire associée est automatiquement mise en pause le temps
+          de la vérification.
         </p>
         <p className="mt-2">
           <strong>Délai de réponse du poseur.</strong> Le prestataire poseur dispose de{" "}
@@ -770,13 +858,13 @@ function CGU() {
         <ul className="list-disc list-inside mt-1 ml-4 space-y-0.5">
           <li>
             <strong>Repose gratuite :</strong> le poseur est tenu d'effectuer une nouvelle pose sans
-            frais supplémentaires pour le propriétaire, si le diagnostic retenu est un défaut de pose
-            ou un défaut matière.
+            frais supplémentaires pour le propriétaire, si le diagnostic retenu est un défaut de
+            pose ou un défaut matière.
           </li>
           <li>
             <strong>Rejet de la réclamation :</strong> la réclamation est rejetée si le diagnostic
-            retenu indique un mauvais usage par le propriétaire ou un dommage extérieur imputable
-            à ce dernier (retrait volontaire anticipé du vinyle inclus). Dans ce cas, les frais de
+            retenu indique un mauvais usage par le propriétaire ou un dommage extérieur imputable à
+            ce dernier (retrait volontaire anticipé du vinyle inclus). Dans ce cas, les frais de
             réimpression et de nouvelle pose par l'atelier agréé sont facturés au Propriétaire selon
             le barème forfaitaire TTC suivant :
             <ul className="list-disc list-inside mt-1.5 ml-4 space-y-0.5 text-sm">
@@ -785,8 +873,7 @@ function CGU() {
                 <strong>49 € TTC</strong>
               </li>
               <li>
-                <strong>Support double</strong> (2 portières latérales) :{" "}
-                <strong>69 € TTC</strong>
+                <strong>Support double</strong> (2 portières latérales) : <strong>69 € TTC</strong>
               </li>
               <li>
                 <strong>Support complet / grand format</strong> (2 portières + lunette arrière, ou
@@ -837,16 +924,16 @@ function CGU() {
           tenue responsable, à quelque titre que ce soit, des dommages corporels, matériels ou
           immatériels causés à des tiers ou aux parties dans le cadre de la conduite ou de
           l'utilisation d'un véhicule enregistré sur la Plateforme. Toute réclamation relative à un
-          accident de la circulation impliquant un véhicule partenaire doit être adressée directement
-          à l'assureur du Propriétaire ou du Chauffeur. L'Annonceur reconnaît qu'aucune
+          accident de la circulation impliquant un véhicule partenaire doit être adressée
+          directement à l'assureur du Propriétaire ou du Chauffeur. L'Annonceur reconnaît qu'aucune
           responsabilité ne peut être imputée à MoveSpot du seul fait que son logo ou sa création
           publicitaire figure sur le véhicule accidenté.
         </p>
         <p className="mt-2">
           <strong>X.4 — Signalement obligatoire et conservation des preuves.</strong> En cas
-          d'accident impliquant un véhicule enregistré sur la Plateforme pendant une campagne active,
-          le Propriétaire ou le Chauffeur est tenu de : (i) signaler l'événement à MoveSpot par
-          email à{" "}
+          d'accident impliquant un véhicule enregistré sur la Plateforme pendant une campagne
+          active, le Propriétaire ou le Chauffeur est tenu de : (i) signaler l'événement à MoveSpot
+          par email à{" "}
           <a href="mailto:contact@move-spot.com" className="text-primary hover:underline">
             contact@move-spot.com
           </a>{" "}
@@ -856,32 +943,30 @@ function CGU() {
           d'engager la responsabilité du Propriétaire ou du Chauffeur à l'égard des autres parties.
         </p>
         <p className="mt-2">
-          <strong>X.5 — Suspension de campagne et prise en charge des dommages.</strong> À
-          réception du signalement, MoveSpot peut suspendre la campagne du véhicule concerné le
-          temps de l'instruction. Si le support publicitaire est endommagé, les frais de
-          réimpression et de nouvelle pose sont à la charge du Propriétaire ou du Chauffeur
-          responsable, sauf si le dommage est exclusivement imputable à un tiers identifié. La
-          suspension de campagne du fait de l'accident ne donne droit à aucune indemnité de la part
-          de MoveSpot.
+          <strong>X.5 — Suspension de campagne et prise en charge des dommages.</strong> À réception
+          du signalement, MoveSpot peut suspendre la campagne du véhicule concerné le temps de
+          l'instruction. Si le support publicitaire est endommagé, les frais de réimpression et de
+          nouvelle pose sont à la charge du Propriétaire ou du Chauffeur responsable, sauf si le
+          dommage est exclusivement imputable à un tiers identifié. La suspension de campagne du
+          fait de l'accident ne donne droit à aucune indemnité de la part de MoveSpot.
         </p>
         <p className="mt-2">
-          <strong>X.6 — Limitation de responsabilité selon le statut de l'utilisateur.</strong>{" "}
-          Pour les <strong>Utilisateurs agissant à titre professionnel</strong> (Annonceurs
-          personnes morales, propriétaires de flotte, prestataires), la responsabilité de MoveSpot
-          au titre des présentes CGU est plafonnée à{" "}
-          <strong>5 000 € par événement</strong>, tous préjudices confondus, à l'exclusion des dommages
-          indirects, pertes d'exploitation, manque à gagner ou atteinte à l'image.
+          <strong>X.6 — Limitation de responsabilité selon le statut de l'utilisateur.</strong> Pour
+          les <strong>Utilisateurs agissant à titre professionnel</strong> (Annonceurs personnes
+          morales, propriétaires de flotte, prestataires), la responsabilité de MoveSpot au titre
+          des présentes CGU est plafonnée à <strong>5 000 € par événement</strong>, tous préjudices
+          confondus, à l'exclusion des dommages indirects, pertes d'exploitation, manque à gagner ou
+          atteinte à l'image.
         </p>
         <p className="mt-2">
-          Pour les <strong>Conducteurs Particuliers agissant en qualité de consommateurs</strong>{" "}
-          au sens du Code de la consommation, la responsabilité de Garry PALERME, Entrepreneur
+          Pour les <strong>Conducteurs Particuliers agissant en qualité de consommateurs</strong> au
+          sens du Code de la consommation, la responsabilité de Garry PALERME, Entrepreneur
           individuel (MoveSpot), demeure régie par le droit commun français. En cas de manquement
-          prouvé de MoveSpot à ses obligations d'opérateur de plateforme, l'utilisateur
-          consommateur peut solliciter l'indemnisation de son préjudice direct réel selon les règles
-          du droit de la responsabilité civile. Aucune clause des présentes CGU ne saurait
-          exclure ou limiter la responsabilité de MoveSpot pour des dommages causés par une faute
-          lourde ou dolosive, ni restreindre les droits légaux des consommateurs reconnus par le
-          Code de la consommation.
+          prouvé de MoveSpot à ses obligations d'opérateur de plateforme, l'utilisateur consommateur
+          peut solliciter l'indemnisation de son préjudice direct réel selon les règles du droit de
+          la responsabilité civile. Aucune clause des présentes CGU ne saurait exclure ou limiter la
+          responsabilité de MoveSpot pour des dommages causés par une faute lourde ou dolosive, ni
+          restreindre les droits légaux des consommateurs reconnus par le Code de la consommation.
         </p>
         <p className="mt-2">
           Les <strong>Associations loi 1901 agissant à titre non lucratif</strong> (dont l'objet
@@ -898,21 +983,22 @@ function CGU() {
 
       <LegalSection title="Article 26 — Droit de rétractation (consommateurs)">
         <p>
-          Conformément aux articles <strong>L.221-18 et suivants du Code de la consommation</strong>,
-          tout utilisateur agissant en qualité de <strong>consommateur</strong> (Conducteur Particulier
-          ou Annonceur personne physique) bénéficie d'un{" "}
+          Conformément aux articles <strong>L.221-18 et suivants du Code de la consommation</strong>
+          , tout utilisateur agissant en qualité de <strong>consommateur</strong> (Conducteur
+          Particulier ou Annonceur personne physique) bénéficie d'un{" "}
           <strong>droit de rétractation de quatorze (14) jours calendaires</strong> à compter de la
-          conclusion du contrat (inscription, souscription d'un abonnement ou paiement d'une campagne).
+          conclusion du contrat (inscription, souscription d'un abonnement ou paiement d'une
+          campagne).
         </p>
         <p className="mt-2">
-          <strong>Exercice du droit.</strong> Pour exercer ce droit, le consommateur doit notifier sa
-          décision de se rétracter à MoveSpot, avant l'expiration du délai de 14 jours, par l'un des
-          moyens suivants :
+          <strong>Exercice du droit.</strong> Pour exercer ce droit, le consommateur doit notifier
+          sa décision de se rétracter à MoveSpot, avant l'expiration du délai de 14 jours, par l'un
+          des moyens suivants :
         </p>
         <ul className="list-disc pl-6 space-y-1 mt-1">
           <li>
-            Depuis son espace personnel :{" "}
-            <strong>Paramètres → Résilier / Se rétracter</strong> (1 clic).
+            Depuis son espace personnel : <strong>Paramètres → Résilier / Se rétracter</strong> (1
+            clic).
           </li>
           <li>
             Par email à{" "}
@@ -922,15 +1008,15 @@ function CGU() {
             en indiquant son nom, son email d'inscription et la date du contrat.
           </li>
           <li>
-            Par courrier recommandé avec accusé de réception à l'adresse postale de MoveSpot :{" "}
-            1 Lot, Immeuble Sud Jarry, ZAC de Houelbourg, 97122 Baie-Mahault (Guadeloupe, France).
+            Par courrier recommandé avec accusé de réception à l'adresse postale de MoveSpot : 1
+            Lot, Immeuble Sud Jarry, ZAC de Houelbourg, 97122 Baie-Mahault (Guadeloupe, France).
           </li>
         </ul>
         <p className="mt-2">
           <strong>Effets de la rétractation.</strong> En cas de rétractation valablement exercée,
           MoveSpot remboursera toutes les sommes versées, sans frais, dans un délai de{" "}
-          <strong>14 jours</strong> à compter de la réception de la notification, via le même
-          moyen de paiement que celui utilisé lors de la transaction initiale.
+          <strong>14 jours</strong> à compter de la réception de la notification, via le même moyen
+          de paiement que celui utilisé lors de la transaction initiale.
         </p>
         <p className="mt-2">
           <strong>Exceptions légales.</strong> Conformément à l'article L.221-28 du Code de la
@@ -951,11 +1037,12 @@ function CGU() {
           </li>
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">
-          Formulaire de rétractation type (prévu à l'article R.221-1 du Code de la consommation) :
-          À l'attention de MoveSpot, Garry PALERME, 1 Lot, Immeuble Sud Jarry, ZAC de Houelbourg,
-          97122 Baie-Mahault — contact@move-spot.com. Je vous notifie par la présente ma rétractation
-          du contrat portant sur la prestation suivante : [désignation]. Commandé le [date] / reçu le
-          [date]. Nom et prénom : []. Adresse : []. Signature (papier uniquement) : []. Date : [].
+          Formulaire de rétractation type (prévu à l'article R.221-1 du Code de la consommation) : À
+          l'attention de MoveSpot, Garry PALERME, 1 Lot, Immeuble Sud Jarry, ZAC de Houelbourg,
+          97122 Baie-Mahault — contact@move-spot.com. Je vous notifie par la présente ma
+          rétractation du contrat portant sur la prestation suivante : [désignation]. Commandé le
+          [date] / reçu le [date]. Nom et prénom : []. Adresse : []. Signature (papier uniquement) :
+          []. Date : [].
         </p>
       </LegalSection>
 
@@ -968,29 +1055,30 @@ function CGU() {
           utilisateur agissant à titre professionnel (Annonceur personne morale, propriétaire de
           flotte, prestataire poseur ou partenaire commercial), les parties conviennent de la
           compétence exclusive du{" "}
-          <strong>Tribunal de Commerce ou du Tribunal judiciaire de Pointe-à-Pitre (Guadeloupe)</strong>,
-          même en cas de pluralité de défendeurs ou d'appel en garantie, sauf disposition légale
+          <strong>
+            Tribunal de Commerce ou du Tribunal judiciaire de Pointe-à-Pitre (Guadeloupe)
+          </strong>
+          , même en cas de pluralité de défendeurs ou d'appel en garantie, sauf disposition légale
           impérative contraire.
         </p>
         <p className="mt-2">
           <strong>Conducteurs Particuliers (consommateurs) et Associations non lucratives.</strong>{" "}
-          Conformément aux articles R. 631-3 et R. 631-4 du Code de la consommation, le
-          Conducteur Particulier agissant en qualité de consommateur, ainsi que toute Association
-          loi 1901 agissant à titre non lucratif au sens défini à l'article X.6 ci-dessus, peut
-          saisir, à son choix, le tribunal compétent du lieu de son{" "}
+          Conformément aux articles R. 631-3 et R. 631-4 du Code de la consommation, le Conducteur
+          Particulier agissant en qualité de consommateur, ainsi que toute Association loi 1901
+          agissant à titre non lucratif au sens défini à l'article X.6 ci-dessus, peut saisir, à son
+          choix, le tribunal compétent du lieu de son{" "}
           <strong>domicile ou siège social au moment de la conclusion du contrat</strong>, du lieu
           de la <strong>prestation de service</strong>, ou du lieu du siège social de MoveSpot
           (Pointe-à-Pitre). Toute clause qui contraindrait le non-professionnel à se soumettre
-          exclusivement à la juridiction du siège de MoveSpot serait réputée non écrite au sens
-          de l'article R. 212-2 du Code de la consommation.
+          exclusivement à la juridiction du siège de MoveSpot serait réputée non écrite au sens de
+          l'article R. 212-2 du Code de la consommation.
         </p>
         <p className="mt-2">
           <strong>Médiation préalable obligatoire (art. L.612-1 C.conso.).</strong> Avant toute
-          action judiciaire, le consommateur est invité à soumettre son litige au médiateur agréé
-          de MoveSpot. Cette démarche est gratuite, confidentielle et sans obligation de résultat.
-          Le médiateur désigné est :{" "}
-          <strong>CM2C</strong> (Centre de Médiation et d'Arbitrage de la Consommation) — 49 Rue
-          de Ponthieu, 75008 Paris —{" "}
+          action judiciaire, le consommateur est invité à soumettre son litige au médiateur agréé de
+          MoveSpot. Cette démarche est gratuite, confidentielle et sans obligation de résultat. Le
+          médiateur désigné est : <strong>CM2C</strong> (Centre de Médiation et d'Arbitrage de la
+          Consommation) — 49 Rue de Ponthieu, 75008 Paris —{" "}
           <a
             href="https://cm2c.net"
             target="_blank"
