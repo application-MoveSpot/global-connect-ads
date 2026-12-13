@@ -1,4 +1,10 @@
-import { FinalCta, PageHero, StatBand, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import {
+  FinalCta,
+  PageHero,
+  StatBand,
+  brandPrimaryCta,
+  brandSecondaryCta,
+} from "@/components/shared/BrandPage";
 import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
@@ -32,15 +38,15 @@ const CONTENT = {
   fr: {
     eyebrow: "Tarifs",
     h1: "Combien ça coûte vraiment\u00a0?",
-    desc: "Pas d'abonnement caché. Pas de frais d'activation. Vous payez quand votre campagne roule.",
+    desc: "Inscription gratuite. Pas d'abonnement annuel caché. Vous payez quand votre campagne roule.",
     hero_cta: "Je lance ma campagne",
     stats: [
       { label: "À partir de", value: "25 €/jour" },
       { label: "Inscription", value: "0 €" },
-      { label: "Engagement", value: "aucun" },
+      { label: "Engagement", value: "sans minimum" },
     ],
     answer_pricing:
-      "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Pour les poseurs, les abonnements mensuels débutent à 29 €. Aucun frais caché, aucun engagement minimum.",
+      "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Pour les campagnes de 15 jours et plus, un forfait d'activation de 150 € HT est facturé au démarrage (impression + pose + logistique). Pour les poseurs, les abonnements mensuels débutent à 29 €. Aucun frais caché.",
     // Advertiser section
     adv_eyebrow: "Annonceurs",
     adv_h2: "Vous faites la pub — vous choisissez votre budget",
@@ -61,7 +67,8 @@ const CONTENT = {
     card2_badge: "PME · Startup · Indépendant",
     card2_popular: "Le plus populaire",
     card2_price_sub: "d'inscription",
-    card2_commission: "Commission MoveSpot : 25 % incluse dans le tarif (appliqué automatiquement dès SIRET validé)",
+    card2_commission:
+      "Commission MoveSpot : 25 % incluse dans le tarif (appliqué automatiquement dès SIRET validé)",
     card2_features: [
       "Campagnes dès 25 €/jour par véhicule",
       "Briefs illimités",
@@ -190,12 +197,14 @@ const CONTENT = {
     // Partenaire Réseau
     part_eyebrow: "Partenaires Réseau",
     part_h2: "Vous apportez des clients ou des flottes — 149 €/mois",
-    part_sub: "Référencement dans l'annuaire partenaires MoveSpot, commissions sur vos apports. Distinct du rôle Propriétaire de véhicule qui reste 100 % gratuit.",
+    part_sub:
+      "Référencement dans l'annuaire partenaires MoveSpot, commissions sur vos apports. Distinct du rôle Propriétaire de véhicule qui reste 100 % gratuit.",
     part_badge: "Apporteur d'affaires · Agence · Réseau",
     part_price: "149 €",
     part_unit: "/mois",
     part_trial: "Sans engagement · résiliable à tout moment",
-    part_distinct: "À ne pas confondre avec un Propriétaire de flotte : l'inscription de véhicules sur MoveSpot est 100 % gratuite (commission de 30 % uniquement sur les campagnes encaissées).",
+    part_distinct:
+      "À ne pas confondre avec un Propriétaire de flotte : l'inscription de véhicules sur MoveSpot est 100 % gratuite (commission de 30 % uniquement sur les campagnes encaissées).",
     part_features: [
       "Référencement prioritaire dans l'annuaire partenaires",
       "Commissions réseau sur chaque client ou flotte apporté",
@@ -265,7 +274,8 @@ const CONTENT = {
     card2_badge: "SME · Startup · Freelancer",
     card2_popular: "Most popular",
     card2_price_sub: "sign-up",
-    card2_commission: "MoveSpot commission: 25% included in the campaign price (applied automatically once company registration is validated)",
+    card2_commission:
+      "MoveSpot commission: 25% included in the campaign price (applied automatically once company registration is validated)",
     card2_features: [
       "Campaigns from €25/day per vehicle",
       "Unlimited briefs",
@@ -319,7 +329,8 @@ const CONTENT = {
     own_col_pro: "Pro / Fleet",
     prov_eyebrow: "Installers",
     prov_h2: "You install wraps — paid per job",
-    prov_sub: "Access geolocated installation jobs near you and get paid per mission via Stripe Connect. The subscription covers access to the platform and job requests.",
+    prov_sub:
+      "Access geolocated installation jobs near you and get paid per mission via Stripe Connect. The subscription covers access to the platform and job requests.",
     prov_trial: "14-day free trial",
     prov_plans: [
       {
@@ -386,17 +397,19 @@ const CONTENT = {
     cta_owner: "Become a carrier",
     part_eyebrow: "Network Partners",
     part_h2: "You bring clients or fleets — €149/month",
-    part_sub: "Listed in the MoveSpot partner directory, commissions on your referrals. Different from the Vehicle Owner role, which is always free.",
+    part_sub:
+      "Listed in the MoveSpot partner directory, commissions on your referrals. Different from the Vehicle Owner role, which is always free.",
     part_badge: "Business referrer · Agency · Network",
     part_price: "€149",
     part_unit: "/month",
     part_trial: "No commitment · cancel anytime",
-    part_distinct: "Not to be confused with a Fleet Owner: registering vehicles on MoveSpot is 100% free (30% commission only on campaigns collected).",
+    part_distinct:
+      "Not to be confused with a Fleet Owner: registering vehicles on MoveSpot is 100% free (30% commission only on campaigns collected).",
     part_features: [
       "Priority listing in the partner directory",
       "Network commissions on every referred client or fleet",
       "Dashboard to track referrals and commissions",
-      "\"Certified MoveSpot Partner\" badge",
+      '"Certified MoveSpot Partner" badge',
       "Dedicated partner support",
     ],
     part_cta: "Become a network partner",
@@ -467,7 +480,9 @@ function Tarifs() {
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
               {c.adv_eyebrow}
             </span>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.adv_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {c.adv_h2}
+            </h2>
             <p className="text-muted-foreground mt-2">{c.adv_sub}</p>
           </div>
 
@@ -604,7 +619,9 @@ function Tarifs() {
             <span className="text-xs font-semibold tracking-widest uppercase text-signal">
               {c.own_eyebrow}
             </span>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.own_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {c.own_h2}
+            </h2>
             <p className="text-muted-foreground mt-2">{c.own_sub}</p>
           </div>
 
@@ -709,7 +726,9 @@ function Tarifs() {
             <span className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">
               {c.prov_eyebrow}
             </span>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.prov_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {c.prov_h2}
+            </h2>
             <p className="text-muted-foreground mt-2">{c.prov_sub}</p>
           </div>
 
@@ -755,7 +774,9 @@ function Tarifs() {
             <span className="text-xs font-semibold tracking-widest uppercase text-primary/70">
               {c.part_eyebrow}
             </span>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.part_h2}</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {c.part_h2}
+            </h2>
             <p className="text-muted-foreground mt-2">{c.part_sub}</p>
           </div>
 
@@ -795,7 +816,9 @@ function Tarifs() {
 
         {/* ── FAQ ── */}
         <section className="mx-auto max-w-3xl">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.faq_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.faq_h2}
+          </h2>
           <div className="space-y-4">
             {c.faq.map((item, i) => (
               <details key={i} className="rounded-xl border border-border overflow-hidden group">
@@ -809,7 +832,6 @@ function Tarifs() {
             ))}
           </div>
         </section>
-
       </main>
       <FinalCta title={c.cta_h2} subtitle={c.cta_desc}>
         <Link to="/advertiser/inscription" className={brandPrimaryCta}>
