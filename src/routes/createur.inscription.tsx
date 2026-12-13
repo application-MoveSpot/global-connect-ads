@@ -37,10 +37,10 @@ const schema = z.object({
   specialties:        z.array(z.string()).min(1, "Choisissez au moins une spécialité"),
   portfolio_urls:     z.string().optional(),
   showreel_url:       z.string().url("URL invalide").optional().or(z.literal("")),
-  default_rate_cents: z.number().int().nonneg().optional(),
+  default_rate_cents: z.number().int().nonnegative().optional(),
   coverage_areas:     z.string().optional(),
   website:            z.string().url("URL invalide").optional().or(z.literal("")),
-  terms_accepted:     z.literal(true, { errorMap: () => ({ message: "Vous devez accepter les CGU" }) }),
+  terms_accepted:     z.boolean().refine(val => val === true, { message: "Vous devez accepter les CGU" }),
   marketing_consent:  z.boolean(),
 });
 
