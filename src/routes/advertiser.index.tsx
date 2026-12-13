@@ -31,6 +31,7 @@ import {
   useAdvertiserDashboard,
   type AdvertiserReq,
 } from "@/hooks/useAdvertiserDashboard";
+import { CampaignCancellationDialog } from "@/components/advertiser/CampaignCancellationDialog";
 
 type Step = {
   icon: string;
@@ -70,6 +71,7 @@ function AnnonceurDashboard() {
     logout,
   } = useAdvertiserDashboard();
   const isIndividual = profile?.account_type === "individual";
+  const [cancelingCampaign, setCancelingCampaign] = useState<AdvertiserReq | null>(null);
 
   const exportCsv = () => {
     const rows = requests.map((r) => ({
@@ -416,6 +418,14 @@ function AnnonceurDashboard() {
                         ⭐ {t("advertiser.campaign.leave_review")}
                       </Link>
                     )}
+                    {!["cancelled", "cancellation_pending", "completed"].includes(r.status) && (
+                      <button
+                        onClick={() => setCancelingCampaign(r)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 text-destructive px-4 py-2 text-sm font-semibold hover:bg-destructive/10 transition"
+                      >
+                        Résilier
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -453,6 +463,14 @@ function AnnonceurDashboard() {
           {t("advertiser.ip_notice")}
         </div>
       </main>
+      {cancelingCampaign && (
+        <CampaignCancellationDialog
+          campaign={cancelingCampaign}
+          open={!!cancelingCampaign}
+          onClose={() => setCancelingCampaign(null)}
+          onDone={() => { setCancelingCampaign(null); loadWithRetry(); }}
+        />
+      )}
       <FAQChatbot
         audience="advertiser"
         userContext={[
