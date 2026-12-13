@@ -4,6 +4,7 @@ import {
   computeEarlyTerminationPenaltyCents,
   computeAmortizationDays,
 } from "@/lib/payments/setup-fee";
+import { createPenaltyCheckout } from "@/lib/payments/payments.functions";
 import { toast } from "sonner";
 
 interface CancellationPreview {
@@ -85,5 +86,23 @@ export function useCampaignCancellation() {
     }
   }
 
-  return { previewCancellation, requestCancellation, loading };
+  async function startPenaltyPayment(
+    campaignId: string,
+    penaltyCents: number,
+  ): Promise<void> {
+    setLoading(true);
+    try {
+      const returnUrl = `${window.location.origin}/annonceur`;
+      const result = await createPenaltyCheckout({ data: { campaignId, penaltyCents, returnUrl } });
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      window.location.href = result.url;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { previewCancellation, requestCancellation, startPenaltyPayment, loading };
 }

@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, CheckCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, CreditCard } from "lucide-react";
 import { useCampaignCancellation } from "@/hooks/useCampaignCancellation";
 
 interface Campaign {
@@ -28,18 +28,27 @@ interface Props {
 }
 
 export function CampaignCancellationDialog({ campaign, open, onClose, onDone }: Props) {
-  const { previewCancellation, requestCancellation, loading } = useCampaignCancellation();
+  const { previewCancellation, requestCancellation, startPenaltyPayment, loading } =
+    useCampaignCancellation();
   const [reason, setReason] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
+  const [pendingPaymentCents, setPendingPaymentCents] = useState<number | null>(null);
 
   const preview = previewCancellation(campaign);
   const penaltyEuros = (preview.penaltyCents / 100).toFixed(2);
   const amortizationLeft = Math.max(0, preview.amortizationDays - preview.daysElapsed);
 
   async function handleConfirm() {
-    await requestCancellation(campaign, reason);
-    setConfirmed(true);
-    onDone();
+    const result = await requestCancellation(campaign, reason);
+    if (result.requires_payment) {
+      setPendingPaymentCents(result.penalty_cents);
+    } else {
+      onDone();
+    }
+  }
+
+  async function handlePayPenalty() {
+    if (pendingPaymentCents == null) return;
+    await startPenaltyPayment(campaign.id, pendingPaymentCents);
   }
 
   return (
@@ -109,18 +118,37 @@ export function CampaignCancellationDialog({ campaign, open, onClose, onDone }: 
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={loading}>
-            Annuler
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={handleConfirm}
-            disabled={loading || reason.trim().length < 10}
-          >
-            {loading ? "En cours…" : preview.fullyAmortized ? "Résilier sans pénalité" : `Résilier (${penaltyEuros} €)`}
-          </Button>
-        </DialogFooter>
+        {pendingPaymentCents != null ? (
+          <DialogFooter className="gap-2 flex-col sm:flex-row">
+            <div className="text-xs text-muted-foreground flex-1">
+              Résiliation enregistrée. Réglez la pénalité pour finaliser.
+            </div>
+            <Button variant="outline" onClick={onClose} disabled={loading}>
+              Plus tard
+            </Button>
+            <Button onClick={handlePayPenalty} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+              <CreditCard className="h-4 w-4" />
+              {loading ? "Redirection…" : `Payer ${(pendingPaymentCents / 100).toFixed(2)} €`}
+            </Button>
+          </DialogFooter>
+        ) : (
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={onClose} disabled={loading}>
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleConfirm}
+              disabled={loading || reason.trim().length < 10}
+            >
+              {loading
+                ? "En cours…"
+                : preview.fullyAmortized
+                  ? "Résilier sans pénalité"
+                  : `Résilier (${penaltyEuros} €)`}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
