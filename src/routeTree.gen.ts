@@ -98,6 +98,7 @@ import { Route as OwnerTrackingRouteImport } from './routes/owner.tracking'
 import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerInscriptionRouteImport } from './routes/partner.inscription'
 import { Route as PartnerProfilRouteImport } from './routes/partner.profil'
+import { Route as PlayStoreFeatureGraphicRouteImport } from './routes/play-store.feature-graphic'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
 import { Route as ProviderConnexionRouteImport } from './routes/provider.connexion'
 import { Route as ProviderInscriptionRouteImport } from './routes/provider.inscription'
@@ -596,6 +597,11 @@ const PartnerProfilRoute = PartnerProfilRouteImport.update({
   path: '/partner/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayStoreFeatureGraphicRoute = PlayStoreFeatureGraphicRouteImport.update({
+  id: '/play-store/feature-graphic',
+  path: '/play-store/feature-graphic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProviderIndexRoute = ProviderIndexRouteImport.update({
   id: '/provider/',
   path: '/provider/',
@@ -926,6 +932,7 @@ export interface FileRoutesByFullPath {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/play-store/feature-graphic': typeof PlayStoreFeatureGraphicRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -1060,6 +1067,7 @@ export interface FileRoutesByTo {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/play-store/feature-graphic': typeof PlayStoreFeatureGraphicRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -1198,6 +1206,7 @@ export interface FileRoutesById {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/play-store/feature-graphic': typeof PlayStoreFeatureGraphicRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -1337,6 +1346,7 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/play-store/feature-graphic'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1471,6 +1481,7 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/play-store/feature-graphic'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1608,6 +1619,7 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/play-store/feature-graphic'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1719,6 +1731,7 @@ export interface RootRouteChildren {
   OwnerTrackingRoute: typeof OwnerTrackingRoute
   PartnerInscriptionRoute: typeof PartnerInscriptionRoute
   PartnerProfilRoute: typeof PartnerProfilRoute
+  PlayStoreFeatureGraphicRoute: typeof PlayStoreFeatureGraphicRoute
   ProviderConnexionRoute: typeof ProviderConnexionRoute
   ProviderInscriptionRoute: typeof ProviderInscriptionRoute
   ProviderMissionsRoute: typeof ProviderMissionsRoute
@@ -2392,6 +2405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartnerProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/play-store/feature-graphic': {
+      id: '/play-store/feature-graphic'
+      path: '/play-store/feature-graphic'
+      fullPath: '/play-store/feature-graphic'
+      preLoaderRoute: typeof PlayStoreFeatureGraphicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/provider/': {
       id: '/provider/'
       path: '/provider'
@@ -2878,6 +2898,7 @@ const rootRouteChildren: RootRouteChildren = {
   OwnerTrackingRoute: OwnerTrackingRoute,
   PartnerInscriptionRoute: PartnerInscriptionRoute,
   PartnerProfilRoute: PartnerProfilRoute,
+  PlayStoreFeatureGraphicRoute: PlayStoreFeatureGraphicRoute,
   ProviderConnexionRoute: ProviderConnexionRoute,
   ProviderInscriptionRoute: ProviderInscriptionRoute,
   ProviderMissionsRoute: ProviderMissionsRoute,
