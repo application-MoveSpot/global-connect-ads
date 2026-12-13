@@ -156,6 +156,30 @@ export async function handleStripeEvent(
         }
       }
 
+      if (s.metadata?.kind === "early_termination_penalty" && s.payment_status === "paid") {
+        const campaignId = s.metadata.campaign_id;
+        const paymentIntentId =
+          typeof s.payment_intent === "string"
+            ? s.payment_intent
+            : (s.payment_intent as { id?: string } | null)?.id ?? null;
+        if (campaignId) {
+          const { error } = await supabaseAdmin
+            .from("campaign_requests")
+            .update({
+              penalty_payment_status: "paid",
+              status: "cancelled",
+              penalty_stripe_payment_intent_id: paymentIntentId,
+            } as never)
+            .eq("id", campaignId)
+            .eq("penalty_payment_status" as never, "pending");
+          if (error) {
+            log.warn("penalty_webhook_update_failed", { session_id: s.id, campaign_id: campaignId, error });
+          } else {
+            log.info("penalty_paid", { campaign_id: campaignId, payment_intent: paymentIntentId });
+          }
+        }
+      }
+
       if (s.metadata?.kind === "campaign_subscription" && typeof s.subscription === "string") {
         await syncCampaignSubscription(supabaseAdmin, {
           campaignRequestId: s.metadata.campaign_id ?? null,
@@ -311,6 +335,29 @@ export async function handleStripeEvent(
         .eq("stripe_connect_account_id", a.id);
 
       console.info("[stripe] account.updated", a.id, { fullyEnabled });
+      break;
+    }
+
+    case "payment_intent.succeeded": {
+      const pi = event.data.object as { id: string; metadata?: Record<string, string> };
+      if (pi.metadata?.kind === "early_termination_penalty") {
+        const campaignId = pi.metadata.campaign_id;
+        if (campaignId) {
+          // Idempotent: only updates if still pending (checkout.session.completed may have already set it)
+          const { error } = await supabaseAdmin
+            .from("campaign_requests")
+            .update({
+              penalty_payment_status: "paid",
+              status: "cancelled",
+              penalty_stripe_payment_intent_id: pi.id,
+            } as never)
+            .eq("id", campaignId)
+            .eq("penalty_payment_status" as never, "pending");
+          if (error) {
+            log.warn("penalty_pi_succeeded_update_failed", { pi_id: pi.id, campaign_id: campaignId, error });
+          }
+        }
+      }
       break;
     }
 
