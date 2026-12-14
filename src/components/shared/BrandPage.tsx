@@ -144,7 +144,7 @@ export function FinalCta({
           {title}
         </h2>
         {subtitle ? (
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">{subtitle}</p>
+          <p className="mx-auto mt-5 max-w-4xl text-lg text-muted-foreground">{subtitle}</p>
         ) : null}
         <div className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
           {children}
