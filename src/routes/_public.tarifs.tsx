@@ -497,7 +497,7 @@ function Tarifs() {
               </div>
               <div className="font-display text-4xl font-bold mb-1">0 €</div>
               <div className="text-sm text-muted-foreground mb-1">{c.card1_price_sub}</div>
-              <div className="text-sm font-medium mb-6">{c.card1_commission}</div>
+              <div className="text-sm font-medium mb-6 text-left">{c.card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card1_features.map((f) => (
                   <FeatureItem key={f}>{f}</FeatureItem>
@@ -523,7 +523,7 @@ function Tarifs() {
               </div>
               <div className="font-display text-4xl font-bold mb-1">0 €</div>
               <div className="text-sm text-muted-foreground mb-1">{c.card2_price_sub}</div>
-              <div className="text-sm font-medium mb-6">{c.card2_commission}</div>
+              <div className="text-sm font-medium mb-6 text-left">{c.card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card2_features.map((f) => (
                   <FeatureItem key={f}>{f}</FeatureItem>
@@ -546,7 +546,7 @@ function Tarifs() {
               </div>
               <div className="font-display text-4xl font-bold mb-1">{c.card3_price}</div>
               <div className="text-sm text-muted-foreground mb-1">&nbsp;</div>
-              <div className="text-sm font-medium mb-6">{c.card3_commission}</div>
+              <div className="text-sm font-medium mb-6 text-left">{c.card3_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card3_features.map((f) => (
                   <FeatureItem key={f}>{f}</FeatureItem>
@@ -628,7 +628,7 @@ function Tarifs() {
                 {c.own_card1_price}
               </div>
               <div className="text-sm text-muted-foreground mb-1">{c.own_card1_price_sub}</div>
-              <div className="text-sm font-medium mb-6">{c.own_card1_commission}</div>
+              <div className="text-sm font-medium mb-6 text-left">{c.own_card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card1_features.map((f) => (
                   <FeatureItem key={f}>{f}</FeatureItem>
@@ -652,7 +652,7 @@ function Tarifs() {
                 {c.own_card2_price}
               </div>
               <div className="text-sm text-muted-foreground mb-1">{c.own_card2_price_sub}</div>
-              <div className="text-sm font-medium mb-6">{c.own_card2_commission}</div>
+              <div className="text-sm font-medium mb-6 text-left">{c.own_card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card2_features.map((f) => (
                   <FeatureItem key={f}>{f}</FeatureItem>
