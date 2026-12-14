@@ -83,7 +83,7 @@ const CONTENT = {
     desc: "Vous choisissez votre zone. Un véhicule porte votre pub. Chaque kilomètre est vérifié par GPS.",
     hero_cta: "Je diffuse ma pub",
     answer_geo:
-      "MoveSpot est une régie publicitaire mobile immatriculée à Baie-Mahault (Guadeloupe). Les annonceurs créent un brief géolocalisé (zone, budget, durée) ; des propriétaires de véhicules — taxi, VTC, van, food truck — acceptent la campagne, activent le suivi GPS et portent le vinyle publicitaire. Chaque kilomètre parcouru dans la zone est enregistré et certifié toutes les 30 secondes. Tarif plancher : 25 €/jour par véhicule.",
+      "MoveSpot est une régie publicitaire mobile. Les annonceurs créent un brief géolocalisé (zone, budget, durée) ; des propriétaires de véhicules — taxi, VTC, van, food truck — acceptent la campagne, activent le suivi GPS et portent le vinyle publicitaire. Chaque kilomètre parcouru dans la zone est enregistré et certifié toutes les 30 secondes. Tarif plancher : 25 €/jour par véhicule.",
     advertiser_h2: "🎯 Annonceur (entreprise ou particulier)",
     advertiser: [
       {
