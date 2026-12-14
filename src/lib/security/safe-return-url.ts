@@ -20,8 +20,15 @@ export function isAllowedReturnUrl(candidate: string): boolean {
   }
   if (url.username || url.password) return false;
   const host = url.hostname.toLowerCase();
-  if (host === "localhost" || host === "127.0.0.1") return true;
-  if (url.protocol !== "https:") return false;
+  if (url.protocol !== "https:") {
+    // Allow localhost only in non-production environments (development preview)
+    if (
+      (host === "localhost" || host === "127.0.0.1") &&
+      process.env.NODE_ENV !== "production"
+    )
+      return true;
+    return false;
+  }
   if (PRODUCTION_HOSTS.has(host)) return true;
   // Preview hosts of this project only: the project id is part of the first label.
   const firstLabel = host.split(".")[0] ?? "";
