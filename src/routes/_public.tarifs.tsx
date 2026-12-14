@@ -9,6 +9,7 @@ import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { Check, X, Minus } from "lucide-react";
+import { FeatureItem } from "@/components/ui/feature-item";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_public/tarifs")({
@@ -499,10 +500,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card1_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
@@ -528,10 +526,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card2_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
@@ -554,10 +549,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.card3_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.card3_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
@@ -639,10 +631,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.own_card1_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card1_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
@@ -666,10 +655,7 @@ function Tarifs() {
               <div className="text-sm font-medium mb-6">{c.own_card2_commission}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.own_card2_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
@@ -751,10 +737,7 @@ function Tarifs() {
                 <div className="text-xs text-muted-foreground mb-5">{c.prov_trial}</div>
                 <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                      {f}
-                    </li>
+                    <FeatureItem key={f}>{f}</FeatureItem>
                   ))}
                 </ul>
                 <Link
@@ -794,10 +777,7 @@ function Tarifs() {
               <div className="text-xs text-muted-foreground mb-6">{c.part_trial}</div>
               <ul className="space-y-2 text-sm text-muted-foreground mb-8 flex-1">
                 {c.part_features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-                    {f}
-                  </li>
+                  <FeatureItem key={f}>{f}</FeatureItem>
                 ))}
               </ul>
               <Link
