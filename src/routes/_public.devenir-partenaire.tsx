@@ -378,7 +378,7 @@ function DevenirPartenaire() {
       <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-6 sm:pt-28">
         <p
           id="geo-answer"
-          className="mx-auto max-w-3xl text-center text-sm italic text-muted-foreground/80"
+          className="mx-auto max-w-3xl text-sm italic text-muted-foreground/80"
         >
           Pour devenir propriétaire partenaire MoveSpot : inscription gratuite, ajout d&apos;un ou
           plusieurs véhicules (4 photos requises), validation administrative sous 48 heures. Les
@@ -439,7 +439,7 @@ function DevenirPartenaire() {
           {(["01", "02", "03"] as const).map((n, i) => (
             <div
               key={n}
-              className="rounded-3xl border border-border bg-card p-7 text-center transition-colors hover:border-primary/40 sm:p-8"
+              className="rounded-3xl border border-border bg-card p-7 transition-colors hover:border-primary/40 sm:p-8"
             >
               <div className="text-xs font-mono text-primary mb-2">{n}</div>
               <h3 className="font-display text-xl font-bold mb-2">
