@@ -47,7 +47,7 @@ const CONTENT = {
       { label: "Engagement", value: "dès 1 jour" },
     ],
     answer_pricing:
-      "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Pour les campagnes de 15 jours et plus, un forfait d'activation de 150 € HT est facturé au démarrage (impression + pose + logistique). Pour les poseurs, les abonnements mensuels débutent à 29 €. Aucun frais caché.",
+      "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Frais de setup selon durée : 59–99 € HT pour les campagnes de moins de 15 jours (selon format vinyle) ; 150 € HT forfait activation pour les campagnes de 15 jours et plus (impression + pose + logistique). Pour les poseurs, les abonnements mensuels débutent à 29 €. Voir CGV pour le détail des frais.",
     // Advertiser section
     adv_eyebrow: "Annonceurs",
     adv_h2: "Vous faites la pub — vous choisissez votre budget",
@@ -257,7 +257,7 @@ const CONTENT = {
       { label: "Commitment", value: "none" },
     ],
     answer_pricing:
-      "MoveSpot advertiser pricing starts at €25/day per vehicle (€1.80/km²/day, €2.70/km²/day in major urban areas). Registration is free. MoveSpot charges 30% commission (25% with a validated business registration). Installer monthly plans start at €29. No hidden fees, no minimum commitment.",
+      "MoveSpot advertiser pricing starts at €25/day per vehicle (€1.80/km²/day, €2.70/km²/day in major urban areas). Registration is free. MoveSpot charges 30% commission (25% with a validated business registration). Setup fees apply based on duration: €59–99 excl. VAT for campaigns under 15 days (depending on vinyl format); €150 excl. VAT activation fee for campaigns of 15 days or more (printing + installation + logistics). Installer monthly plans start at €29. See T&Cs for full fee details.",
     adv_eyebrow: "Advertisers",
     adv_h2: "You run the ad — you choose the budget",
     adv_sub: "Individual, association, SME or enterprise: same platform, tailored conditions.",
