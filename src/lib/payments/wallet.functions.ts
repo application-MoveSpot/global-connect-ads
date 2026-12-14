@@ -35,7 +35,7 @@ const TxQuerySchema = z.object({
 
 export const getWalletTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => TxQuerySchema.parse(input))
+  .validator((input) => TxQuerySchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const from = data.page * data.pageSize;
@@ -68,7 +68,7 @@ const RefundInput = z.object({
 
 export const issueCampaignRefund = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof RefundInput>) => RefundInput.parse(d))
+  .validator((d: z.infer<typeof RefundInput>) => RefundInput.parse(d))
   .handler(({ data, context }) =>
     withSentryCapture(
       async () => {
@@ -136,7 +136,7 @@ const PayInput = z.object({ campaignRequestId: z.string().uuid() });
 
 export const payCampaignWithWallet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof PayInput>) => PayInput.parse(d))
+  .validator((d: z.infer<typeof PayInput>) => PayInput.parse(d))
   .handler(({ data, context }) =>
     withSentryCapture(
       async () => {

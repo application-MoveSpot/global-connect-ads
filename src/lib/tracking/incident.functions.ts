@@ -49,7 +49,7 @@ const SubmitIncidentInput = z.object({
 
 export const submitIncidentReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitIncidentInput>) => SubmitIncidentInput.parse(d))
+  .validator((d: z.infer<typeof SubmitIncidentInput>) => SubmitIncidentInput.parse(d))
   .handler(async ({ data, context }) => {
     assertRateLimit(`incident:${context.userId}`, { maxRequests: 10, windowMs: 10 * 60_000 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -480,7 +480,7 @@ const UpdateIncidentInput = z.object({
 
 export const adminUpdateIncidentReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof UpdateIncidentInput>) => UpdateIncidentInput.parse(d))
+  .validator((d: z.infer<typeof UpdateIncidentInput>) => UpdateIncidentInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -621,7 +621,7 @@ const SubmitInstallerConfirmationInput = z.object({
 
 export const submitInstallerConfirmation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitInstallerConfirmationInput>) =>
+  .validator((d: z.infer<typeof SubmitInstallerConfirmationInput>) =>
     SubmitInstallerConfirmationInput.parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -760,7 +760,7 @@ const AdminArbitrateInput = z.object({
 
 export const adminArbitrateIncident = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof AdminArbitrateInput>) => AdminArbitrateInput.parse(d))
+  .validator((d: z.infer<typeof AdminArbitrateInput>) => AdminArbitrateInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -793,7 +793,7 @@ export const adminArbitrateIncident = createServerFn({ method: "POST" })
 
 export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { path: string }) => ({ path: z.string().min(1).parse(d.path) }))
+  .validator((d: { path: string }) => ({ path: z.string().min(1).parse(d.path) }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

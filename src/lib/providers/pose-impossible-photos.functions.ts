@@ -10,7 +10,7 @@ import {
 /** Liens temporaires (2 h) vers les photos « pose impossible », réservés aux administrateurs. */
 export const adminSignPoseImpossiblePhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
+  .validator((d) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

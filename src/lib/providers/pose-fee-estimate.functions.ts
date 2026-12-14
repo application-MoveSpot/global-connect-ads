@@ -32,7 +32,7 @@ export type PoseFeeEstimateResult = {
 
 export const estimatePoseFeeForCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => EstimateInputSchema.parse(d))
+  .validator((d: unknown) => EstimateInputSchema.parse(d))
   .handler(async ({ data, context }): Promise<PoseFeeEstimateResult> => {
     let vehicleType = data.vehicleType ?? "autre";
     let surfaceM2: number | null = data.surfaceM2 ?? null;
@@ -115,7 +115,7 @@ Donne en 1–2 phrases : une validation ou un ajustement de cette fourchette sel
 /** Valide un devis poseur soumis par un prestataire. */
 export const validateInstallerQuoteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         quoteCents: z.number().int().positive(),

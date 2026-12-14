@@ -11,7 +11,7 @@ import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
  * sensibles : email, message, prix, zone).
  */
 export const getPublicCampaignInfo = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     assertRateLimit(`campaign-info:${getRequestIp()}`, { maxRequests: 60, windowMs: 60_000 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -6,7 +6,7 @@ const REGIONS = ["europe", "afrique", "asie", "amerique", "moyen_orient"] as con
 
 export const updateAdvertiserRegion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         target_region: z.enum(REGIONS).nullable(),

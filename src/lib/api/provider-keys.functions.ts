@@ -39,7 +39,7 @@ const SaveKeyInput = z.object({
 
 export const saveProviderKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SaveKeyInput>) => SaveKeyInput.parse(d))
+  .validator((d: z.infer<typeof SaveKeyInput>) => SaveKeyInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -76,7 +76,7 @@ const DeleteKeyInput = z.object({ id: z.string().uuid() });
 
 export const deleteProviderKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof DeleteKeyInput>) => DeleteKeyInput.parse(d))
+  .validator((d: z.infer<typeof DeleteKeyInput>) => DeleteKeyInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = await supabase

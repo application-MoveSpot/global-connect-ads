@@ -19,7 +19,7 @@ function generateRawKey(): string {
 
 export const generateApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { name?: string }) =>
+  .validator((d: { name?: string }) =>
     z.object({ name: z.string().min(1).max(80).default("Clé API") }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -66,7 +66,7 @@ export const listApiKeys = createServerFn({ method: "GET" })
 
 export const revokeApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { keyId: string }) => z.object({ keyId: z.string().uuid() }).parse(d))
+  .validator((d: { keyId: string }) => z.object({ keyId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { userId, supabase } = context;
     const { error } = await supabase

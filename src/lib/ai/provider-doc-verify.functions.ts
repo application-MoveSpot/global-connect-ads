@@ -124,7 +124,7 @@ async function verifyDocViaAI(
  */
 export const verifyProviderDocs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof INPUT>) => INPUT.parse(d))
+  .validator((d: z.infer<typeof INPUT>) => INPUT.parse(d))
   .handler(async ({ data, context }): Promise<DocVerifyResult> => {
     const { userId } = context;
     // Chaque prestataire ne fait vérifier que ses propres documents (dossier à son identifiant).

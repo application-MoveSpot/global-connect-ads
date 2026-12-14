@@ -20,7 +20,7 @@ export type PricingRecommendation = {
 
 export const recommendVehiclePrice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof OwnerPricingInput>) => OwnerPricingInput.parse(d))
+  .validator((d: z.infer<typeof OwnerPricingInput>) => OwnerPricingInput.parse(d))
   .handler(async ({ data, context }): Promise<PricingRecommendation> => {
     assertRateLimit(`owner-pricing:${context.userId}`, { maxRequests: 30, windowMs: 60_000 });
     const { supabase, userId } = context;

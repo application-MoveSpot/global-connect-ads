@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const submitRefundRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         campaignRequestId: z.string().uuid().optional(),
@@ -56,7 +56,7 @@ export const submitRefundRequest = createServerFn({ method: "POST" })
 
 export const listMyRefundRequests = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({}).parse(input ?? {}))
+  .validator((input) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -77,7 +77,7 @@ export const listMyRefundRequests = createServerFn({ method: "POST" })
 
 export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ status: z.string().optional() }).parse(input))
+  .validator((input) => z.object({ status: z.string().optional() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role" as never, {
@@ -114,7 +114,7 @@ export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
 
 export const reviewRefundRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         id: z.string().uuid(),

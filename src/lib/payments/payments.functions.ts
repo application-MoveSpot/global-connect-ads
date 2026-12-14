@@ -27,7 +27,7 @@ type CheckoutSessionResult = { url: string; id: string } | { error: string };
 
 export const createWalletTopupCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof TopupInput>) => TopupInput.parse(d))
+  .validator((d: z.infer<typeof TopupInput>) => TopupInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -179,7 +179,7 @@ const OnboardingInput = z.object({
 
 export const createConnectOnboardingLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
+  .validator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { createStripeClient, getDefaultStripeEnvironment } = await import("./stripe.server");
@@ -282,7 +282,7 @@ const TransferInput = z.object({ campaignRequestId: z.string().uuid() });
 
 export const transferToOwner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof TransferInput>) => TransferInput.parse(d))
+  .validator((d: z.infer<typeof TransferInput>) => TransferInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -392,7 +392,7 @@ const SubscriptionInput = z.object({
 
 export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof SubscriptionInput>) => SubscriptionInput.parse(d))
+  .validator((d: z.input<typeof SubscriptionInput>) => SubscriptionInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -522,7 +522,7 @@ const ProviderSubscriptionInput = z.object({
 
 export const createProviderSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof ProviderSubscriptionInput>) =>
+  .validator((d: z.input<typeof ProviderSubscriptionInput>) =>
     ProviderSubscriptionInput.parse(d),
   )
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
@@ -634,7 +634,7 @@ const PartnerSubscriptionInput = z.object({
 
 export const createPartnerSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof PartnerSubscriptionInput>) =>
+  .validator((d: z.input<typeof PartnerSubscriptionInput>) =>
     PartnerSubscriptionInput.parse(d),
   )
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
@@ -730,7 +730,7 @@ const VerifySubscriptionInput = z.object({ sessionId: z.string().min(5) });
 
 export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof VerifySubscriptionInput>) => VerifySubscriptionInput.parse(d))
+  .validator((d: z.infer<typeof VerifySubscriptionInput>) => VerifySubscriptionInput.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -806,7 +806,7 @@ const PenaltyInput = z.object({
 
 export const createPenaltyCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof PenaltyInput>) => PenaltyInput.parse(d))
+  .validator((d: z.infer<typeof PenaltyInput>) => PenaltyInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -917,7 +917,7 @@ type CancelCampaignResult =
 
 export const cancelCampaignServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof CancelCampaignInput>) => CancelCampaignInput.parse(d))
+  .validator((d: z.infer<typeof CancelCampaignInput>) => CancelCampaignInput.parse(d))
   .handler(async ({ data, context }): Promise<CancelCampaignResult> => {
     const { userId, supabase } = context;
 

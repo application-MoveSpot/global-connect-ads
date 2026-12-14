@@ -30,7 +30,7 @@ export type BriefPoseurFeeResult =
 
 export const suggestBriefPoseurFee = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof BriefPoseurFeeInput>) => BriefPoseurFeeInput.parse(d))
+  .validator((d: z.infer<typeof BriefPoseurFeeInput>) => BriefPoseurFeeInput.parse(d))
   .handler(async ({ data, context }): Promise<BriefPoseurFeeResult> => {
     const { userId } = context;
     // Rate-limit per authenticated user (not just IP, to cover proxied/shared IPs).

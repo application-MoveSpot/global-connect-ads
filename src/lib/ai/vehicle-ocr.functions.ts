@@ -40,7 +40,7 @@ export type VehicleOcrResult = {
 
 export const extractVehicleFromImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof Input>) => Input.parse(d))
+  .validator((d: z.infer<typeof Input>) => Input.parse(d))
   .handler(async ({ data, context }): Promise<VehicleOcrResult> => {
     assertRateLimit(`vehicle-ocr:${context.userId}`, { maxRequests: 10, windowMs: 3_600_000 });
 

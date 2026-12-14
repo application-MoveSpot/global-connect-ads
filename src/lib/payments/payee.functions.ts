@@ -85,7 +85,7 @@ const SignupInput = z.object({
 
 export const createPayeeProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SignupInput>) => SignupInput.parse(d))
+  .validator((d: z.infer<typeof SignupInput>) => SignupInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: row, error } = await supabase
@@ -119,7 +119,7 @@ const OnboardingInput = z.object({
 
 export const createPayeeOnboardingLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
+  .validator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { createStripeClient, getDefaultStripeEnvironment } = await import("./stripe.server");
