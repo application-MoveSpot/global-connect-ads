@@ -12,7 +12,7 @@ const PROVIDER_PRICE_IDS = PROVIDER_PLANS.map((p) => p.id) as [string, ...string
 
 // ================== ADVERTISER — Wallet top-up via Stripe Checkout ==================
 const TopupInput = z.object({
-  amountEuros: z.number().min(10).max(50000),
+  amountEuros: z.number().min(10).max(5000),
   returnUrl: z
     .string()
     .url()
@@ -49,7 +49,8 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
       return { error: "Trop de recharges en peu de temps. Réessayez dans une heure." };
     }
     const dailyTotalCents = txs.reduce((s, t) => s + (t.amount_cents ?? 0), 0);
-    if (dailyTotalCents >= 100_000) {
+    const requestedCents = Math.round(data.amountEuros * 100);
+    if (dailyTotalCents + requestedCents > 100_000) {
       return {
         error:
           "Limite de recharge journalière atteinte (1 000 €). Contactez le support si nécessaire.",
@@ -58,7 +59,7 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
 
     try {
       const stripe = createStripeClient();
-      const amountCents = Math.round(data.amountEuros * 100);
+      const amountCents = requestedCents;
       const { data: userRow } = await supabase.auth.getUser();
       const email = userRow.user?.email ?? undefined;
 
