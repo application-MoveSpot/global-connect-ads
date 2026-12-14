@@ -288,7 +288,7 @@ function HowItWorks() {
       <main id="main-content" className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <p
           id="geo-answer"
-          className="mx-auto text-center mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
+          className="mx-auto mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
         >
           {c.answer_geo}
         </p>
