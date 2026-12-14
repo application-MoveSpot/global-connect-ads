@@ -10,7 +10,7 @@ import { getOwnerProfileId } from "@/lib/fleet/owner-profile";
  */
 export const checkPointInCampaignZone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),

@@ -33,7 +33,7 @@ export type SmartReply = {
 
 export const generateSmartReplies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof Input>) => Input.parse(d))
+  .validator((d: z.infer<typeof Input>) => Input.parse(d))
   .handler(async ({ data, context }): Promise<SmartReply[]> => {
     assertRateLimit(`smart-replies:${context.userId}`, { maxRequests: 60, windowMs: 60_000 });
 

@@ -76,7 +76,7 @@ const CinetPayTopupInput = z.object({
 
 export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof CinetPayTopupInput>) => CinetPayTopupInput.parse(d))
+  .validator((d: z.infer<typeof CinetPayTopupInput>) => CinetPayTopupInput.parse(d))
   .handler(async ({ data, context }): Promise<{ payment_url: string; transaction_id: string } | { error: string }> => {
     const amountXof = resolveCinetPayTopupAmount(data.amountXof);
     if (amountXof === null) {

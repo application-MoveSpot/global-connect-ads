@@ -25,7 +25,7 @@ const CreateInput = z.object({
 
 export const createBankTransferRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof CreateInput>) => CreateInput.parse(d))
+  .validator((d: z.infer<typeof CreateInput>) => CreateInput.parse(d))
   .handler(async ({ data, context }) => {
     assertRateLimit(`bank-transfer:${getRequestIp()}`, { maxRequests: 10, windowMs: 3_600_000 });
     const { supabase, userId } = context;
@@ -64,7 +64,7 @@ const ReceiptInput = z.object({
 
 export const attachBankTransferReceipt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ReceiptInput>) => ReceiptInput.parse(d))
+  .validator((d: z.infer<typeof ReceiptInput>) => ReceiptInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (!data.receiptPath.startsWith(`${userId}/`)) throw new Error("Chemin de fichier invalide");
@@ -132,7 +132,7 @@ const ReviewInput = z.object({
 
 export const reviewBankTransfer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ReviewInput>) => ReviewInput.parse(d))
+  .validator((d: z.infer<typeof ReviewInput>) => ReviewInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });

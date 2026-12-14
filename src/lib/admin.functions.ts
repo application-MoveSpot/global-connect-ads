@@ -37,7 +37,7 @@ export const adminListBriefsAndCampaigns = createServerFn({ method: "GET" })
 
 export const adminApproveCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -251,7 +251,7 @@ async function notifyActiveProviders(campaign: {
 
 export const adminApproveBrief = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         briefId: z.string().uuid(),
@@ -358,7 +358,7 @@ export const adminListPoseurs = createServerFn({ method: "GET" })
 
 export const adminCertifyPoseur = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         payeeProfileId: z.string().uuid(),
@@ -492,7 +492,7 @@ export type FleetPoint = {
 
 export const adminSendStripeReminder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ payeeProfileId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ payeeProfileId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -611,7 +611,7 @@ export const adminListInactiveStripeAccounts = createServerFn({ method: "GET" })
 
 export const adminReviewInstallation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -646,7 +646,7 @@ export const adminReviewInstallation = createServerFn({ method: "POST" })
 
 export const adminReviewDepose = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -721,7 +721,7 @@ export const adminListVehicles = createServerFn({ method: "GET" })
 
 export const adminReviewVehicle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         vehicleId: z.string().uuid(),
@@ -793,7 +793,7 @@ export const adminReviewVehicle = createServerFn({ method: "POST" })
 
 export const adminReAnalyzeVehicle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ vehicleId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ vehicleId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1207,7 +1207,7 @@ export const adminListReferrals = createServerFn({ method: "GET" })
 
 export const adminCreditReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ refereeUserId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ refereeUserId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1296,7 +1296,7 @@ export type AdminRegionStat = {
 
 export const getAdminRegionStats = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({}).parse(input ?? {}))
+  .validator((input) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", {
@@ -1359,7 +1359,7 @@ export const adminListCampaignsMissingInstallation = createServerFn({ method: "G
 /** Soumet les 4 photos de pose pour le compte de l'administrateur (prestataire subsidiaire CGU art. 15). */
 export const adminSubmitSubsidiaryInstallationPhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -1447,7 +1447,7 @@ export const adminGetInsuranceCompliance = createServerFn({ method: "GET" })
 
 export const adminVerifyVehicleInsurance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         vehicleId: z.string().uuid(),
@@ -1477,7 +1477,7 @@ export const adminVerifyVehicleInsurance = createServerFn({ method: "POST" })
 
 export const adminVerifyInstallerRCPro = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         payeeProfileId: z.string().uuid(),
@@ -1666,7 +1666,7 @@ export const adminCopiloteOpportunites = createServerFn({ method: "GET" })
 
 export const adminMarkModerationReviewed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) => z.object({ alertId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ alertId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdminRole } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1688,7 +1688,7 @@ export const adminMarkModerationReviewed = createServerFn({ method: "POST" })
 
 export const adminSendBriefRelance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         briefId: z.string().uuid(),
@@ -1735,7 +1735,7 @@ export const adminSendBriefRelance = createServerFn({ method: "POST" })
 // ============ Onglet Prestataires ============
 export const adminSetProviderStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         userId: z.string().uuid(),

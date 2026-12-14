@@ -55,7 +55,7 @@ const SubmitAttestationInput = z.object({
 
 export const submitAttestationUrssaf = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitAttestationInput>) => SubmitAttestationInput.parse(d))
+  .validator((d: z.infer<typeof SubmitAttestationInput>) => SubmitAttestationInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -157,7 +157,7 @@ export const adminListVigilancePending = createServerFn({ method: "GET" })
 
 export const adminGetAttestationUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ storagePath: z.string().min(5) }).parse(d))
+  .validator((d: unknown) => z.object({ storagePath: z.string().min(5) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -190,7 +190,7 @@ export type AttestationAnalyse = {
 
 export const adminAnalyseAttestation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ ownerProfileId: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ ownerProfileId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -380,7 +380,7 @@ const ReviewVigilanceInput = z.object({
 
 export const reviewVigilance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ReviewVigilanceInput>) => ReviewVigilanceInput.parse(d))
+  .validator((d: z.infer<typeof ReviewVigilanceInput>) => ReviewVigilanceInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

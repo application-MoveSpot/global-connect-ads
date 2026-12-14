@@ -14,7 +14,7 @@ const RowSchema = z.object({
 
 export const importVehiclesCSV = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ csv: z.string().min(1).max(2_000_000) }).parse(input))
+  .validator((input) => z.object({ csv: z.string().min(1).max(2_000_000) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

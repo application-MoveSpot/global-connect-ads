@@ -31,7 +31,7 @@ const CreateCampaignRequestInput = z.object({
 
 export const createCampaignRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => CreateCampaignRequestInput.parse(d))
+  .validator((d) => CreateCampaignRequestInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
