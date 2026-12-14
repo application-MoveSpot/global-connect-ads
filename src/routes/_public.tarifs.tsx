@@ -44,7 +44,7 @@ const CONTENT = {
     stats: [
       { label: "À partir de", value: "25 €/jour" },
       { label: "Inscription", value: "0 €" },
-      { label: "Engagement", value: "sans minimum" },
+      { label: "Engagement", value: "dès 1 jour" },
     ],
     answer_pricing:
       "Le tarif annonceur MoveSpot part de 25 €/jour par véhicule (1,80 €/km²/jour, 2,70 €/km²/jour en grande agglomération). L'inscription est gratuite. MoveSpot prélève une commission de 30 % (25 % avec SIRET validé). Pour les campagnes de 15 jours et plus, un forfait d'activation de 150 € HT est facturé au démarrage (impression + pose + logistique). Pour les poseurs, les abonnements mensuels débutent à 29 €. Aucun frais caché.",
