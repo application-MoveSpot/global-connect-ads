@@ -25,7 +25,7 @@ const AVANTAGES = {
     {
       icon: "⚡",
       titre: "Lancement en 5 minutes",
-      desc: "Créez votre brief, choisissez vos zones et votre budget. Un véhicule partenaire est assigné immédiatement, pas besoin d'attendre un devis ou un responsable commercial.",
+      desc: "Créez votre brief, choisissez vos zones et votre budget. Les véhicules partenaires disponibles dans votre zone reçoivent votre demande automatiquement, sans devis ni responsable commercial.",
       vs: "Les agences traditionnelles demandent 3 à 6 semaines entre la demande et le lancement effectif.",
     },
     {
