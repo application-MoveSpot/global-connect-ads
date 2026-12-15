@@ -10,13 +10,11 @@ import { DURATION, HEIGHT, recorderFormat, SHOTS, shotAt, WIDTH } from "@/lib/pr
 import voiceAsset from "@/assets/audio/movespot-garry-natural-slow-v2.m4a.asset.json";
 import { ShortAudio } from "@/lib/promo/audio";
 import { isAdmin } from "@/lib/admin/isAdmin";
-import { isPreviewHostname } from "@/lib/preview-host";
 
 export const Route = createFileRoute("/promo-short")({
   ssr: false,
   // Film interne : visible en prévisualisation ou par un administrateur connecté, introuvable sinon.
   beforeLoad: async () => {
-    if (isPreviewHostname(window.location.hostname)) return;
     const admin = await isAdmin().catch(() => false);
     if (!admin) throw notFound();
   },
