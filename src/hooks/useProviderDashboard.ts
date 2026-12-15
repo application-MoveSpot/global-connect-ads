@@ -45,7 +45,7 @@ export type ProviderQuote = {
 };
 
 export type ProviderVehicleId = {
-  license_plate: string | null;
+  license_plate: null; // column restricted; use get_vehicle_license_plate() RPC if owner
   brand: string | null;
   model: string | null;
   color: string | null;
@@ -93,17 +93,12 @@ export function useProviderDashboard() {
     if (vehicleIds.length > 0) {
       const { data: vehicles } = await supabase
         .from("vehicles")
-        .select("id, license_plate, brand, model, color, name, type, photos")
+        .select("id, brand, model, color, name, type, photos")
         .in("id", vehicleIds);
       const map: Record<string, ProviderVehicleId> = {};
       for (const v of vehicles ?? []) {
-        const raw = v as { id: string; license_plate: string | null } & ProviderVehicleId;
-        // Mask plate for providers: show only last 2 chars (e.g. "AB-123-CD" → "••-•••-CD")
-        const plate = raw.license_plate;
-        const maskedPlate = plate
-          ? plate.replace(/^(.+)(.{2})$/, (_, prefix, tail) => prefix.replace(/[A-Z0-9]/g, "•") + tail)
-          : null;
-        map[raw.id] = { ...raw, license_plate: maskedPlate };
+        const raw = v as { id: string } & Omit<ProviderVehicleId, "license_plate">;
+        map[raw.id] = { ...raw, license_plate: null };
       }
       setVehicleMap(map);
     }
