@@ -32,6 +32,17 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
+    // Restreindre le rechargement portefeuille aux annonceurs enregistrés.
+    // Un propriétaire, chauffeur, partenaire ou prestataire n'a pas de portefeuille annonceur.
+    const { data: advProfile } = await supabase
+      .from("advertiser_profiles")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!advProfile) {
+      return { error: "Le rechargement du portefeuille est réservé aux annonceurs enregistrés." };
+    }
+
     // --- Rate limiting (utilise les transactions réussies comme base de comptage) ---
     const oneHourAgo = new Date(Date.now() - 3_600_000).toISOString();
     const oneDayAgo = new Date(Date.now() - 86_400_000).toISOString();
