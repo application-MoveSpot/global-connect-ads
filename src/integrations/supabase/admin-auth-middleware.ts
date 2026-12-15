@@ -9,10 +9,10 @@ type AuthContext = {
 };
 
 /**
- * Middleware to enforce aal2 MFA for admin server functions.
+ * Middleware to enforce admin role + aal2 MFA for admin server functions.
  * Must follow requireSupabaseAuth in the middleware chain.
- * Always rejects with 403 when the session assurance level is below aal2,
- * regardless of whether the admin has enrolled a TOTP factor.
+ * Rejects with 403 when the user is not admin or when the session assurance
+ * level is below aal2.
  */
 export const requireAdminMFA = createMiddleware({ type: "function" }).server(
   async ({ next, context }) => {
@@ -24,6 +24,14 @@ export const requireAdminMFA = createMiddleware({ type: "function" }).server(
           error: "mfa_required",
           message: "Admin access requires MFA verification (aal2). Please complete the MFA challenge.",
         }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    const { data: isAdmin } = await ctx.supabase.rpc("check_is_admin" as never);
+    if (!isAdmin) {
+      throw new Response(
+        JSON.stringify({ error: "forbidden", message: "Admin role required." }),
         { status: 403, headers: { "Content-Type": "application/json" } },
       );
     }
