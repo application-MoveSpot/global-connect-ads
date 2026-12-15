@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 // ── Annonceur : soumettre une demande ─────────────────────────────────────────
 
@@ -76,16 +77,9 @@ export const listMyRefundRequests = createServerFn({ method: "POST" })
 // ── Admin : lister toutes les demandes ───────────────────────────────────────
 
 export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((input) => z.object({ status: z.string().optional() }).parse(input))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role" as never, {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let q = (supabaseAdmin as any)
@@ -113,7 +107,7 @@ export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
 // ── Admin : traiter une demande ───────────────────────────────────────────────
 
 export const reviewRefundRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((input) =>
     z
       .object({
@@ -124,14 +118,7 @@ export const reviewRefundRequest = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role" as never, {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await (supabaseAdmin as any)
