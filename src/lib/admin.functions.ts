@@ -338,7 +338,7 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
 
 // ============ Onglet Certifications Poseurs ============
 export const adminListPoseurs = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

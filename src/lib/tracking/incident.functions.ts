@@ -629,6 +629,15 @@ export const submitInstallerConfirmation = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
 
+    // Vérifier que le caller est un prestataire enregistré (empêche tout utilisateur
+    // dont le user_id figurerait par erreur comme installer_id de soumettre un constat).
+    const { data: provCheck } = await supabaseAdmin
+      .from("provider_profiles" as never)
+      .select("user_id")
+      .eq("user_id" as never, userId)
+      .maybeSingle();
+    if (!provCheck) throw new Error("Accès refusé : profil prestataire requis.");
+
     // Vérifier que l'incident est bien assigné à ce poseur
     const { data: incident } = await supabaseAdmin
       .from("incident_reports" as never)
