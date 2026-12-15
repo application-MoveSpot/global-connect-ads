@@ -491,7 +491,7 @@ export type FleetPoint = {
 };
 
 export const adminSendStripeReminder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d) => z.object({ payeeProfileId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {

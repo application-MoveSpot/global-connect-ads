@@ -74,9 +74,28 @@ export const deleteDriver = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
+    const ownerId = await getOwnerId(supabase, userId);
+
+    // Vérifier que le chauffeur appartient bien à ce propriétaire
+    const { data: driver, error: fetchErr } = await supabase
+      .from("drivers")
+      .select("id, user_id")
+      .eq("id", data.id)
+      .eq("owner_id", ownerId)
+      .maybeSingle();
+    if (fetchErr) throw new Error(fetchErr.message);
+    if (!driver) throw new Error("Chauffeur introuvable ou accès refusé");
+
     const { error } = await supabase.from("drivers").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+
+    // Révoquer les sessions auth du chauffeur s'il a un compte lié
+    if (driver.user_id) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.auth.admin.signOut(driver.user_id, "global").catch(() => {});
+    }
+
     return { ok: true };
   });
 

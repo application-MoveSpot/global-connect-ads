@@ -108,6 +108,16 @@ Deno.serve(async (req: Request) => {
     return json({ error: `fault_cause must be one of: ${validCauses.join(", ")}` }, 422);
   }
 
+  // ── Vérifier que l'appelant est un prestataire enregistré ────────────────
+  const { data: providerRow } = await admin
+    .from("provider_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!providerRow) {
+    return json({ error: "Forbidden: provider profile required" }, 403);
+  }
+
   // ── Load mission (direct columns, no fragile FK joins) ────────────────────
   const { data: mission, error: missionErr } = await admin
     .from("installation_missions")

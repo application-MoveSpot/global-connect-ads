@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PoseurPhotoDiagram } from "@/components/provider/PoseurPhotoDiagram";
 import { isAdmin } from "@/lib/admin/isAdmin";
-import { isPreviewHostname } from "@/lib/preview-host";
 import { downloadBlob, exportFilm } from "@/lib/promo/film-export";
 import officialLogo from "@/assets/movespot-logo.png.asset.json";
 import vanPhoto from "@/assets/promo/poseur-fourgon-atelier.jpg";
@@ -40,7 +39,6 @@ export const Route = createFileRoute("/promo-poseur")({
   ssr: false,
   // Film interne : visible en prévisualisation ou par un administrateur connecté, introuvable sinon.
   beforeLoad: async () => {
-    if (isPreviewHostname(window.location.hostname)) return;
     const admin = await isAdmin().catch(() => false);
     if (!admin) throw notFound();
   },

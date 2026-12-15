@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { checkBriefRequestAuth } from "./brief-auth.server";
-import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertRateLimit } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
 
 const VEHICLE_LABELS: Record<string, string> = {
@@ -40,7 +40,7 @@ const GenerateMockupInput = z.object({
   serviceType: z.string().max(100),
   vehicleType: z.string().max(100).optional(),
   briefSessionId: z.string().uuid().optional(),
-  _auth: z.string().optional(),
+  _auth: z.string().optional(), // kept for backwards compat, auth is now handled by middleware
 });
 
 export type GenerateMockupResult =
@@ -48,19 +48,27 @@ export type GenerateMockupResult =
   | { ok: false; code: "UNAUTHORIZED" | "UNAVAILABLE" | "RATE_LIMITED"; message: string };
 
 export const generateBriefMockup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((d: z.infer<typeof GenerateMockupInput>) => GenerateMockupInput.parse(d))
-  .handler(async ({ data }): Promise<GenerateMockupResult> => {
-    assertRateLimit(`mockup-gen:${getRequestIp()}`, {
+  .handler(async ({ data, context }): Promise<GenerateMockupResult> => {
+    const { supabase, userId } = context;
+
+    assertRateLimit(`mockup-gen:${userId}`, {
       maxRequests: 5,
-      windowMs: 60 * 60_000, // 5 per hour per IP
+      windowMs: 60 * 60_000, // 5 per hour per user
     });
 
-    const auth = await checkBriefRequestAuth(data._auth);
-    if (!auth.ok) {
+    // Only advertisers with a registered profile may generate mockups
+    const { data: profile } = await supabase
+      .from("advertiser_profiles")
+      .select("id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!profile) {
       return {
         ok: false,
         code: "UNAUTHORIZED",
-        message: "Vous devez être connecté pour générer un aperçu visuel.",
+        message: "Réservé aux annonceurs MoveSpot.",
       };
     }
 

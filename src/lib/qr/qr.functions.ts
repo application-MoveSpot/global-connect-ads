@@ -237,7 +237,7 @@ export const pushPositionBatchWithToken = createServerFn({ method: "POST" })
             }),
           )
           .min(1)
-          .max(500),
+          .max(100),
       })
       .parse(input),
   )

@@ -777,7 +777,10 @@ export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST"
       });
 
       if (session.metadata?.userId !== userId && session.metadata?.user_id !== userId) {
-        return { error: "Cette session ne vous appartient pas" };
+        throw new Response(
+          JSON.stringify({ error: "Cette session ne vous appartient pas" }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
       }
 
       const subscription =

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 const IssueSchema = z.object({
   route: z.string().max(500),
@@ -19,11 +19,7 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: unknown) => BatchSchema.parse(d))
   .handler(async ({ data }) => {
-    const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-    if (!supabaseUrl || !serviceKey) return { inserted: 0 };
-
-    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const rows = data.issues.map((i: (typeof data.issues)[number]) => ({
       route: i.route,
@@ -34,15 +30,18 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
       occurrences: 1,
     }));
 
-    const { error } = await admin.from("translation_issues").upsert(rows, {
-      onConflict: "route,text_snippet",
-      // Un signalement existant n'est jamais écrasé par un nouvel envoi.
-      ignoreDuplicates: true,
-    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabaseAdmin as any)
+      .from("translation_issues")
+      .upsert(rows, {
+        onConflict: "route,text_snippet",
+        ignoreDuplicates: true,
+      });
 
     if (error) {
       // Non-critical: silently ignore (table may not exist in older envs)
-      console.warn("[lang-audit] upsert failed:", error.message);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      console.warn("[lang-audit] upsert failed:", (error as any).message);
       return { inserted: 0 };
     }
 
@@ -50,16 +49,11 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
   });
 
 export const resolveTranslationIssue = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d: unknown) =>
     z.object({ id: z.string().uuid(), note: z.string().max(500).optional() }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    const { data: adminOk } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminOk) throw new Error("Accès réservé aux administrateurs");
+  .handler(async ({ data }) => {
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
@@ -74,13 +68,8 @@ export const resolveTranslationIssue = createServerFn({ method: "POST" })
   });
 
 export const listTranslationIssues = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data: adminOk } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminOk) throw new Error("Accès réservé aux administrateurs");
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
