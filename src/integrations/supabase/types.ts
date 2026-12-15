@@ -5003,6 +5003,10 @@ export type Database = {
       }
     }
     Functions: {
+      get_vehicle_license_plate: {
+        Args: { p_vehicle_id: string }
+        Returns: string | null
+      }
       accept_dispatched_mission: {
         Args: { p_installer_uid: string; p_mission_id: string }
         Returns: Json

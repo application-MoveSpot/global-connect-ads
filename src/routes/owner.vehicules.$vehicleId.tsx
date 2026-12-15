@@ -96,7 +96,7 @@ function EditVehiclePage() {
       const { data: vehicle, error: vErr } = await supabase
         .from("vehicles")
         .select(
-          "id, type, condition, name, license_plate, brand, model, color, description, surface_m2, km_per_day, zones, price_per_day, status, photos",
+          "id, type, condition, name, brand, model, color, description, surface_m2, km_per_day, zones, price_per_day, status, photos",
         )
         .eq("id", vehicleId)
         .eq("owner_id", prof.id)
@@ -108,11 +108,16 @@ function EditVehiclePage() {
         return;
       }
 
+      // license_plate column is restricted — fetch via secure RPC (owner only)
+      const { data: plateData } = await supabase.rpc("get_vehicle_license_plate", {
+        p_vehicle_id: vehicleId,
+      });
+      setLicensePlate((plateData as string | null) ?? "");
+
       setRawPhotos(Array.isArray(vehicle.photos) ? (vehicle.photos as string[]) : []);
       setVehicleType(vehicle.type as string);
       setCondition((vehicle.condition as ConditionValue) ?? "bon");
       setName((vehicle.name as string) ?? "");
-      setLicensePlate((vehicle.license_plate as string) ?? "");
       setBrand((vehicle.brand as string) ?? "");
       setVehicleModel((vehicle.model as string) ?? "");
       setColor((vehicle.color as string) ?? "");
