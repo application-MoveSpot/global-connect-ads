@@ -11,8 +11,17 @@ const CAMPAIGN_PRICE_IDS = ["campaign_vehicle_monthly"] as const;
 const PROVIDER_PRICE_IDS = PROVIDER_PLANS.map((p) => p.id) as [string, ...string[]];
 
 // ================== ADVERTISER — Wallet top-up via Stripe Checkout ==================
+// Montants autorisés : liste fermée pour éviter qu'un annonceur ne définisse un montant
+// arbitraire (ex. 1 centime ou 10 000 €). Toute valeur hors liste est rejetée côté serveur.
+const TOPUP_ALLOWED_EUROS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000] as const;
+type TopupAmountEuros = (typeof TOPUP_ALLOWED_EUROS)[number];
+
 const TopupInput = z.object({
-  amountEuros: z.number().min(10).max(5000),
+  amountEuros: z
+    .number()
+    .refine((v): v is TopupAmountEuros => (TOPUP_ALLOWED_EUROS as readonly number[]).includes(v), {
+      message: "Montant de recharge non autorisé. Utilisez l'un des montants prédéfinis.",
+    }),
   returnUrl: z
     .string()
     .url()
@@ -414,12 +423,16 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
       // client-supplied vehicleQuantity to prevent billing manipulation (Lovable sec #9).
       let vehicleQuantity = 1;
       if (data.campaignRequestId) {
-        const { data: ownCampaign } = await supabase
+        // Vérification d'appartenance via supabaseAdmin (bypass RLS) pour garantir
+        // qu'aucune politique permissive ne laisse lire une campagne d'un autre annonceur.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: ownCampaign } = await supabaseAdmin
           .from("campaign_requests")
-          .select("id, user_id")
+          .select("id")
           .eq("id", data.campaignRequestId)
+          .eq("user_id", userId)
           .maybeSingle();
-        if (!ownCampaign || ownCampaign.user_id !== userId) {
+        if (!ownCampaign) {
           return { error: "Campagne introuvable ou accès non autorisé." };
         }
         vehicleQuantity = 1;
