@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,7 +74,7 @@ export type AuditCommissionRow = {
 // ── Export audit complet ─────────────────────────────────────────────────────
 
 export const adminExportAuditData = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((input) =>
     z
       .object({
@@ -82,16 +83,8 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }) => {
-    const { supabase } = context;
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    // Vérifier que l'appelant est admin
-    const { data: adminRow } = await supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminRow) throw new Error("Accès refusé.");
 
     const { dateFrom, dateTo } = data;
     const dateToInclusive = dateTo + "T23:59:59Z";
@@ -253,7 +246,7 @@ export type GpsFraudFlag = {
 };
 
 export const adminDetectGpsFraud = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((input) =>
     z
       .object({
@@ -262,15 +255,8 @@ export const adminDetectGpsFraud = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }) => {
-    const { supabase } = context;
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: adminRow } = await supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminRow) throw new Error("Accès refusé.");
 
     const flags: GpsFraudFlag[] = [];
 
@@ -393,16 +379,9 @@ export type IdentityFraudFlag = {
 };
 
 export const adminDetectIdentityFraud = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase } = context;
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: adminRow } = await supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminRow) throw new Error("Accès refusé.");
 
     const flags: IdentityFraudFlag[] = [];
 
