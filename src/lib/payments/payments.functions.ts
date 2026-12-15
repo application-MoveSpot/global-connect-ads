@@ -419,13 +419,23 @@ export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
     try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+      // Restreindre aux annonceurs enregistrés uniquement.
+      const { data: advProfile } = await supabaseAdmin
+        .from("advertiser_profiles")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!advProfile) {
+        return { error: "Cette fonctionnalité est réservée aux annonceurs enregistrés." };
+      }
+
       // Each campaign subscription covers exactly one vehicle — never trust the
       // client-supplied vehicleQuantity to prevent billing manipulation (Lovable sec #9).
       let vehicleQuantity = 1;
       if (data.campaignRequestId) {
-        // Vérification d'appartenance via supabaseAdmin (bypass RLS) pour garantir
-        // qu'aucune politique permissive ne laisse lire une campagne d'un autre annonceur.
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // Vérification d'appartenance via supabaseAdmin (bypass RLS).
         const { data: ownCampaign } = await supabaseAdmin
           .from("campaign_requests")
           .select("id")
