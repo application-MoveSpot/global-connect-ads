@@ -429,7 +429,7 @@ export const adminCertifyPoseur = createServerFn({ method: "POST" })
 
 // ============ Onglet Suivi Flotte ============
 export const adminFleetLatestPositions = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -528,7 +528,7 @@ export const adminSendStripeReminder = createServerFn({ method: "POST" })
 
 // ============ Onglet Poses à valider ============
 export const adminListInstallations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -549,7 +549,7 @@ export const adminListInstallations = createServerFn({ method: "GET" })
 
 // ============ Onglet Déposes à valider ============
 export const adminListDeposePending = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -570,7 +570,7 @@ export const adminListDeposePending = createServerFn({ method: "GET" })
 
 // ============ Onglet Comptes Stripe inactifs ============
 export const adminListInactiveStripeAccounts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -681,7 +681,7 @@ export const adminReviewDepose = createServerFn({ method: "POST" })
 
 // ============ Onglet Véhicules ============
 export const adminListVehicles = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -792,7 +792,7 @@ export const adminReviewVehicle = createServerFn({ method: "POST" })
   });
 
 export const adminReAnalyzeVehicle = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d) => z.object({ vehicleId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
@@ -916,7 +916,7 @@ Réponds UNIQUEMENT en JSON strict :
 
 // ============ Onglet Analytics ============
 export const adminAnalyticsData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -977,7 +977,7 @@ export const adminAnalyticsData = createServerFn({ method: "GET" })
 
 // ============ Onglet Revenus ============
 export const adminRevenueData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1166,7 +1166,7 @@ export interface AdminReferralRow {
 }
 
 export const adminListReferrals = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1208,7 +1208,7 @@ export const adminListReferrals = createServerFn({ method: "GET" })
   });
 
 export const adminCreditReferral = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d) => z.object({ refereeUserId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
@@ -1227,7 +1227,7 @@ export const adminCreditReferral = createServerFn({ method: "POST" })
 
 // ============ Compteurs pending (KPI bar + badges) ============
 export const adminPendingCounts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1297,7 +1297,7 @@ export type AdminRegionStat = {
 };
 
 export const getAdminRegionStats = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((input) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
@@ -1339,7 +1339,7 @@ export const getAdminRegionStats = createServerFn({ method: "POST" })
 
 /** Campagnes approuvées sans photos de pose : candidats à l'upload subsidiaire admin. */
 export const adminListCampaignsMissingInstallation = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1360,7 +1360,7 @@ export const adminListCampaignsMissingInstallation = createServerFn({ method: "G
 
 /** Soumet les 4 photos de pose pour le compte de l'administrateur (prestataire subsidiaire CGU art. 15). */
 export const adminSubmitSubsidiaryInstallationPhotos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d) =>
     z
       .object({
@@ -1404,7 +1404,7 @@ export const adminSubmitSubsidiaryInstallationPhotos = createServerFn({ method: 
 
 // ============ Vérification assurances (verrou opérationnel) ============
 export const adminGetInsuranceCompliance = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1561,7 +1561,7 @@ export type CopiloteOpportunite = {
 };
 
 export const adminCopiloteUrgences = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdminRole } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -1614,7 +1614,7 @@ export const adminCopiloteUrgences = createServerFn({ method: "GET" })
   });
 
 export const adminCopiloteOpportunites = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async ({ context }) => {
     const { data: isAdminRole } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

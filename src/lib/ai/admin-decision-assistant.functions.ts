@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { captureServerException } from "@/lib/sentry.server";
 
@@ -54,14 +55,9 @@ Réponds uniquement avec le texte de la note, sans titre ni formatage.`,
 };
 
 export const generateAdminDecisionNote = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d: z.infer<typeof AdminDecisionInput>) => AdminDecisionInput.parse(d))
-  .handler(async ({ data, context }): Promise<AdminDecisionResult> => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) return { ok: false, message: "Accès réservé aux administrateurs." };
+  .handler(async ({ data }): Promise<AdminDecisionResult> => {
 
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;
     if (!apiKey) return { ok: false, message: "Service IA indisponible." };

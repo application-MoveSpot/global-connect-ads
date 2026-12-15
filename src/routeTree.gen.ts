@@ -31,7 +31,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecuriteRouteImport } from './routes/securite'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as PublicIndexRouteImport } from './routes/_public.index'
 import { Route as PublicAnnonceursEntrepriseRouteImport } from './routes/_public.annonceurs-entreprise'
@@ -109,7 +108,6 @@ import { Route as ProviderTrackingRouteImport } from './routes/provider.tracking
 import { Route as ProvidersIndexRouteImport } from './routes/providers.index'
 import { Route as ProvidersProviderIdRouteImport } from './routes/providers.$providerId'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as PublicBriefBriefIdRouteImport } from './routes/_public.brief.$briefId'
 import { Route as AdvertiserAvisCampaignIdRouteImport } from './routes/advertiser.avis.$campaignId'
 import { Route as AdvertiserBriefsIndexRouteImport } from './routes/advertiser.briefs.index'
@@ -256,12 +254,6 @@ const UnsubscribeRoute = UnsubscribeRouteImport.update({
   path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -653,12 +645,6 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const PublicBriefBriefIdRoute = PublicBriefBriefIdRouteImport.update({
   id: '/brief/$briefId',
   path: '/brief/$briefId',
@@ -877,7 +863,6 @@ export interface FileRoutesByFullPath {
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/annonceurs-entreprise': typeof PublicAnnonceursEntrepriseRoute
   '/campagnes': typeof PublicCampagnesRoute
@@ -954,7 +939,6 @@ export interface FileRoutesByFullPath {
   '/provider/': typeof ProviderIndexRoute
   '/providers/': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/brief/$briefId': typeof PublicBriefBriefIdRoute
   '/advertiser/avis/$campaignId': typeof AdvertiserAvisCampaignIdRoute
   '/advertiser/briefs/$briefId': typeof AdvertiserBriefsBriefIdRoute
@@ -1014,7 +998,6 @@ export interface FileRoutesByTo {
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/annonceurs-entreprise': typeof PublicAnnonceursEntrepriseRoute
   '/campagnes': typeof PublicCampagnesRoute
@@ -1091,7 +1074,6 @@ export interface FileRoutesByTo {
   '/provider': typeof ProviderIndexRoute
   '/providers': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/brief/$briefId': typeof PublicBriefBriefIdRoute
   '/advertiser/avis/$campaignId': typeof AdvertiserAvisCampaignIdRoute
   '/advertiser/briefs/$briefId': typeof AdvertiserBriefsBriefIdRoute
@@ -1153,7 +1135,6 @@ export interface FileRoutesById {
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_public/annonceurs-entreprise': typeof PublicAnnonceursEntrepriseRoute
   '/_public/campagnes': typeof PublicCampagnesRoute
@@ -1231,7 +1212,6 @@ export interface FileRoutesById {
   '/provider/': typeof ProviderIndexRoute
   '/providers/': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_public/brief/$briefId': typeof PublicBriefBriefIdRoute
   '/advertiser/avis/$campaignId': typeof AdvertiserAvisCampaignIdRoute
   '/advertiser/briefs/$briefId': typeof AdvertiserBriefsBriefIdRoute
@@ -1294,7 +1274,6 @@ export interface FileRouteTypes {
     | '/securite'
     | '/sitemap.xml'
     | '/unsubscribe'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/annonceurs-entreprise'
     | '/campagnes'
@@ -1371,7 +1350,6 @@ export interface FileRouteTypes {
     | '/provider/'
     | '/providers/'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/brief/$briefId'
     | '/advertiser/avis/$campaignId'
     | '/advertiser/briefs/$briefId'
@@ -1431,7 +1409,6 @@ export interface FileRouteTypes {
     | '/securite'
     | '/sitemap.xml'
     | '/unsubscribe'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/annonceurs-entreprise'
     | '/campagnes'
@@ -1508,7 +1485,6 @@ export interface FileRouteTypes {
     | '/provider'
     | '/providers'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/brief/$briefId'
     | '/advertiser/avis/$campaignId'
     | '/advertiser/briefs/$briefId'
@@ -1569,7 +1545,6 @@ export interface FileRouteTypes {
     | '/securite'
     | '/sitemap.xml'
     | '/unsubscribe'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_public/annonceurs-entreprise'
     | '/_public/campagnes'
@@ -1647,7 +1622,6 @@ export interface FileRouteTypes {
     | '/provider/'
     | '/providers/'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/_public/brief/$briefId'
     | '/advertiser/avis/$campaignId'
     | '/advertiser/briefs/$briefId'
@@ -1709,7 +1683,6 @@ export interface RootRouteChildren {
   SecuriteRoute: typeof SecuriteRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
-  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   AdvertiserCalendrierRoute: typeof AdvertiserCalendrierRoute
   AdvertiserConseilIaRoute: typeof AdvertiserConseilIaRoute
@@ -1759,7 +1732,6 @@ export interface RootRouteChildren {
   ProviderIndexRoute: typeof ProviderIndexRoute
   ProvidersIndexRoute: typeof ProvidersIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
-  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   AdvertiserAvisCampaignIdRoute: typeof AdvertiserAvisCampaignIdRoute
   AdvertiserBriefsBriefIdRoute: typeof AdvertiserBriefsBriefIdRoute
   AdvertiserBriefsNouveauRoute: typeof AdvertiserBriefsNouveauRoute
@@ -1947,13 +1919,6 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.mcp/list-tools': {
-      id: '/.mcp/list-tools'
-      path: '/.mcp/list-tools'
-      fullPath: '/.mcp/list-tools'
-      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -2495,13 +2460,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_public/brief/$briefId': {
       id: '/_public/brief/$briefId'
       path: '/brief/$briefId'
@@ -2883,7 +2841,6 @@ const rootRouteChildren: RootRouteChildren = {
   SecuriteRoute: SecuriteRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   UnsubscribeRoute: UnsubscribeRoute,
-  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   AdvertiserCalendrierRoute: AdvertiserCalendrierRoute,
@@ -2934,7 +2891,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProviderIndexRoute: ProviderIndexRoute,
   ProvidersIndexRoute: ProvidersIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
-  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   AdvertiserAvisCampaignIdRoute: AdvertiserAvisCampaignIdRoute,
   AdvertiserBriefsBriefIdRoute: AdvertiserBriefsBriefIdRoute,
   AdvertiserBriefsNouveauRoute: AdvertiserBriefsNouveauRoute,

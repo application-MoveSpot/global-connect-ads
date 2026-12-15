@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 import {
   POSE_IMPOSSIBLE_BUCKET,
   POSE_PHOTO_URL_TTL_SECONDS,
@@ -9,14 +10,9 @@ import {
 
 /** Liens temporaires (2 h) vers les photos « pose impossible », réservés aux administrateurs. */
 export const adminSignPoseImpossiblePhotos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Accès réservé aux administrateurs");
+  .handler(async ({ data }) => {
 
     const paths = data.paths.filter(isSafeStoragePath);
     if (paths.length === 0) return { urls: {} as Record<string, string> };

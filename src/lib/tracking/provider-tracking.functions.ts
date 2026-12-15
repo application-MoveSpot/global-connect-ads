@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 const BatchSchema = z.object({
   points: z
@@ -56,15 +57,8 @@ export const pushProviderPositionBatch = createServerFn({ method: "POST" })
 
 // Admin : récupère les dernières positions de tous les prestataires actifs (24h)
 export const getProviderPositionsAdmin = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Accès réservé aux administrateurs.");
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();

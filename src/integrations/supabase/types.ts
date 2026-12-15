@@ -74,6 +74,7 @@ export type Database = {
           status: Database["public"]["Enums"]["brief_status"]
           title: string
           updated_at: string
+          vehicle_count: number
           vehicle_id: string | null
           vehicle_types: Database["public"]["Enums"]["vehicle_type"][]
           zone_area_km2: number | null
@@ -98,6 +99,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["brief_status"]
           title: string
           updated_at?: string
+          vehicle_count?: number
           vehicle_id?: string | null
           vehicle_types?: Database["public"]["Enums"]["vehicle_type"][]
           zone_area_km2?: number | null
@@ -121,6 +123,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["brief_status"]
           title?: string
           updated_at?: string
+          vehicle_count?: number
           vehicle_id?: string | null
           vehicle_types?: Database["public"]["Enums"]["vehicle_type"][]
           zone_area_km2?: number | null
@@ -848,6 +851,10 @@ export type Database = {
           estimated_impressions_per_day: number | null
           id: string
           incident_charge_cents: number
+          installation_address: string | null
+          installation_impossible_at: string | null
+          installation_impossible_photos: string[]
+          installation_impossible_reason: string | null
           installation_notes: string | null
           installation_photos: Json | null
           installation_reviewed_at: string | null
@@ -868,6 +875,7 @@ export type Database = {
           pm_status: string
           pose_fee_cents: number | null
           pose_installer_user_id: string | null
+          pose_location_type: string | null
           pose_payout_status: string | null
           pose_stripe_transfer_id: string | null
           route_pois: string[] | null
@@ -893,6 +901,7 @@ export type Database = {
           total_price: number | null
           travel_supplement_cents: number
           travel_supplement_charged: boolean
+          trial_end: string | null
           updated_at: string
           user_id: string | null
           vehicle_id: string | null
@@ -935,6 +944,10 @@ export type Database = {
           estimated_impressions_per_day?: number | null
           id?: string
           incident_charge_cents?: number
+          installation_address?: string | null
+          installation_impossible_at?: string | null
+          installation_impossible_photos?: string[]
+          installation_impossible_reason?: string | null
           installation_notes?: string | null
           installation_photos?: Json | null
           installation_reviewed_at?: string | null
@@ -955,6 +968,7 @@ export type Database = {
           pm_status?: string
           pose_fee_cents?: number | null
           pose_installer_user_id?: string | null
+          pose_location_type?: string | null
           pose_payout_status?: string | null
           pose_stripe_transfer_id?: string | null
           route_pois?: string[] | null
@@ -980,6 +994,7 @@ export type Database = {
           total_price?: number | null
           travel_supplement_cents?: number
           travel_supplement_charged?: boolean
+          trial_end?: string | null
           updated_at?: string
           user_id?: string | null
           vehicle_id?: string | null
@@ -1021,6 +1036,10 @@ export type Database = {
           estimated_impressions_per_day?: number | null
           id?: string
           incident_charge_cents?: number
+          installation_address?: string | null
+          installation_impossible_at?: string | null
+          installation_impossible_photos?: string[]
+          installation_impossible_reason?: string | null
           installation_notes?: string | null
           installation_photos?: Json | null
           installation_reviewed_at?: string | null
@@ -1041,6 +1060,7 @@ export type Database = {
           pm_status?: string
           pose_fee_cents?: number | null
           pose_installer_user_id?: string | null
+          pose_location_type?: string | null
           pose_payout_status?: string | null
           pose_stripe_transfer_id?: string | null
           route_pois?: string[] | null
@@ -1066,6 +1086,7 @@ export type Database = {
           total_price?: number | null
           travel_supplement_cents?: number
           travel_supplement_charged?: boolean
+          trial_end?: string | null
           updated_at?: string
           user_id?: string | null
           vehicle_id?: string | null
@@ -1120,6 +1141,31 @@ export type Database = {
           status?: string
           total_cost?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      cinetpay_topup_intents: {
+        Row: {
+          amount_eur_cents: number
+          amount_xof: number
+          created_at: string
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_eur_cents: number
+          amount_xof: number
+          created_at?: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          amount_eur_cents?: number
+          amount_xof?: number
+          created_at?: string
+          transaction_id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2657,6 +2703,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      obstacle_reports: {
+        Row: {
+          admin_notes: string | null
+          admin_validated: boolean
+          admin_validated_at: string | null
+          campaign_id: string | null
+          description: string | null
+          id: string
+          impact_end: string | null
+          impact_start: string | null
+          metadata: Json
+          obstacle_type: string
+          photo_paths: string[]
+          reported_at: string
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          admin_validated?: boolean
+          admin_validated_at?: string | null
+          campaign_id?: string | null
+          description?: string | null
+          id?: string
+          impact_end?: string | null
+          impact_start?: string | null
+          metadata?: Json
+          obstacle_type: string
+          photo_paths?: string[]
+          reported_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          admin_validated?: boolean
+          admin_validated_at?: string | null
+          campaign_id?: string | null
+          description?: string | null
+          id?: string
+          impact_end?: string | null
+          impact_start?: string | null
+          metadata?: Json
+          obstacle_type?: string
+          photo_paths?: string[]
+          reported_at?: string
+          vehicle_id?: string | null
+        }
+        Relationships: []
       }
       owner_penalties: {
         Row: {
@@ -4509,6 +4604,8 @@ export type Database = {
           auto_insurance_verified: boolean
           auto_insurance_verified_at: string | null
           auto_insurance_verified_by: string | null
+          brand: string | null
+          color: string | null
           condition: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone: Json | null
           created_at: string
@@ -4521,6 +4618,8 @@ export type Database = {
           last_lat: number | null
           last_lng: number | null
           last_position_at: string | null
+          license_plate: string | null
+          model: string | null
           name: string
           owner_id: string
           photos: string[] | null
@@ -4540,6 +4639,8 @@ export type Database = {
           auto_insurance_verified?: boolean
           auto_insurance_verified_at?: string | null
           auto_insurance_verified_by?: string | null
+          brand?: string | null
+          color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone?: Json | null
           created_at?: string
@@ -4552,6 +4653,8 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_position_at?: string | null
+          license_plate?: string | null
+          model?: string | null
           name: string
           owner_id: string
           photos?: string[] | null
@@ -4570,6 +4673,8 @@ export type Database = {
           auto_insurance_verified?: boolean
           auto_insurance_verified_at?: string | null
           auto_insurance_verified_by?: string | null
+          brand?: string | null
+          color?: string | null
           condition?: Database["public"]["Enums"]["vehicle_condition"] | null
           covering_zone?: Json | null
           created_at?: string
@@ -4582,6 +4687,8 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_position_at?: string | null
+          license_plate?: string | null
+          model?: string | null
           name?: string
           owner_id?: string
           photos?: string[] | null
