@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 const IssueSchema = z.object({
   route: z.string().max(500),
@@ -50,16 +51,11 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
   });
 
 export const resolveTranslationIssue = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireAdminMFA])
   .inputValidator((d: unknown) =>
     z.object({ id: z.string().uuid(), note: z.string().max(500).optional() }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    const { data: adminOk } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminOk) throw new Error("Accès réservé aux administrateurs");
+  .handler(async ({ data }) => {
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
@@ -74,13 +70,8 @@ export const resolveTranslationIssue = createServerFn({ method: "POST" })
   });
 
 export const listTranslationIssues = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data: adminOk } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!adminOk) throw new Error("Accès réservé aux administrateurs");
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
