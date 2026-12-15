@@ -1776,3 +1776,40 @@ export const adminListProviders = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     return data ?? [];
   });
+
+// ── Beta Whitelist ───────────────────────────────────────────────────────────
+
+export const addBetaWhitelistEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((input: { email: string; note?: string }) =>
+    z
+      .object({
+        email: z.string().email().max(254),
+        note: z.string().max(200).optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("beta_whitelist" as never)
+      .insert({ email: data.email.toLowerCase(), note: data.note ?? null } as never);
+    if (error) {
+      const pgError = error as { code?: string; message: string };
+      throw new Error(pgError.code === "23505" ? "Email déjà dans la liste" : pgError.message);
+    }
+    return { ok: true };
+  });
+
+export const removeBetaWhitelistEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("beta_whitelist" as never)
+      .delete()
+      .eq("id" as never, data.id);
+    if (error) throw new Error((error as { message: string }).message);
+    return { ok: true };
+  });
