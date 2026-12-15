@@ -21,8 +21,8 @@ const CreateCampaignRequestInput = z.object({
   route_pois: z.array(z.unknown()).max(50).optional().default([]),
   estimated_impressions_per_day: z.number().int().nonnegative().nullable().optional(),
   creative_files: z.array(z.string().max(500)).max(10).optional().default([]),
-  pose_fee_cents: z.number().int().nonnegative().optional().default(0),
-  depose_fee_cents: z.number().int().nonnegative().optional().default(0),
+  // pose_fee_cents and depose_fee_cents are intentionally NOT accepted from client
+  // They are always fetched server-side from installer_fee_config to prevent manipulation
   installation_notes: z.string().max(500).nullable().optional(),
   pose_location_type: z.enum(["garage", "domicile"]).nullable().optional(),
   installation_address: z.string().max(500).nullable().optional(),
@@ -66,6 +66,10 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
     // omitted from the INSERT payload — the trg_aa_enforce_campaign_total_price
     // BEFORE INSERT trigger overwrites them from vehicles.price_per_day, so the
     // authenticated client can never influence the charged amount.
+    // Fetch installer fees server-side — never trust client-supplied values
+    const { getInstallerFees } = await import("@/lib/campaigns/installer-fees.server");
+    const { poseFee, deposeFee } = await getInstallerFees();
+
     const startMs = new Date(data.start_date + "T00:00:00Z").getTime();
     const endMs = new Date(data.end_date + "T00:00:00Z").getTime();
     if (isNaN(startMs) || isNaN(endMs) || endMs < startMs) {
@@ -94,8 +98,8 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
       route_pois: data.route_pois,
       estimated_impressions_per_day: data.estimated_impressions_per_day ?? null,
       creative_files: data.creative_files,
-      pose_fee_cents: data.pose_fee_cents,
-      depose_fee_cents: data.depose_fee_cents,
+      pose_fee_cents: poseFee,
+      depose_fee_cents: deposeFee,
       installation_notes: data.installation_notes ?? null,
       pose_location_type: data.pose_location_type ?? null,
       installation_address: data.installation_address ?? null,

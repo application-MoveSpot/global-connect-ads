@@ -10,7 +10,6 @@ import { detectContact } from "@/lib/moderation/contact-detection";
 import { COUNTRY_OPTIONS } from "@/lib/fleet/driving-rules";
 import { ItineraryPlanner, type ItineraryData } from "./ItineraryPlanner";
 import { notifyCampaignSubmitted } from "@/lib/campaigns/campaign-notifications.server";
-import { getInstallerFeeConfig } from "@/lib/campaigns/installer-fees.functions";
 import { createCampaignRequest } from "@/lib/campaigns/create-campaign-request.functions";
 import { generateBookingDraft } from "@/lib/ai/booking-brief.functions";
 import type { DateRange } from "react-day-picker";
@@ -120,7 +119,6 @@ export function BookingForm({ spot, onClose }: Props) {
   });
 
   const notifyFn = useServerFn(notifyCampaignSubmitted);
-  const getInstallerFees = useServerFn(getInstallerFeeConfig);
   const createCampaignRequestFn = useServerFn(createCampaignRequest);
   const [brandColor, setBrandColor] = useState("#3B82F6");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -479,12 +477,7 @@ export function BookingForm({ spot, onClose }: Props) {
       }
     }
 
-    const installerFees = await getInstallerFees().catch(() => ({
-      poseFee: 2000,
-      deposeFee: 2000,
-    }));
-
-    // total_price and spot_price are computed server-side from the vehicle record;
+    // total_price, spot_price, pose_fee_cents and depose_fee_cents are computed server-side;
     // the client does not supply them to prevent underpay attacks.
     let created: { id: string; status: string | null; admin_notes: string | null } | null = null;
     try {
@@ -507,8 +500,6 @@ export function BookingForm({ spot, onClose }: Props) {
           route_pois: itinerary.pois.slice(0, 50),
           estimated_impressions_per_day: itinerary.impressionsPerDay || suggestedImpressions || null,
           creative_files: uploadedPaths,
-          pose_fee_cents: installerFees.poseFee,
-          depose_fee_cents: installerFees.deposeFee,
           installation_notes: null,
           pose_location_type: poseLocationType ?? null,
           installation_address: installationAddress.trim() || null,
