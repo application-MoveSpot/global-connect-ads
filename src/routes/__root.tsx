@@ -76,6 +76,14 @@ export const Route = (createRootRouteWithContext as any)()({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      // Preconnect aux origines critiques — réduit le TTFB et améliore le LCP.
+      // Supabase : auth + data fetching dès le premier rendu.
+      { rel: "preconnect", href: "https://kbloaebbwgzudtkrvulp.supabase.co" },
+      // Stripe : chargement anticipé du JS de paiement.
+      { rel: "dns-prefetch", href: "https://js.stripe.com" },
+      // Mapbox : tile requests sur les pages flotte/suivi.
+      { rel: "dns-prefetch", href: "https://api.mapbox.com" },
+      { rel: "dns-prefetch", href: "https://events.mapbox.com" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "icon", href: "/icon-192.png", type: "image/png" },
