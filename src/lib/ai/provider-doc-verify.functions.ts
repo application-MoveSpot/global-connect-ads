@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertRateLimit } from "@/lib/rateLimit.server";
 import { captureServerException } from "@/lib/sentry.server";
 import { getAiGatewayFetchConfig } from "./ai-gateway.server";
 
@@ -127,6 +128,10 @@ export const verifyProviderDocs = createServerFn({ method: "POST" })
   .validator((d: z.infer<typeof INPUT>) => INPUT.parse(d))
   .handler(async ({ data, context }): Promise<DocVerifyResult> => {
     const { userId } = context;
+
+    // Rate-limit : 3 vérifications par heure pour éviter le brute-force d'approbation IA.
+    assertRateLimit(`doc-verify:${userId}`, { maxRequests: 3, windowMs: 3_600_000 });
+
     // Chaque prestataire ne fait vérifier que ses propres documents (dossier à son identifiant).
     const ownPrefix = `${userId}/`;
     for (const path of [data.kbisPath, data.rcProPath, data.ribPath, data.idDocPath]) {
@@ -138,6 +143,18 @@ export const verifyProviderDocs = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("Clé IA manquante — vérification indisponible.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Idempotence : ne pas écraser un statut déjà "verified" — l'IA ne peut pas
+    // invalider une vérification déjà acceptée, et un prestataire refusé doit
+    // passer par l'admin pour réinitialiser son dossier.
+    const { data: existing } = await supabaseAdmin
+      .from("provider_profiles")
+      .select("docs_ai_status")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if ((existing as { docs_ai_status?: string } | null)?.docs_ai_status === "verified") {
+      return { status: "verified", report: {}, rejectedDocs: [] };
+    }
 
     const getSignedUrl = async (path: string) => {
       const { data: s } = await supabaseAdmin.storage
