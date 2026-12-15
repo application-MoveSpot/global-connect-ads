@@ -108,9 +108,13 @@ Règles JSON strictes :
 - N'émets [LEAD_READY] qu'une seule fois, même si la conversation continue.`;
 
 export const sendLeadChatMessage = createServerFn({ method: "POST" })
-  .inputValidator((d: z.infer<typeof LeadChatInput>) => LeadChatInput.parse(d))
+  .validator((d: z.infer<typeof LeadChatInput>) => LeadChatInput.parse(d))
   .handler(async ({ data }): Promise<LeadChatResult> => {
-    assertRateLimit(`lead-chat:${getRequestIp()}`, { maxRequests: 15, windowMs: 2 * 60_000 });
+    const ip = getRequestIp();
+    // Limite par session (anti-spam temps réel)
+    assertRateLimit(`lead-chat:min:${ip}`, { maxRequests: 15, windowMs: 2 * 60_000 });
+    // Limite journalière (anti-abus coût IA pour visiteurs non authentifiés)
+    assertRateLimit(`lead-chat:day:${ip}`, { maxRequests: 40, windowMs: 24 * 3_600_000 });
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY manquant");
 

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { addBetaWhitelistEntry, removeBetaWhitelistEntry } from "@/lib/admin.functions";
 import { Trash2, Plus, Shield, ArrowLeft } from "lucide-react";
 
 type BetaEntry = {
@@ -46,28 +47,26 @@ function AdminBetaPage() {
     const trimmed = email.trim().toLowerCase();
     if (!trimmed) return;
     setAdding(true);
-    const { error } = await supabase
-      .from("beta_whitelist")
-      .insert({ email: trimmed, note: note.trim() || null });
-    if (error) {
-      toast.error(error.code === "23505" ? "Email déjà dans la liste" : error.message);
-    } else {
+    try {
+      await addBetaWhitelistEntry({ data: { email: trimmed, note: note.trim() || undefined } });
       toast.success(`${trimmed} ajouté`);
       setEmail("");
       setNote("");
       load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur lors de l'ajout");
     }
     setAdding(false);
   };
 
   const removeEmail = async (id: string, e: string) => {
     if (!window.confirm(`Retirer ${e} de la liste ?`)) return;
-    const { error } = await supabase.from("beta_whitelist").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
-    } else {
+    try {
+      await removeBetaWhitelistEntry({ data: { id } });
       toast.success("Retiré");
       load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur lors de la suppression");
     }
   };
 

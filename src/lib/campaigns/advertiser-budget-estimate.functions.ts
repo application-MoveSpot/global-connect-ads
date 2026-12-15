@@ -83,7 +83,7 @@ function rangeForTypes(
 
 export const estimateAdvertiserBudget = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => InputSchema.parse(d))
+  .validator((d: unknown) => InputSchema.parse(d))
   .handler(async ({ data }): Promise<AdvertiserBudgetEstimate> => {
     const {
       days,

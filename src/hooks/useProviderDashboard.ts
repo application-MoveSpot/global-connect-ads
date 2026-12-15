@@ -96,7 +96,15 @@ export function useProviderDashboard() {
         .select("id, license_plate, brand, model, color, name, type, photos")
         .in("id", vehicleIds);
       const map: Record<string, ProviderVehicleId> = {};
-      for (const v of vehicles ?? []) map[(v as { id: string }).id] = v as ProviderVehicleId;
+      for (const v of vehicles ?? []) {
+        const raw = v as { id: string; license_plate: string | null } & ProviderVehicleId;
+        // Mask plate for providers: show only last 2 chars (e.g. "AB-123-CD" → "••-•••-CD")
+        const plate = raw.license_plate;
+        const maskedPlate = plate
+          ? plate.replace(/^(.+)(.{2})$/, (_, prefix, tail) => prefix.replace(/[A-Z0-9]/g, "•") + tail)
+          : null;
+        map[raw.id] = { ...raw, license_plate: maskedPlate };
+      }
       setVehicleMap(map);
     }
 

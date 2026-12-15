@@ -11,7 +11,7 @@ const SubmitSignalementInput = z.object({
 
 export const submitSignalement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitSignalementInput>) => SubmitSignalementInput.parse(d))
+  .validator((d: z.infer<typeof SubmitSignalementInput>) => SubmitSignalementInput.parse(d))
   .handler(async ({ data, context }) => {
     assertRateLimit(`signalement:${context.userId}`, { maxRequests: 10, windowMs: 10 * 60_000 });
     const { supabase, userId } = context;
@@ -114,7 +114,7 @@ const ResolveTicketInput = z.object({
 
 export const adminResolveTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ResolveTicketInput>) => ResolveTicketInput.parse(d))
+  .validator((d: z.infer<typeof ResolveTicketInput>) => ResolveTicketInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

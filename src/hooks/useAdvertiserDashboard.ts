@@ -31,6 +31,10 @@ export type AdvertiserReq = {
   payment_status: string;
   installation_status: string | null;
   subscription_status: string | null;
+  start_date: string | null;
+  installer_total_cost_cents: number | null;
+  creative_cost_cents: number | null;
+  creative_ownership: string | null;
 };
 
 export type AdvertiserProfile = {
@@ -62,7 +66,7 @@ export function useAdvertiserDashboard() {
         supabase
           .from("campaign_requests")
           .select(
-            "id, spot_name, spot_location, spot_price, message, status, owner_response, admin_notes, created_at, route_zones, route_waypoints, route_pois, estimated_impressions_per_day, days_count, creative_files, total_price, payment_status, installation_status, subscription_status",
+            "id, spot_name, spot_location, spot_price, message, status, owner_response, admin_notes, created_at, route_zones, route_waypoints, route_pois, estimated_impressions_per_day, days_count, creative_files, total_price, payment_status, installation_status, subscription_status, start_date, installer_total_cost_cents, creative_cost_cents, creative_ownership",
           )
           .eq("user_id", uid)
           .order("created_at", { ascending: false }),

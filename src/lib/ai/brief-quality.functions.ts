@@ -25,7 +25,7 @@ export type BriefQualityResult = {
 
 export const scoreBriefQuality = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof BriefQualityInput>) => BriefQualityInput.parse(d))
+  .validator((d: z.infer<typeof BriefQualityInput>) => BriefQualityInput.parse(d))
   .handler(async ({ data, context }): Promise<BriefQualityResult> => {
     assertRateLimit(`brief-quality:${context.userId}`, { maxRequests: 30, windowMs: 60_000 });
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;

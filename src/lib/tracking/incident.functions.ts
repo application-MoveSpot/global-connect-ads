@@ -49,7 +49,7 @@ const SubmitIncidentInput = z.object({
 
 export const submitIncidentReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitIncidentInput>) => SubmitIncidentInput.parse(d))
+  .validator((d: z.infer<typeof SubmitIncidentInput>) => SubmitIncidentInput.parse(d))
   .handler(async ({ data, context }) => {
     assertRateLimit(`incident:${context.userId}`, { maxRequests: 10, windowMs: 10 * 60_000 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -179,8 +179,10 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const reportId = (report as unknown as { id: string }).id;
 
-    // Auto-pause campaign si vinyle
-    if (isVinyl && data.campaignRequestId) {
+    // Auto-pause campaign si vinyle — uniquement le propriétaire peut déclencher la pause.
+    // Un chauffeur peut signaler un incident mais ne doit pas pouvoir suspendre une campagne
+    // d'annonceur tiers de sa propre initiative.
+    if (isVinyl && data.campaignRequestId && ownedByUser) {
       try {
         await supabaseAdmin
           .from("campaign_requests" as never)
@@ -480,7 +482,7 @@ const UpdateIncidentInput = z.object({
 
 export const adminUpdateIncidentReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof UpdateIncidentInput>) => UpdateIncidentInput.parse(d))
+  .validator((d: z.infer<typeof UpdateIncidentInput>) => UpdateIncidentInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -621,13 +623,22 @@ const SubmitInstallerConfirmationInput = z.object({
 
 export const submitInstallerConfirmation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof SubmitInstallerConfirmationInput>) =>
+  .validator((d: z.infer<typeof SubmitInstallerConfirmationInput>) =>
     SubmitInstallerConfirmationInput.parse(d),
   )
   .handler(async ({ data, context }) => {
     assertRateLimit(`installer-confirmation:${context.userId}`, { maxRequests: 20, windowMs: 60_000 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
+
+    // Vérifier que le caller est un prestataire enregistré (empêche tout utilisateur
+    // dont le user_id figurerait par erreur comme installer_id de soumettre un constat).
+    const { data: provCheck } = await supabaseAdmin
+      .from("provider_profiles" as never)
+      .select("user_id")
+      .eq("user_id" as never, userId)
+      .maybeSingle();
+    if (!provCheck) throw new Error("Accès refusé : profil prestataire requis.");
 
     // Vérifier que l'incident est bien assigné à ce poseur
     const { data: incident } = await supabaseAdmin
@@ -760,7 +771,7 @@ const AdminArbitrateInput = z.object({
 
 export const adminArbitrateIncident = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof AdminArbitrateInput>) => AdminArbitrateInput.parse(d))
+  .validator((d: z.infer<typeof AdminArbitrateInput>) => AdminArbitrateInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -793,7 +804,7 @@ export const adminArbitrateIncident = createServerFn({ method: "POST" })
 
 export const getIncidentPhotoUrl = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { path: string }) => ({ path: z.string().min(1).parse(d.path) }))
+  .validator((d: { path: string }) => ({ path: z.string().min(1).parse(d.path) }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { sniffImageMime, imageExtension } from "../../security/image-sniff.ts";
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL("../incident.functions.ts", import.meta.url), "utf8");
@@ -54,6 +55,7 @@ function setup(role: boolean | null = true, emailFails = false, extraRows: Recor
         return builder;
       },
     };
+    if (name === "@/lib/security/image-sniff") return { sniffImageMime, imageExtension };
     if (name.endsWith("auth-middleware")) return { requireSupabaseAuth: {} };
     if (name.endsWith("rateLimit.server")) return { assertRateLimit: () => {} };
     if (name.endsWith("client.server")) return { supabaseAdmin: admin };
@@ -213,6 +215,7 @@ describe("vinyl incident owner photos", () => {
       if (name === "@tanstack/react-start") {
         return { createServerFn: () => { const b = { middleware: () => b, inputValidator: () => b, handler: (fn: unknown) => fn }; return b; } };
       }
+      if (name === "@/lib/security/image-sniff") return { sniffImageMime, imageExtension };
       if (name.endsWith("auth-middleware")) return { requireSupabaseAuth: {} };
       if (name.endsWith("rateLimit.server")) return { assertRateLimit: () => {} };
       if (name.endsWith("client.server")) return { supabaseAdmin: admin };
@@ -228,8 +231,8 @@ describe("vinyl incident owner photos", () => {
         vehicleId,
         incidentType: "decollement_vinyle",
         ownerReportPhotos: [
-          { b64: "aGVsbG8=", mime: "image/jpeg" },
-          { b64: "d29ybGQ=", mime: "image/jpeg" },
+          { b64: "/9j/AAAA", mime: "image/jpeg" },
+          { b64: "/9j/BBBB", mime: "image/jpeg" },
         ],
       },
     });

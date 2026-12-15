@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 // ── Annonceur : soumettre une demande ─────────────────────────────────────────
 
 export const submitRefundRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         campaignRequestId: z.string().uuid().optional(),
@@ -56,7 +57,7 @@ export const submitRefundRequest = createServerFn({ method: "POST" })
 
 export const listMyRefundRequests = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({}).parse(input ?? {}))
+  .validator((input) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -76,16 +77,9 @@ export const listMyRefundRequests = createServerFn({ method: "POST" })
 // ── Admin : lister toutes les demandes ───────────────────────────────────────
 
 export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ status: z.string().optional() }).parse(input))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role" as never, {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((input) => z.object({ status: z.string().optional() }).parse(input))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let q = (supabaseAdmin as any)
@@ -113,8 +107,8 @@ export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
 // ── Admin : traiter une demande ───────────────────────────────────────────────
 
 export const reviewRefundRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((input) =>
     z
       .object({
         id: z.string().uuid(),
@@ -124,14 +118,7 @@ export const reviewRefundRequest = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role" as never, {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await (supabaseAdmin as any)

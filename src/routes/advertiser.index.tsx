@@ -18,6 +18,7 @@ import { StatusHistory } from "@/components/shared/StatusHistory";
 import { CampaignStepper } from "@/components/shared/CampaignStepper";
 import { MobilityMap } from "@/components/shared/MobilityMap";
 import { downloadCsv } from "@/lib/exportCsv";
+import { computeAmortizationDays } from "@/lib/payments/setup-fee";
 import { NetworkErrorBanner } from "@/components/app/NetworkErrorBanner";
 import { CampaignMetricsRow } from "@/components/advertiser/CampaignMetricsRow";
 import { RouteError } from "@/components/app/RouteError";
@@ -31,6 +32,7 @@ import {
   useAdvertiserDashboard,
   type AdvertiserReq,
 } from "@/hooks/useAdvertiserDashboard";
+import { CampaignCancellationDialog } from "@/components/advertiser/CampaignCancellationDialog";
 
 type Step = {
   icon: string;
@@ -70,6 +72,7 @@ function AnnonceurDashboard() {
     logout,
   } = useAdvertiserDashboard();
   const isIndividual = profile?.account_type === "individual";
+  const [cancelingCampaign, setCancelingCampaign] = useState<AdvertiserReq | null>(null);
 
   const exportCsv = () => {
     const rows = requests.map((r) => ({
@@ -416,6 +419,44 @@ function AnnonceurDashboard() {
                         ⭐ {t("advertiser.campaign.leave_review")}
                       </Link>
                     )}
+                    {!["cancelled", "cancellation_pending", "completed"].includes(r.status) &&
+                      (() => {
+                        const daysElapsed = r.start_date
+                          ? Math.floor(
+                              (Date.now() - new Date(r.start_date).getTime()) / 86_400_000,
+                            )
+                          : 0;
+                        const dailyRateCents = Math.round((r.spot_price ?? 0) * 100);
+                        const amortDays = computeAmortizationDays(
+                          {
+                            installer: r.installer_total_cost_cents,
+                            creative: r.creative_ownership === "movespot" ? r.creative_cost_cents : null,
+                          },
+                          dailyRateCents,
+                        );
+                        const inEngagement =
+                          r.start_date && isFinite(amortDays) && daysElapsed < amortDays;
+                        const remaining = isFinite(amortDays)
+                          ? Math.max(0, amortDays - daysElapsed)
+                          : 0;
+
+                        return inEngagement ? (
+                          <button
+                            disabled
+                            title={`Période d'engagement contractuelle — encore ${remaining} jour${remaining > 1 ? "s" : ""} avant résiliation sans pénalité (J${daysElapsed}/${amortDays})`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-border/40 bg-secondary/30 text-muted-foreground px-4 py-2 text-sm font-medium cursor-not-allowed opacity-60"
+                          >
+                            🔒 Engagement J{daysElapsed}/{amortDays}
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setCancelingCampaign(r)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 text-destructive px-4 py-2 text-sm font-semibold hover:bg-destructive/10 transition"
+                          >
+                            Résilier
+                          </button>
+                        );
+                      })()}
                   </div>
                 )}
               </div>
@@ -453,6 +494,14 @@ function AnnonceurDashboard() {
           {t("advertiser.ip_notice")}
         </div>
       </main>
+      {cancelingCampaign && (
+        <CampaignCancellationDialog
+          campaign={cancelingCampaign}
+          open={!!cancelingCampaign}
+          onClose={() => setCancelingCampaign(null)}
+          onDone={() => { setCancelingCampaign(null); loadWithRetry(); }}
+        />
+      )}
       <FAQChatbot
         audience="advertiser"
         userContext={[

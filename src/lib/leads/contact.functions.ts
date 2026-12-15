@@ -14,7 +14,7 @@ const ContactLeadInput = z.object({
 });
 
 export const submitContactLead = createServerFn({ method: "POST" })
-  .inputValidator((d: z.infer<typeof ContactLeadInput>) => ContactLeadInput.parse(d))
+  .validator((d: z.infer<typeof ContactLeadInput>) => ContactLeadInput.parse(d))
   .handler(async ({ data }) => {
     assertRateLimit(`contact-lead:${getRequestIp()}`, { maxRequests: 5, windowMs: 10 * 60_000 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

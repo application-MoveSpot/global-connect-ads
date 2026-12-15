@@ -11,8 +11,17 @@ const CAMPAIGN_PRICE_IDS = ["campaign_vehicle_monthly"] as const;
 const PROVIDER_PRICE_IDS = PROVIDER_PLANS.map((p) => p.id) as [string, ...string[]];
 
 // ================== ADVERTISER — Wallet top-up via Stripe Checkout ==================
+// Montants autorisés : liste fermée pour éviter qu'un annonceur ne définisse un montant
+// arbitraire (ex. 1 centime ou 10 000 €). Toute valeur hors liste est rejetée côté serveur.
+const TOPUP_ALLOWED_EUROS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000] as const;
+type TopupAmountEuros = (typeof TOPUP_ALLOWED_EUROS)[number];
+
 const TopupInput = z.object({
-  amountEuros: z.number().min(10).max(50000),
+  amountEuros: z
+    .number()
+    .refine((v): v is TopupAmountEuros => (TOPUP_ALLOWED_EUROS as readonly number[]).includes(v), {
+      message: "Montant de recharge non autorisé. Utilisez l'un des montants prédéfinis.",
+    }),
   returnUrl: z
     .string()
     .url()
@@ -27,10 +36,21 @@ type CheckoutSessionResult = { url: string; id: string } | { error: string };
 
 export const createWalletTopupCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof TopupInput>) => TopupInput.parse(d))
+  .validator((d: z.infer<typeof TopupInput>) => TopupInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
+
+    // Restreindre le rechargement portefeuille aux annonceurs enregistrés.
+    // Un propriétaire, chauffeur, partenaire ou prestataire n'a pas de portefeuille annonceur.
+    const { data: advProfile } = await supabase
+      .from("advertiser_profiles")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!advProfile) {
+      return { error: "Le rechargement du portefeuille est réservé aux annonceurs enregistrés." };
+    }
 
     // --- Rate limiting (utilise les transactions réussies comme base de comptage) ---
     const oneHourAgo = new Date(Date.now() - 3_600_000).toISOString();
@@ -49,7 +69,8 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
       return { error: "Trop de recharges en peu de temps. Réessayez dans une heure." };
     }
     const dailyTotalCents = txs.reduce((s, t) => s + (t.amount_cents ?? 0), 0);
-    if (dailyTotalCents >= 100_000) {
+    const requestedCents = Math.round(data.amountEuros * 100);
+    if (dailyTotalCents + requestedCents > 100_000) {
       return {
         error:
           "Limite de recharge journalière atteinte (1 000 €). Contactez le support si nécessaire.",
@@ -58,7 +79,7 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
 
     try {
       const stripe = createStripeClient();
-      const amountCents = Math.round(data.amountEuros * 100);
+      const amountCents = requestedCents;
       const { data: userRow } = await supabase.auth.getUser();
       const email = userRow.user?.email ?? undefined;
 
@@ -179,7 +200,7 @@ const OnboardingInput = z.object({
 
 export const createConnectOnboardingLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
+  .validator((d: z.infer<typeof OnboardingInput>) => OnboardingInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { createStripeClient, getDefaultStripeEnvironment } = await import("./stripe.server");
@@ -282,7 +303,7 @@ const TransferInput = z.object({ campaignRequestId: z.string().uuid() });
 
 export const transferToOwner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof TransferInput>) => TransferInput.parse(d))
+  .validator((d: z.infer<typeof TransferInput>) => TransferInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -392,22 +413,36 @@ const SubscriptionInput = z.object({
 
 export const createCampaignSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof SubscriptionInput>) => SubscriptionInput.parse(d))
+  .validator((d: z.input<typeof SubscriptionInput>) => SubscriptionInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
     try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+      // Restreindre aux annonceurs enregistrés uniquement.
+      const { data: advProfile } = await supabaseAdmin
+        .from("advertiser_profiles")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!advProfile) {
+        return { error: "Cette fonctionnalité est réservée aux annonceurs enregistrés." };
+      }
+
       // Each campaign subscription covers exactly one vehicle — never trust the
       // client-supplied vehicleQuantity to prevent billing manipulation (Lovable sec #9).
       let vehicleQuantity = 1;
       if (data.campaignRequestId) {
-        const { data: ownCampaign } = await supabase
+        // Vérification d'appartenance via supabaseAdmin (bypass RLS).
+        const { data: ownCampaign } = await supabaseAdmin
           .from("campaign_requests")
-          .select("id, user_id")
+          .select("id")
           .eq("id", data.campaignRequestId)
+          .eq("user_id", userId)
           .maybeSingle();
-        if (!ownCampaign || ownCampaign.user_id !== userId) {
+        if (!ownCampaign) {
           return { error: "Campagne introuvable ou accès non autorisé." };
         }
         vehicleQuantity = 1;
@@ -522,7 +557,7 @@ const ProviderSubscriptionInput = z.object({
 
 export const createProviderSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof ProviderSubscriptionInput>) =>
+  .validator((d: z.input<typeof ProviderSubscriptionInput>) =>
     ProviderSubscriptionInput.parse(d),
   )
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
@@ -634,7 +669,7 @@ const PartnerSubscriptionInput = z.object({
 
 export const createPartnerSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof PartnerSubscriptionInput>) =>
+  .validator((d: z.input<typeof PartnerSubscriptionInput>) =>
     PartnerSubscriptionInput.parse(d),
   )
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
@@ -730,7 +765,7 @@ const VerifySubscriptionInput = z.object({ sessionId: z.string().min(5) });
 
 export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof VerifySubscriptionInput>) => VerifySubscriptionInput.parse(d))
+  .validator((d: z.infer<typeof VerifySubscriptionInput>) => VerifySubscriptionInput.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -795,4 +830,191 @@ export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST"
       captureServerException(error, { category: "payment", userId });
       return { error: getStripeErrorMessage(error) };
     }
+  });
+
+// ================== ADVERTISER — Early-termination penalty via Stripe Checkout ==================
+const PenaltyInput = z.object({
+  campaignId: z.string().uuid(),
+  penaltyCents: z.number().int().positive().max(1_000_000),
+  returnUrl: z
+    .string()
+    .url()
+    .transform((u) => safeReturnUrl(u, "/annonceur")),
+});
+
+export const createPenaltyCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: z.infer<typeof PenaltyInput>) => PenaltyInput.parse(d))
+  .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
+    const { userId, supabase } = context;
+    const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
+
+    // Verify campaign belongs to current user and penalty is pending
+    const { data: campaign, error: fetchErr } = await supabase
+      .from("campaign_requests")
+      .select("id, early_termination_penalty_cents, penalty_payment_status")
+      .eq("id", data.campaignId)
+      .eq("user_id", userId)
+      .eq("penalty_payment_status", "pending")
+      .maybeSingle();
+
+    if (fetchErr || !campaign) {
+      return { error: "Campagne introuvable ou pénalité déjà réglée." };
+    }
+
+    // Guard: cents from DB takes precedence (never trust client-supplied amount for final charge)
+    const chargeCents = campaign.early_termination_penalty_cents ?? data.penaltyCents;
+    if (chargeCents <= 0) return { error: "Aucune pénalité à régler." };
+
+    try {
+      const stripe = createStripeClient();
+      const { data: userRow } = await supabase.auth.getUser();
+      const email = userRow.user?.email ?? undefined;
+
+      const resolveOrCreateCustomer = async (opts: { email?: string; userId: string }) => {
+        if (!/^[a-zA-Z0-9_-]+$/.test(opts.userId)) throw new Error("Utilisateur invalide");
+        const found = await stripe.customers.search({
+          query: `metadata['userId']:'${opts.userId}'`,
+          limit: 1,
+        });
+        if (found.data.length) return found.data[0].id;
+        const created = await stripe.customers.create({
+          ...(opts.email && { email: opts.email }),
+          metadata: { userId: opts.userId },
+        });
+        return created.id;
+      };
+
+      const customerId = await resolveOrCreateCustomer({ email, userId });
+
+      const successUrl = `${data.returnUrl}${data.returnUrl.includes("?") ? "&" : "?"}penalty=paid&campaign_id=${data.campaignId}&session_id={CHECKOUT_SESSION_ID}`;
+
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer: customerId,
+        success_url: successUrl,
+        cancel_url: data.returnUrl,
+        payment_method_types: ["card"],
+        billing_address_collection: "required",
+        payment_method_options: { card: { request_three_d_secure: "any" } },
+        line_items: [
+          {
+            price_data: {
+              currency: "eur",
+              product_data: {
+                name: "Pénalité de résiliation anticipée MoveSpot",
+                description:
+                  "Couvre le coût d'installation du vinyle avancé par MoveSpot, non encore amorti.",
+              },
+              unit_amount: chargeCents,
+            },
+            quantity: 1,
+          },
+        ],
+        metadata: {
+          kind: "early_termination_penalty",
+          user_id: userId,
+          userId,
+          campaign_id: data.campaignId,
+          penalty_cents: String(chargeCents),
+        },
+        payment_intent_data: {
+          description: `Pénalité résiliation campagne MoveSpot — ${data.campaignId}`,
+          metadata: {
+            kind: "early_termination_penalty",
+            user_id: userId,
+            userId,
+            campaign_id: data.campaignId,
+            penalty_cents: String(chargeCents),
+          },
+        },
+      } as never);
+
+      // Persist checkout session id on campaign so webhook can correlate
+      await supabase
+        .from("campaign_requests")
+        .update({ penalty_stripe_payment_intent_id: session.payment_intent as string | null })
+        .eq("id", data.campaignId);
+
+      return { url: session.url ?? "", id: session.id };
+    } catch (error) {
+      captureServerException(error, { category: "payment", userId });
+      return { error: getStripeErrorMessage(error) };
+    }
+  });
+
+// ================== ADVERTISER — Server-side cancellation guard ==================
+const CancelCampaignInput = z.object({
+  campaignId: z.string().uuid(),
+  reason: z.string().max(1000).optional(),
+});
+
+type CancelCampaignResult =
+  | { ok: true; penaltyCents: number; requiresPayment: boolean }
+  | { error: string };
+
+export const cancelCampaignServer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: z.infer<typeof CancelCampaignInput>) => CancelCampaignInput.parse(d))
+  .handler(async ({ data, context }): Promise<CancelCampaignResult> => {
+    const { userId, supabase } = context;
+
+    const { data: campaign, error: fetchErr } = await supabase
+      .from("campaign_requests")
+      .select(
+        "id, start_date, spot_price, installer_total_cost_cents, status, penalty_payment_status",
+      )
+      .eq("id", data.campaignId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (fetchErr || !campaign) return { error: "Campagne introuvable." };
+
+    if (["cancelled", "cancellation_pending", "completed"].includes(campaign.status as string)) {
+      return { error: "Cette campagne est déjà résiliée ou terminée." };
+    }
+
+    // Guard engagement period server-side
+    const {
+      computeEarlyTerminationPenaltyCents,
+      computeAmortizationDays,
+    } = await import("@/lib/payments/setup-fee");
+
+    const dailyRateCents = Math.round(((campaign.spot_price as number | null) ?? 0) * 100);
+    const startDate = campaign.start_date ? new Date(campaign.start_date as string) : new Date();
+    const daysElapsed = Math.floor((Date.now() - startDate.getTime()) / 86_400_000);
+    const costs = {
+      installer: campaign.installer_total_cost_cents as number | null,
+      creative: (campaign.creative_ownership as string | null) === "movespot"
+        ? (campaign.creative_cost_cents as number | null)
+        : null,
+    };
+    const amortDays = computeAmortizationDays(costs, dailyRateCents);
+
+    if (isFinite(amortDays) && daysElapsed < amortDays) {
+      return {
+        error: `Résiliation bloquée : période d'engagement contractuelle (${daysElapsed}/${amortDays} jours écoulés). Contactez le support si vous avez besoin d'une dérogation.`,
+      };
+    }
+
+    const penaltyCents = computeEarlyTerminationPenaltyCents(costs, dailyRateCents, daysElapsed);
+
+    const { error: updateErr } = await supabase
+      .from("campaign_requests")
+      .update({
+        status: penaltyCents === 0 ? "cancelled" : "cancellation_pending",
+        cancelled_at: new Date().toISOString(),
+        cancellation_reason: data.reason ?? null,
+        early_termination_penalty_cents: penaltyCents,
+        penalty_payment_status: penaltyCents === 0 ? "none" : "pending",
+      })
+      .eq("id", data.campaignId)
+      .eq("user_id", userId);
+
+    if (updateErr) {
+      captureServerException(updateErr, { category: "payment", userId });
+      return { error: "Erreur lors de la résiliation. Veuillez réessayer." };
+    }
+
+    return { ok: true, penaltyCents, requiresPayment: penaltyCents > 0 };
   });

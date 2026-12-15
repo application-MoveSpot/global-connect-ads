@@ -67,7 +67,7 @@ const NewRateInput = z.object({
 
 export const addCommissionRate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .inputValidator((d: z.infer<typeof NewRateInput>) => NewRateInput.parse(d))
+  .validator((d: z.infer<typeof NewRateInput>) => NewRateInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });

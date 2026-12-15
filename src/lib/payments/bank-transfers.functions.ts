@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 import { assertRateLimit, getRequestIp } from "@/lib/rateLimit.server";
 
 export type BankDetails = {
@@ -25,7 +26,7 @@ const CreateInput = z.object({
 
 export const createBankTransferRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof CreateInput>) => CreateInput.parse(d))
+  .validator((d: z.infer<typeof CreateInput>) => CreateInput.parse(d))
   .handler(async ({ data, context }) => {
     assertRateLimit(`bank-transfer:${getRequestIp()}`, { maxRequests: 10, windowMs: 3_600_000 });
     const { supabase, userId } = context;
@@ -39,6 +40,18 @@ export const createBankTransferRequest = createServerFn({ method: "POST" })
       .gte("created_at", since);
     if ((count ?? 0) >= 5)
       throw new Error("Trop de demandes de virement. Réessayez dans une heure.");
+
+    // Si une campagne est liée, vérifier qu'elle appartient à l'utilisateur.
+    if (data.campaignRequestId) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: ownCampaign } = await supabaseAdmin
+        .from("campaign_requests")
+        .select("id")
+        .eq("id", data.campaignRequestId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!ownCampaign) throw new Error("Campagne introuvable ou accès non autorisé.");
+    }
 
     const reference = `MS-${Date.now().toString(36).toUpperCase()}-${userId.slice(0, 4).toUpperCase()}`;
 
@@ -64,7 +77,7 @@ const ReceiptInput = z.object({
 
 export const attachBankTransferReceipt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ReceiptInput>) => ReceiptInput.parse(d))
+  .validator((d: z.infer<typeof ReceiptInput>) => ReceiptInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (!data.receiptPath.startsWith(`${userId}/`)) throw new Error("Chemin de fichier invalide");
@@ -96,12 +109,8 @@ export const listMyBankTransfers = createServerFn({ method: "GET" })
 
 // ================== ADMIN ==================
 export const listBankTransfersForAdmin = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("bank_transfer_requests")
@@ -131,13 +140,9 @@ const ReviewInput = z.object({
 });
 
 export const reviewBankTransfer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ReviewInput>) => ReviewInput.parse(d))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-    if (!isAdmin) throw new Error("Admin requis");
-
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((d: z.infer<typeof ReviewInput>) => ReviewInput.parse(d))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bank_transfer_requests")

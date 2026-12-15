@@ -7,7 +7,7 @@ const Input = z.object({ campaignRequestId: z.string().uuid() });
 /** Vire le forfait POSE au poseur via Stripe Connect. Admin uniquement. */
 export const transferToPoseInstaller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => Input.parse(d))
+  .validator((d) => Input.parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -22,7 +22,7 @@ export const transferToPoseInstaller = createServerFn({ method: "POST" })
 /** Vire le forfait DÉPOSE au poseur via Stripe Connect. Admin uniquement. */
 export const transferToDeposeInstaller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => Input.parse(d))
+  .validator((d) => Input.parse(d))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

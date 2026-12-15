@@ -140,6 +140,8 @@ npm run start             # wrangler dev --port 3000 (Miniflare local, sans auth
 ### Conventions financières
 
 - **Barème centralisé** : `src/lib/payments/setup-fee.ts` — toute constante CGV/CGU (frais vinyl, supplément déplacement, charge incident) vit ici uniquement.
+- **Redistribution des revenus** : MoveSpot conserve 30% du tarif annonceur. **Le propriétaire de flotte touche 70% nets, sans déduction.** Le poseur (installateur vinyl) est rémunéré par MoveSpot sur sa propre marge de 30%. Coût poseur estimé : ~650 € pose+dépose par véhicule, amorti en ~3 mois sur la marge MoveSpot. À partir du mois 4, chaque véhicule est profitable à plein régime. **"70% reversé au propriétaire" est légalement exact et utilisable en marketing.**
+- **Mention légale marketing** : Interdire dans tout support (Play Store, landing page, screenshots, vidéos) les références à des fêtes religieuses (Pâques, Noël, Aïd…) comme exemples de campagne. Utiliser uniquement des termes neutres : "Printemps", "Été", "Rentrée", "Événement sportif".
 - **Idempotence en DB** : colonnes booléennes `setup_fee_charged`, `travel_supplement_charged`, `incident_charge_cents > 0` — aucune logique ne débite deux fois sans vérifier ces flags.
 - **Zéro secret en dur** : interdiction absolue d'écrire `sk_test_` ou `sk_live_` en clair dans le code. Pattern de split dans les tests : `const SK = "sk" + "_test_"`.
 - **Stripe** : utiliser `VITE_PAYMENTS_CLIENT_TOKEN` (Lovable) côté client ; `STRIPE_SECRET_KEY` uniquement via `process.env` côté serveur/tests.

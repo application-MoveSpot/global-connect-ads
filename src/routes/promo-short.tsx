@@ -13,7 +13,8 @@ import { isAdmin } from "@/lib/admin/isAdmin";
 
 export const Route = createFileRoute("/promo-short")({
   ssr: false,
-  // Film interne : visible en prévisualisation ou par un administrateur connecté, introuvable sinon.
+  // Film interne : réservé aux administrateurs MoveSpot. L'URL preview Lovable
+  // n'est pas considérée comme une zone sécurisée (partageable publiquement).
   beforeLoad: async () => {
     const admin = await isAdmin().catch(() => false);
     if (!admin) throw notFound();

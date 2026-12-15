@@ -25,7 +25,7 @@ export type BriefReengagementResult = {
 
 export const suggestBriefAdjustments = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof BriefReengagementInput>) => BriefReengagementInput.parse(d))
+  .validator((d: z.infer<typeof BriefReengagementInput>) => BriefReengagementInput.parse(d))
   .handler(async ({ data, context }): Promise<BriefReengagementResult> => {
     assertRateLimit(`brief-reengagement:${context.userId}`, { maxRequests: 10, windowMs: 60_000 });
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;

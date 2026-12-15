@@ -80,6 +80,8 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as CCampaignIdRouteImport } from './routes/c.$campaignId'
 import { Route as CommercialIndexRouteImport } from './routes/commercial.index'
 import { Route as CommercialInscriptionRouteImport } from './routes/commercial.inscription'
+import { Route as CreateurIndexRouteImport } from './routes/createur.index'
+import { Route as CreateurInscriptionRouteImport } from './routes/createur.inscription'
 import { Route as DriverIndexRouteImport } from './routes/driver.index'
 import { Route as DriverEcranRouteImport } from './routes/driver.ecran'
 import { Route as DriverEspaceRouteImport } from './routes/driver.espace'
@@ -506,6 +508,16 @@ const CommercialInscriptionRoute = CommercialInscriptionRouteImport.update({
   path: '/commercial/inscription',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateurIndexRoute = CreateurIndexRouteImport.update({
+  id: '/createur/',
+  path: '/createur/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateurInscriptionRoute = CreateurInscriptionRouteImport.update({
+  id: '/createur/inscription',
+  path: '/createur/inscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DriverIndexRoute = DriverIndexRouteImport.update({
   id: '/driver/',
   path: '/driver/',
@@ -911,6 +923,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
+  '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
   '/driver/espace': typeof DriverEspaceRoute
   '/driver/inscription': typeof DriverInscriptionRoute
@@ -934,6 +947,7 @@ export interface FileRoutesByFullPath {
   '/providers/$providerId': typeof ProvidersProviderIdRoute
   '/advertiser/': typeof AdvertiserIndexRoute
   '/commercial/': typeof CommercialIndexRoute
+  '/createur/': typeof CreateurIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/owner/': typeof OwnerIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -1046,6 +1060,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
+  '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
   '/driver/espace': typeof DriverEspaceRoute
   '/driver/inscription': typeof DriverInscriptionRoute
@@ -1069,6 +1084,7 @@ export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/advertiser': typeof AdvertiserIndexRoute
   '/commercial': typeof CommercialIndexRoute
+  '/createur': typeof CreateurIndexRoute
   '/driver': typeof DriverIndexRoute
   '/owner': typeof OwnerIndexRoute
   '/partner': typeof PartnerIndexRoute
@@ -1183,6 +1199,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
+  '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
   '/driver/espace': typeof DriverEspaceRoute
   '/driver/inscription': typeof DriverInscriptionRoute
@@ -1207,6 +1224,7 @@ export interface FileRoutesById {
   '/_public/': typeof PublicIndexRoute
   '/advertiser/': typeof AdvertiserIndexRoute
   '/commercial/': typeof CommercialIndexRoute
+  '/createur/': typeof CreateurIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/owner/': typeof OwnerIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -1322,6 +1340,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/c/$campaignId'
     | '/commercial/inscription'
+    | '/createur/inscription'
     | '/driver/ecran'
     | '/driver/espace'
     | '/driver/inscription'
@@ -1345,6 +1364,7 @@ export interface FileRouteTypes {
     | '/providers/$providerId'
     | '/advertiser/'
     | '/commercial/'
+    | '/createur/'
     | '/driver/'
     | '/owner/'
     | '/partner/'
@@ -1457,6 +1477,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/c/$campaignId'
     | '/commercial/inscription'
+    | '/createur/inscription'
     | '/driver/ecran'
     | '/driver/espace'
     | '/driver/inscription'
@@ -1480,6 +1501,7 @@ export interface FileRouteTypes {
     | '/'
     | '/advertiser'
     | '/commercial'
+    | '/createur'
     | '/driver'
     | '/owner'
     | '/partner'
@@ -1593,6 +1615,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/c/$campaignId'
     | '/commercial/inscription'
+    | '/createur/inscription'
     | '/driver/ecran'
     | '/driver/espace'
     | '/driver/inscription'
@@ -1617,6 +1640,7 @@ export interface FileRouteTypes {
     | '/_public/'
     | '/advertiser/'
     | '/commercial/'
+    | '/createur/'
     | '/driver/'
     | '/owner/'
     | '/partner/'
@@ -1704,6 +1728,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   CCampaignIdRoute: typeof CCampaignIdRoute
   CommercialInscriptionRoute: typeof CommercialInscriptionRoute
+  CreateurInscriptionRoute: typeof CreateurInscriptionRoute
   DriverEcranRoute: typeof DriverEcranRoute
   DriverEspaceRoute: typeof DriverEspaceRoute
   DriverInscriptionRoute: typeof DriverInscriptionRoute
@@ -1727,6 +1752,7 @@ export interface RootRouteChildren {
   ProvidersProviderIdRoute: typeof ProvidersProviderIdRoute
   AdvertiserIndexRoute: typeof AdvertiserIndexRoute
   CommercialIndexRoute: typeof CommercialIndexRoute
+  CreateurIndexRoute: typeof CreateurIndexRoute
   DriverIndexRoute: typeof DriverIndexRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
   PartnerIndexRoute: typeof PartnerIndexRoute
@@ -2264,6 +2290,20 @@ declare module '@tanstack/react-router' {
       path: '/commercial/inscription'
       fullPath: '/commercial/inscription'
       preLoaderRoute: typeof CommercialInscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/createur/': {
+      id: '/createur/'
+      path: '/createur'
+      fullPath: '/createur/'
+      preLoaderRoute: typeof CreateurIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/createur/inscription': {
+      id: '/createur/inscription'
+      path: '/createur/inscription'
+      fullPath: '/createur/inscription'
+      preLoaderRoute: typeof CreateurInscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/driver/': {
@@ -2863,6 +2903,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   CCampaignIdRoute: CCampaignIdRoute,
   CommercialInscriptionRoute: CommercialInscriptionRoute,
+  CreateurInscriptionRoute: CreateurInscriptionRoute,
   DriverEcranRoute: DriverEcranRoute,
   DriverEspaceRoute: DriverEspaceRoute,
   DriverInscriptionRoute: DriverInscriptionRoute,
@@ -2886,6 +2927,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProvidersProviderIdRoute: ProvidersProviderIdRoute,
   AdvertiserIndexRoute: AdvertiserIndexRoute,
   CommercialIndexRoute: CommercialIndexRoute,
+  CreateurIndexRoute: CreateurIndexRoute,
   DriverIndexRoute: DriverIndexRoute,
   OwnerIndexRoute: OwnerIndexRoute,
   PartnerIndexRoute: PartnerIndexRoute,

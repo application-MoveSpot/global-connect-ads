@@ -65,7 +65,7 @@ export type CreativeValidationResult = {
 
 export const validateBriefCreative = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ValidateCreativeInput>) => ValidateCreativeInput.parse(d))
+  .validator((d: z.infer<typeof ValidateCreativeInput>) => ValidateCreativeInput.parse(d))
   .handler(async ({ data, context }): Promise<CreativeValidationResult> => {
     assertRateLimit(`validate-creative:${context.userId}`, { maxRequests: 20, windowMs: 60_000 });
     const prompt = `Tu es expert en création publicitaire pour véhicules en France.
@@ -126,7 +126,7 @@ export type InstallationPhotoResult = {
 
 export const validateInstallationPhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ValidateInstallationInput>) =>
+  .validator((d: z.infer<typeof ValidateInstallationInput>) =>
     ValidateInstallationInput.parse(d),
   )
   .handler(async ({ data, context }): Promise<InstallationPhotoResult> => {
@@ -227,7 +227,7 @@ export type VisualModerationResult = {
 
 export const moderateBriefVisual = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.infer<typeof ModerateVisualInput>) => ModerateVisualInput.parse(d))
+  .validator((d: z.infer<typeof ModerateVisualInput>) => ModerateVisualInput.parse(d))
   .handler(async ({ data, context }): Promise<VisualModerationResult> => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

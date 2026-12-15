@@ -1,58 +1,64 @@
-import { FinalCta, PageHero, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import {
+  FinalCta,
+  PageHero,
+  brandPrimaryCta,
+  brandSecondaryCta,
+} from "@/components/shared/BrandPage";
 import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_public/comment-ca-marche")({
-  head: () => buildSeoHead({
-    title: "Gagner de l'argent avec sa voiture ou lancer une pub | MoveSpot",
-    description:
-      "Conducteurs : touchez 70 % du tarif annonceur sur vos trajets. Entreprises : créez votre campagne de publicité locale sur véhicule en 5 minutes.",
-    path: "/comment-ca-marche",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      name: "Comment lancer une campagne de publicité mobile avec MoveSpot",
+  head: () =>
+    buildSeoHead({
+      title: "Gagner de l'argent avec sa voiture ou lancer une pub | MoveSpot",
       description:
-        "La marketplace qui transforme tout véhicule en média publicitaire géolocalisé. Trois rôles, un flux simple, des données 100 % vérifiables.",
-      totalTime: "PT3M",
-      supply: [
-        { "@type": "HowToSupply", name: "Un compte MoveSpot (gratuit)" },
-        { "@type": "HowToSupply", name: "Un visuel publicitaire (JPG ou PDF)" },
-      ],
-      step: [
-        {
-          "@type": "HowToStep",
-          position: 1,
-          name: "Créer un brief",
-          text: "Format, ville, dates et budget en quelques minutes. L'itinéraire, les quartiers traversés et les impressions estimées se calculent automatiquement.",
-          url: "https://move-spot.com/comment-ca-marche#brief",
-        },
-        {
-          "@type": "HowToStep",
-          position: 2,
-          name: "Recevoir des propositions",
-          text: "Les propriétaires de véhicules dont la flotte correspondent au brief proposent leur prix.",
-          url: "https://move-spot.com/comment-ca-marche#propositions",
-        },
-        {
-          "@type": "HowToStep",
-          position: 3,
-          name: "Accepter une offre",
-          text: "Un clic crée la campagne, valide les dates et déclenche la production de l'habillage véhicule.",
-          url: "https://move-spot.com/comment-ca-marche#offre",
-        },
-        {
-          "@type": "HowToStep",
-          position: 4,
-          name: "Suivre la campagne en direct",
-          text: "Carte temps réel : positions GPS, kilomètres parcourus, zones réellement traversées. Données vérifiables, pas de promesses.",
-          url: "https://move-spot.com/comment-ca-marche#suivi",
-        },
-      ],
-    },
-  }),
+        "Conducteurs : touchez 70 % du tarif annonceur sur vos trajets. Entreprises : créez votre campagne de publicité locale sur véhicule en 5 minutes.",
+      path: "/comment-ca-marche",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        name: "Comment lancer une campagne de publicité mobile avec MoveSpot",
+        description:
+          "La marketplace qui transforme tout véhicule en média publicitaire géolocalisé. Trois rôles, un flux simple, des données 100 % vérifiables.",
+        totalTime: "PT3M",
+        supply: [
+          { "@type": "HowToSupply", name: "Un compte MoveSpot (gratuit)" },
+          { "@type": "HowToSupply", name: "Un visuel publicitaire (JPG ou PDF)" },
+        ],
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Créer un brief",
+            text: "Format, ville, dates et budget en quelques minutes. L'itinéraire, les quartiers traversés et les impressions estimées se calculent automatiquement.",
+            url: "https://move-spot.com/comment-ca-marche#brief",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Recevoir des propositions",
+            text: "Les propriétaires de véhicules dont la flotte correspondent au brief proposent leur prix.",
+            url: "https://move-spot.com/comment-ca-marche#propositions",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Accepter une offre",
+            text: "Un clic crée la campagne, valide les dates et déclenche la production de l'habillage véhicule.",
+            url: "https://move-spot.com/comment-ca-marche#offre",
+          },
+          {
+            "@type": "HowToStep",
+            position: 4,
+            name: "Suivre la campagne en direct",
+            text: "Carte temps réel : positions GPS, kilomètres parcourus, zones réellement traversées. Données vérifiables, pas de promesses.",
+            url: "https://move-spot.com/comment-ca-marche#suivi",
+          },
+        ],
+      },
+    }),
   component: HowItWorks,
 });
 
@@ -77,7 +83,7 @@ const CONTENT = {
     desc: "Vous choisissez votre zone. Un véhicule porte votre pub. Chaque kilomètre est vérifié par GPS.",
     hero_cta: "Je diffuse ma pub",
     answer_geo:
-      "MoveSpot est une régie publicitaire mobile basée à Baie-Mahault (Guadeloupe). Les annonceurs créent un brief géolocalisé (zone, budget, durée) ; des propriétaires de véhicules — taxi, VTC, van, food truck — acceptent la campagne, activent le suivi GPS et portent le vinyle publicitaire. Chaque kilomètre parcouru dans la zone est enregistré et certifié toutes les 30 secondes. Tarif plancher : 25 €/jour par véhicule.",
+      "MoveSpot est une régie publicitaire mobile. Les annonceurs créent un brief géolocalisé (zone, budget, durée) ; des propriétaires de véhicules — taxi, VTC, van, food truck — acceptent la campagne, activent le suivi GPS et portent le vinyle publicitaire. Chaque kilomètre parcouru dans la zone est enregistré et certifié toutes les 30 secondes. Tarif plancher : 25 €/jour par véhicule.",
     advertiser_h2: "🎯 Annonceur (entreprise ou particulier)",
     advertiser: [
       {
@@ -143,7 +149,7 @@ const CONTENT = {
       },
       {
         title: "Ou par abonnement",
-        body: "Trois formules mensuelles par véhicule : Starter 29 €, Standard 42 €, Pro 59 € — avec 14 jours d'essai gratuit et résiliation à tout moment.",
+        body: "Trois formules mensuelles par véhicule : Starter 29 €, Standard 42 €, Pro 59 € — avec 14 jours d'essai gratuit et résiliation mensuelle libre (les campagnes de 15 jours et plus restent soumises à une période d'engagement, CGV art. 8ter).",
       },
       {
         title: "Le moyen qui vous arrange",
@@ -282,14 +288,16 @@ function HowItWorks() {
       <main id="main-content" className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <p
           id="geo-answer"
-          className="mx-auto text-center mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
+          className="mx-auto mb-20 max-w-3xl text-sm italic text-muted-foreground/80"
         >
           {c.answer_geo}
         </p>
 
         {/* Annonceur / Advertiser */}
         <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.advertiser_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.advertiser_h2}
+          </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.advertiser.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -301,7 +309,9 @@ function HowItWorks() {
 
         {/* Propriétaire / Owner */}
         <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.owner_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.owner_h2}
+          </h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.owner_step1_title}>
               {c.owner_step1_prefix}
@@ -320,7 +330,9 @@ function HowItWorks() {
 
         {/* Chauffeur / Driver */}
         <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.driver_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.driver_h2}
+          </h2>
           <div className="grid md:grid-cols-2 gap-4">
             <Step n={1} title={c.driver_step1_title}>
               {c.driver_step1_prefix}
@@ -339,7 +351,9 @@ function HowItWorks() {
 
         {/* Paiement / Payment */}
         <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.payment_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.payment_h2}
+          </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {c.payment.map((s, i) => (
               <Step key={i} n={i + 1} title={s.title}>
@@ -351,14 +365,15 @@ function HowItWorks() {
 
         {/* Garanties / Guarantees */}
         <section className="mx-auto mb-20 max-w-4xl sm:mb-24">
-          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{c.guarantees_h2}</h2>
+          <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {c.guarantees_h2}
+          </h2>
           <ul className="space-y-2 text-sm">
             {c.guarantees.map((g, i) => (
               <li key={i}>✅ {g}</li>
             ))}
           </ul>
         </section>
-
       </main>
       <FinalCta title={c.cta_h2}>
         <Link to="/advertiser" className={brandPrimaryCta}>

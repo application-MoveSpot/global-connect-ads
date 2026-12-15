@@ -1,4 +1,10 @@
-import { FinalCta, PageHero, StatBand, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import {
+  FinalCta,
+  PageHero,
+  StatBand,
+  brandPrimaryCta,
+  brandSecondaryCta,
+} from "@/components/shared/BrandPage";
 import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useId } from "react";
@@ -161,7 +167,9 @@ function RevenueSimulator() {
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.sim.badge")}
           </span>
-          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">{t("partner.sim.title")}</h2>
+          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+            {t("partner.sim.title")}
+          </h2>
           <p className="text-muted-foreground mt-2 text-sm">
             {t("partner.sim.subtitle_pre")}
             <strong>70 % du budget campagne</strong>
@@ -370,17 +378,24 @@ function DevenirPartenaire() {
       <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-6 sm:pt-28">
         <p
           id="geo-answer"
-          className="mx-auto max-w-3xl text-center text-sm italic text-muted-foreground/80"
+          className="mx-auto max-w-3xl text-sm italic text-muted-foreground/80"
         >
           Pour devenir propriétaire partenaire MoveSpot : inscription gratuite, ajout d&apos;un ou
           plusieurs véhicules (4 photos requises), validation administrative sous 48 heures. Les
           propriétaires perçoivent 70 % du tarif journalier annonceur, soit un minimum garanti de
-          17,50 €/jour actif. Essai 14 jours sans engagement, aucun abonnement.
+          17,50 €/jour actif. Essai 14 jours sans engagement pour le propriétaire, aucun abonnement
+          mensuel.
         </p>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20" aria-labelledby="profil-title">
-        <h2 id="profil-title" className="mb-10 text-center font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+      <section
+        className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-20"
+        aria-labelledby="profil-title"
+      >
+        <h2
+          id="profil-title"
+          className="mb-10 text-center font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+        >
           {t("partner.profile_title")}
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
@@ -422,7 +437,10 @@ function DevenirPartenaire() {
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <div className="grid gap-5 md:grid-cols-3">
           {(["01", "02", "03"] as const).map((n, i) => (
-            <div key={n} className="rounded-3xl border border-border bg-card p-7 text-center transition-colors hover:border-primary/40 sm:p-8">
+            <div
+              key={n}
+              className="rounded-3xl border border-border bg-card p-7 transition-colors hover:border-primary/40 sm:p-8"
+            >
               <div className="text-xs font-mono text-primary mb-2">{n}</div>
               <h3 className="font-display text-xl font-bold mb-2">
                 {t(`partner.steps.s${i + 1}_title`)}
@@ -434,7 +452,9 @@ function DevenirPartenaire() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28">
-        <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("partner.vehicles_title")}</h2>
+        <h2 className="text-center mb-8 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {t("partner.vehicles_title")}
+        </h2>
         <div className="flex flex-wrap justify-center gap-3">
           {(["foodtruck", "van", "taxi", "scooter", "voiture", "flotte"] as const).map((k) => (
             <span
@@ -485,12 +505,18 @@ function DevenirPartenaire() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28" aria-labelledby="faq-title">
+      <section
+        className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 sm:pb-28"
+        aria-labelledby="faq-title"
+      >
         <div className="mb-10 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium mb-4">
             {t("partner.faq_badge")}
           </span>
-          <h2 id="faq-title" className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          <h2
+            id="faq-title"
+            className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+          >
             {t("partner.faq_title")}
           </h2>
         </div>

@@ -30,7 +30,7 @@ const MAX_REDIRECTS = 3;
 export const verifyWebsite = createServerFn({ method: "POST" })
   // Utilisé pendant l'inscription prestataire, une fois le compte créé.
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { url: string }) => z.object({ url: z.string().min(4).max(300) }).parse(d))
+  .validator((d: { url: string }) => z.object({ url: z.string().min(4).max(300) }).parse(d))
   .handler(async ({ data, context }): Promise<VerifyResult> => {
     assertRateLimit(`verify-website:${getRequestIp()}`, { maxRequests: 5, windowMs: 60_000 });
     // Réservé aux prestataires enregistrés uniquement.

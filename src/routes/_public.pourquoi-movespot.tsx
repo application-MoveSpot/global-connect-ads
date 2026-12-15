@@ -1,16 +1,22 @@
-import { FinalCta, PageHero, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import {
+  FinalCta,
+  PageHero,
+  brandPrimaryCta,
+  brandSecondaryCta,
+} from "@/components/shared/BrandPage";
 import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildSeoHead } from "@/components/SEO";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_public/pourquoi-movespot")({
-  head: () => buildSeoHead({
-    title: "Publicité sur voiture vs panneau fixe : tarifs et ROI | MoveSpot",
-    description:
-      "Découvrez pourquoi la publicité mobile sur véhicule offre jusqu'à 5x plus de visibilité locale qu'un panneau classique, avec suivi GPS certifié.",
-    path: "/pourquoi-movespot",
-  }),
+  head: () =>
+    buildSeoHead({
+      title: "Publicité sur voiture vs panneau fixe : tarifs et ROI | MoveSpot",
+      description:
+        "Découvrez pourquoi la publicité mobile sur véhicule offre jusqu'à 5x plus de visibilité locale qu'un panneau classique, avec suivi GPS certifié.",
+      path: "/pourquoi-movespot",
+    }),
   component: PourquoiMovespot,
 });
 
@@ -19,7 +25,7 @@ const AVANTAGES = {
     {
       icon: "⚡",
       titre: "Lancement en 5 minutes",
-      desc: "Créez votre brief, choisissez vos zones et votre budget. Un véhicule partenaire est assigné immédiatement, pas besoin d'attendre un devis ou un responsable commercial.",
+      desc: "Créez votre brief, choisissez vos zones et votre budget. Les véhicules partenaires disponibles dans votre zone reçoivent votre demande automatiquement, sans devis ni responsable commercial.",
       vs: "Les agences traditionnelles demandent 3 à 6 semaines entre la demande et le lancement effectif.",
     },
     {
@@ -167,7 +173,7 @@ const CONTENT = {
     comparatif_headers: ["MoveSpot", "Agence trad.", "Billboard", "Wrapify (US)"],
     cta_h2: "La ville vous attend.",
     cta_desc:
-      "Votre compte est gratuit. Votre première campagne se prépare en 5 minutes.",
+      "Votre compte est gratuit. Votre première campagne se prépare en 5 minutes. Forfait activation 150 € HT pour les campagnes de 15 jours et plus.",
     cta_final_primary: "Je diffuse ma pub",
     cta_final_secondary: "Je deviens diffuseur",
     footer_rights: "Tous droits réservés.",
@@ -191,8 +197,7 @@ const CONTENT = {
     comparatif_h2: "MoveSpot vs the competition",
     comparatif_headers: ["MoveSpot", "Trad. agency", "Billboard", "Wrapify (US)"],
     cta_h2: "The city is waiting for you.",
-    cta_desc:
-      "Your account is free. Your first campaign takes 5 minutes to prepare.",
+    cta_desc: "Your account is free. Your first campaign takes 5 minutes to prepare.",
     cta_final_primary: "Run my ad",
     cta_final_secondary: "Become a carrier",
     footer_rights: "All rights reserved.",
@@ -221,7 +226,10 @@ function PourquoiMovespot() {
       <section className="border-b border-border bg-card/40">
         <dl className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
           {c.stats.map((s) => (
-            <div key={s.l} className="border-border px-4 py-10 text-center odd:border-r md:border-r md:last:border-r-0 sm:py-14">
+            <div
+              key={s.l}
+              className="border-border px-4 py-10 text-center odd:border-r md:border-r md:last:border-r-0 sm:py-14"
+            >
               <dt className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">
                 {s.v}
               </dt>
@@ -236,7 +244,9 @@ function PourquoiMovespot() {
         <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           {c.avantages_label}
         </div>
-        <h2 className="text-center mb-12 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.avantages_h2}</h2>
+        <h2 className="text-center mb-12 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {c.avantages_h2}
+        </h2>
         <div className="grid md:grid-cols-2 gap-6">
           {avantages.map((a) => (
             <div
@@ -260,7 +270,9 @@ function PourquoiMovespot() {
         <div className="text-center text-xs uppercase tracking-widest text-primary mb-2">
           {c.comparatif_label}
         </div>
-        <h2 className="text-center mb-10 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{c.comparatif_h2}</h2>
+        <h2 className="text-center mb-10 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {c.comparatif_h2}
+        </h2>
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-sm border-collapse">
             <thead>
