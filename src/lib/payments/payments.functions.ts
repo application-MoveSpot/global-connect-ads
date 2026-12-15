@@ -32,7 +32,8 @@ export const createWalletTopupCheckout = createServerFn({ method: "POST" })
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
 
-    // Recharge réservée aux annonceurs enregistrés.
+    // Restreindre le rechargement portefeuille aux annonceurs enregistrés.
+    // Un propriétaire, chauffeur, partenaire ou prestataire n'a pas de portefeuille annonceur.
     const { data: advProfile } = await supabase
       .from("advertiser_profiles")
       .select("user_id")
