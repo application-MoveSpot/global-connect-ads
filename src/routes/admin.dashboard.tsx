@@ -2923,6 +2923,9 @@ function ReferralTab({
                   {t("admin.dashboard.referral_col_date")}
                 </th>
                 <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                  {t("admin.dashboard.referral_col_reward")}
+                </th>
+                <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider text-muted-foreground">
                   {t("admin.dashboard.referral_col_actions")}
                 </th>
               </tr>
@@ -2953,6 +2956,13 @@ function ReferralTab({
                         {new Date(row.credited_at).toLocaleDateString(i18n.language)}
                       </div>
                     ) : null}
+                  </td>
+                  <td className="px-4 py-3 text-sm font-medium tabular-nums">
+                    {(row.reward_cents / 100).toLocaleString(i18n.language, {
+                      style: "currency",
+                      currency: "EUR",
+                      maximumFractionDigits: 0,
+                    })}
                   </td>
                   <td className="px-4 py-3">
                     {row.status === "pending" && row.referee_user_id ? (
