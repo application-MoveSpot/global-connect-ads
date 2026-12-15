@@ -36,8 +36,9 @@ export const createCampaignRequest = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Verify this user has an advertiser profile
-    const { data: profile, error: profileErr } = await supabase
+    // Verify this user has an advertiser profile — use supabaseAdmin to bypass RLS
+    // and guarantee the check cannot be circumvented by a crafted Supabase session.
+    const { data: profile, error: profileErr } = await supabaseAdmin
       .from("advertiser_profiles")
       .select("user_id, full_name, company")
       .eq("user_id", context.userId)

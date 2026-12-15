@@ -110,7 +110,9 @@ Règles JSON strictes :
 export const sendLeadChatMessage = createServerFn({ method: "POST" })
   .validator((d: z.infer<typeof LeadChatInput>) => LeadChatInput.parse(d))
   .handler(async ({ data }): Promise<LeadChatResult> => {
-    assertRateLimit(`lead-chat:${getRequestIp()}`, { maxRequests: 15, windowMs: 2 * 60_000 });
+    const _ip = getRequestIp();
+    assertRateLimit(`lead-chat:min:${_ip}`, { maxRequests: 15, windowMs: 2 * 60_000 });
+    assertRateLimit(`lead-chat:day:${_ip}`, { maxRequests: 40, windowMs: 24 * 3_600_000 });
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY manquant");
 

@@ -179,8 +179,10 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const reportId = (report as unknown as { id: string }).id;
 
-    // Auto-pause campaign si vinyle
-    if (isVinyl && data.campaignRequestId) {
+    // Auto-pause campaign si vinyle — uniquement le propriétaire peut déclencher la pause.
+    // Un chauffeur peut signaler un incident mais ne doit pas pouvoir suspendre une
+    // campagne d'annonceur tiers de sa propre initiative.
+    if (isVinyl && data.campaignRequestId && ownedByUser) {
       try {
         await supabaseAdmin
           .from("campaign_requests" as never)

@@ -537,10 +537,15 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
 
     const { data: campaign } = await supabaseAdmin
       .from("campaign_requests")
-      .select("id, vehicle_id, installation_photos")
+      .select("id, vehicle_id, installation_photos, installation_status")
       .eq("id", data.campaignRequestId)
       .maybeSingle();
     if (!campaign?.vehicle_id) throw new Error("Campagne ou véhicule introuvable");
+
+    // Empêche la réouverture d'une pose déjà validée par un admin.
+    if ((campaign as unknown as { installation_status?: string | null }).installation_status === "approved") {
+      throw new Error("Cette pose est déjà validée et ne peut plus être modifiée.");
+    }
 
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
