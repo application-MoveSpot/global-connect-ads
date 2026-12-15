@@ -31,8 +31,17 @@ export const verifyWebsite = createServerFn({ method: "POST" })
   // Utilisé pendant l'inscription prestataire, une fois le compte créé.
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { url: string }) => z.object({ url: z.string().min(4).max(300) }).parse(d))
-  .handler(async ({ data }): Promise<VerifyResult> => {
+  .handler(async ({ data, context }): Promise<VerifyResult> => {
     assertRateLimit(`verify-website:${getRequestIp()}`, { maxRequests: 5, windowMs: 60_000 });
+    // Réservé aux prestataires enregistrés uniquement.
+    const { data: provider } = await context.supabase
+      .from("provider_profiles")
+      .select("id")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (!provider) {
+      return { ok: false, error: "Accès réservé aux prestataires enregistrés." };
+    }
     let rawUrl: URL;
     try {
       rawUrl = new URL(data.url.trim());
