@@ -12,7 +12,7 @@ const PhotoSchema = z.string().max(3_000_000);
 // ─── Admin : déclenche une demande de photo de contrôle ──────────────────────
 export const scheduleControlPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -93,7 +93,7 @@ export const scheduleControlPhoto = createServerFn({ method: "POST" })
 // ─── Chauffeur : récupère la demande en attente (s'il y en a une) ────────────
 export const getDriverControlPhotoRequest = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ vehicleId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ vehicleId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
@@ -124,7 +124,7 @@ export const getDriverControlPhotoRequest = createServerFn({ method: "GET" })
 // ─── Chauffeur : soumet la photo de réponse ──────────────────────────────────
 export const submitControlPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         requestId: z.string().uuid(),
@@ -215,7 +215,7 @@ export const submitControlPhoto = createServerFn({ method: "POST" })
 // ─── Admin : valider / rejeter une photo de contrôle ────────────────────────
 export const adminReviewControlPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         requestId: z.string().uuid(),
@@ -294,7 +294,7 @@ export const adminListControlPhotoRequests = createServerFn({ method: "GET" })
 // ─── Annonceur : consulte les contrôles de ses campagnes ─────────────────────
 export const getAdvertiserControlPhotos = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
@@ -321,7 +321,7 @@ export const getAdvertiserControlPhotos = createServerFn({ method: "GET" })
 // ─── Génère une URL signée pour la photo d'un contrôle (admin / annonceur) ──
 export const getControlPhotoUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ requestId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ requestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;
@@ -412,7 +412,7 @@ export async function recomputeTrustScore(supabaseAdmin: any, driverId: string) 
 // ─── Lecture du score (annonceur / admin) ────────────────────────────────────
 export const getDriverTrustScore = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ driverId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ driverId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = context.supabase as any;

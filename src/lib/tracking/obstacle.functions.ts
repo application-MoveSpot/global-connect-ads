@@ -41,7 +41,7 @@ const ReportSchema = z.object({
 });
 
 export const reportObstacleWithToken = createServerFn({ method: "POST" })
-  .validator((input) => ReportSchema.parse(input))
+  .inputValidator((input: unknown) => ReportSchema.parse(input))
   .handler(async ({ data }) => {
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
@@ -196,7 +196,7 @@ export const adminListObstacleReports = createServerFn({ method: "GET" })
 
 export const adminValidateObstacleReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         reportId: z.string().uuid(),
@@ -236,7 +236,7 @@ export const adminValidateObstacleReport = createServerFn({ method: "POST" })
 // Génère des URLs signées pour les photos d'un signalement
 export const adminGetObstaclePhotoUrls = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ reportId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ reportId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: adminRow } = await supabase.rpc("has_role", {

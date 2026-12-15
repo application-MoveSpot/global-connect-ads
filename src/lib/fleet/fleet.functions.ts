@@ -39,7 +39,7 @@ const DriverInput = z.object({
 
 export const createDriver = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => DriverInput.parse(input))
+  .inputValidator((input: unknown) => DriverInput.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const ownerId = await getOwnerId(supabase, userId);
@@ -61,7 +61,7 @@ export const createDriver = createServerFn({ method: "POST" })
 
 export const updateDriver = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => DriverInput.partial().extend({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => DriverInput.partial().extend({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { id, ...patch } = data;
@@ -72,7 +72,7 @@ export const updateDriver = createServerFn({ method: "POST" })
 
 export const deleteDriver = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const ownerId = await getOwnerId(supabase, userId);
@@ -101,7 +101,7 @@ export const deleteDriver = createServerFn({ method: "POST" })
 
 export const assignDriverToVehicle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         vehicleId: z.string().uuid(),

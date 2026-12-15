@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const createCommercialProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         fullName: z.string().min(2).max(100),
@@ -63,7 +63,7 @@ export const createCommercialProfile = createServerFn({ method: "POST" })
 
 export const getCommercialDashboard = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({}).parse(input ?? {}))
+  .inputValidator((input: unknown) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
 
@@ -119,7 +119,7 @@ export const getCommercialDashboard = createServerFn({ method: "POST" })
 // Public: called before the user is authenticated, so no auth middleware.
 
 export const resolveReferralCode = createServerFn({ method: "POST" })
-  .validator((input) => z.object({ code: z.string().min(1).max(20) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ code: z.string().min(1).max(20) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -138,7 +138,7 @@ export const resolveReferralCode = createServerFn({ method: "POST" })
 
 export const listCommercialsForAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({}).parse(input ?? {}))
+  .inputValidator((input: unknown) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role" as never, {
@@ -162,7 +162,7 @@ export const listCommercialsForAdmin = createServerFn({ method: "POST" })
 
 export const updateCommercialLegalInfo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         siret: z.string().max(14).optional().nullable(),
@@ -193,7 +193,7 @@ export const updateCommercialLegalInfo = createServerFn({ method: "POST" })
 
 export const getCommercialMonthlyStatement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z.object({ year: z.number().int().min(2024).max(2099), month: z.number().int().min(1).max(12) }).parse(input),
   )
   .handler(async ({ data, context }) => {

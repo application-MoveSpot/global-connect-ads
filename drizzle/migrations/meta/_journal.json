@@ -295,6 +295,13 @@
       "when": 1796580320968,
       "tag": "0041_protect_driver_account_binding",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797358100945,
+      "tag": "0042_enforce_beta_whitelist_admin_mfa",
+      "breakpoints": true
     }
   ]
 }

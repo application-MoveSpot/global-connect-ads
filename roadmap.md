@@ -1,3 +1,7 @@
+- [x] Relancer les vérifications et contrôler les PR #645–#650 ; cinq alertes retirées après vérification du rôle administrateur, de la MFA et du lien campagne-déposant.
+- [x] Protéger les écritures directes de la liste bêta et revérifier les campagnes avant crédit/règlement des virements ; 14 tests réussis, compilation OK et redirection visiteur vers la connexion admin vérifiée.
+- [ ] Exclure les deux accès GPS par QR signés et les trois alertes visant des fonctions/déclencheurs absents de Lovable Cloud : attend la validation des exclusions critiques.
+- [ ] Publier après traitement des exclusions : d'autres alertes critiques hors de la liste demandée restent actives, sans contournement.
 - [x] Généraliser la bande blanche et le logo officiel complet à toutes les pages, connexion incluse, sans doubler les en-têtes ; affichage vérifié sur 10 pages et 2 vues téléphone.
 - [x] Aligner le film Poseurs sur les quatre angles PR #537 et le sous-titre demandé : affichage ordinateur/téléphone et téléchargement MP4 H.264 1080×1920, 30 fps, 35 s vérifiés ; 7 tests réussis, aucun lien public. Accès aperçu/admin conservé ; enregistrement natif avec repli MP4 préparé si le navigateur ne peut pas relire H.264. Sans publication ni vérification de session admin en production.
 - [x] Corriger les erreurs restantes de compilation : cache des résumés créé avec lecture limitée au propriétaire et typage des ajustements de dates ; compilation OK et tests existants réussis.
@@ -39,7 +43,7 @@
 
 - [x] Corriger les vingt erreurs PromiseLike des fonctions existantes sans modifier les règles métier ; compilation automatique OK et trois tests ciblés réussis.
 - [x] Traiter les 52 alertes du scanner : 30 corrigées, 22 ignorées comme choix assumés ; aucune alerte active.
-- [ ] Publier la plateforme : plus aucune alerte bloquante ; à lancer par l’utilisateur (demande explicite de ne pas publier).
+- [ ] Publication demandée le 15 décembre : attend la résolution des alertes critiques encore actives et la validation des exclusions.
 - [x] Harmoniser Tarifs, Comment ça marche, Pourquoi MoveSpot, Devenir partenaire, Commencer, Campagnes, sections Temps réel/Véhicules, formulaires et tableaux de bord avec le style de l'accueil ; pages publiques et formulaires vérifiés sur ordinateur et téléphone (titres à gauche, aucun débordement). Tableaux de bord connectés non vérifiés visuellement (aucun compte de test).
 - [x] Centrer les introductions publiques et leurs CTA, conserver les grilles : 37 pages contrôlées sur ordinateur/téléphone et titres de section vérifiés sur 8 pages ; formulaires et tableaux conservés. Débordements existants des tableaux Cookies/Confidentialité/Prévisionnel hors périmètre ; sans publication.
 - [x] Sécuriser les recharges CinetPay : seuls 500, 1 000, 2 000, 5 000, 10 000 et 20 000 XOF sont autorisés côté serveur ; tout autre montant est rejeté HTTP 400 avant accès aux transactions et appel CinetPay. Deux tests ciblés réussis (six montants acceptés, quinze valeurs invalides refusées), compilation OK ; aucune transaction réelle ni publication.

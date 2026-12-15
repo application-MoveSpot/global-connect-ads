@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // ── Owner: generate a signed QR token for one of their vehicles ───────────────
 export const generateVehicleQrToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         vehicleId: z.string().uuid(),
@@ -68,7 +68,7 @@ export const generateVehicleQrToken = createServerFn({ method: "POST" })
 
 // ── Public: verify a scanned token, return minimal vehicle info ───────────────
 export const verifyDriverToken = createServerFn({ method: "POST" })
-  .validator((input) => z.object({ token: z.string().min(10).max(2000) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ token: z.string().min(10).max(2000) }).parse(input))
   .handler(async ({ data }) => {
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
@@ -116,7 +116,7 @@ export const verifyDriverToken = createServerFn({ method: "POST" })
 
 // ── Public: get active campaign creative files for a LED screen vehicle ──────
 export const getVehicleActiveCampaignVideo = createServerFn({ method: "POST" })
-  .validator((input) => z.object({ token: z.string().min(10).max(2000) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ token: z.string().min(10).max(2000) }).parse(input))
   .handler(async ({ data }) => {
     const { verifyQrToken } = await import("@/lib/qr/qr-sign.server");
     const payload = await verifyQrToken(data.token);
@@ -171,7 +171,7 @@ export const getVehicleActiveCampaignVideo = createServerFn({ method: "POST" })
 
 // ── Public: push a position using a signed driver token (no Supabase auth) ────
 export const pushPositionWithToken = createServerFn({ method: "POST" })
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         token: z.string().min(10).max(2000),
@@ -221,7 +221,7 @@ export const pushPositionWithToken = createServerFn({ method: "POST" })
 
 // ── Public: push a batch of positions with a signed driver token ──────────────
 export const pushPositionBatchWithToken = createServerFn({ method: "POST" })
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         token: z.string().min(10).max(2000),

@@ -115,7 +115,7 @@ export const listCompletedInstallationJobs = createServerFn({ method: "GET" })
 /** Réclame une mission pour ce poseur. Empêche qu'un autre poseur la prenne. */
 export const claimInstallationJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     // Only certified installers may claim jobs
     const { data: payee } = await context.supabase
@@ -170,7 +170,7 @@ export const claimInstallationJob = createServerFn({ method: "POST" })
 /** Libère une mission (si pas encore soumise). */
 export const unclaimInstallationJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -229,7 +229,7 @@ export const getInstallationPhotosForAdvertiser = createServerFn({ method: "GET"
 /** Signale qu'une pose n'a pas pu être réalisée (motif + photos optionnelles). */
 export const reportInstallationImpossible = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -341,7 +341,7 @@ export const listDeposeJobs = createServerFn({ method: "GET" })
 /** Réclame une mission de dépose. */
 export const claimDeposeJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: payee } = await context.supabase
       .from("payee_profiles")
@@ -398,7 +398,7 @@ export const claimDeposeJob = createServerFn({ method: "POST" })
 /** Libère une mission de dépose non encore soumise. */
 export const unclaimDeposeJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: job } = await supabaseAdmin
@@ -425,7 +425,7 @@ export const unclaimDeposeJob = createServerFn({ method: "POST" })
 /** Soumet les 4 photos de dépose (retrait de la publicité). */
 export const submitDeposePhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -521,7 +521,7 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
 /** Seul un poseur certifié MoveSpot (ou un admin) transmet les 4 vues après pose. */
 export const submitInstallationPhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),

@@ -24,7 +24,7 @@ type BatchInput = z.infer<typeof BatchSchema>;
 
 export const pushProviderPositionBatch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input): BatchInput => BatchSchema.parse(input))
+  .inputValidator((input: unknown): BatchInput => BatchSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
 

@@ -6,7 +6,7 @@ import { getOwnerProfileId } from "@/lib/fleet/owner-profile";
 /** Owner accepts or rejects a campaign request. Updates the DB and notifies the advertiser. */
 export const respondToCampaignRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         campaignId: z.string().uuid(),
@@ -89,7 +89,7 @@ export const respondToCampaignRequest = createServerFn({ method: "POST" })
 
 export const notifyBriefCreated = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ briefId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ briefId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -130,7 +130,7 @@ export const notifyBriefCreated = createServerFn({ method: "POST" })
 
 export const notifyCampaignSubmitted = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ campaignId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ campaignId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: campaign } = await supabaseAdmin

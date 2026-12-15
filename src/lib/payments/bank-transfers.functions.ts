@@ -44,13 +44,9 @@ export const createBankTransferRequest = createServerFn({ method: "POST" })
     // Si une campagne est liée, vérifier qu'elle appartient à l'utilisateur.
     if (data.campaignRequestId) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: ownCampaign } = await supabaseAdmin
-        .from("campaign_requests")
-        .select("id")
-        .eq("id", data.campaignRequestId)
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (!ownCampaign) throw new Error("Campagne introuvable ou accès non autorisé.");
+      const { assertBankTransferCampaignOwner } =
+        await import("./bank-transfer-ownership.server");
+      await assertBankTransferCampaignOwner(supabaseAdmin, data.campaignRequestId, userId);
     }
 
     const reference = `MS-${Date.now().toString(36).toUpperCase()}-${userId.slice(0, 4).toUpperCase()}`;
@@ -156,6 +152,17 @@ export const reviewBankTransfer = createServerFn({ method: "POST" })
     let campaignError: string | null = null;
 
     if (data.approve) {
+      // A stored link can come from a direct INSERT, bypassing the creation action.
+      // Bind it to the depositor, not the reviewing administrator, before any payment.
+      if (row.campaign_request_id) {
+        const { assertBankTransferCampaignOwner } =
+          await import("./bank-transfer-ownership.server");
+        await assertBankTransferCampaignOwner(
+          supabaseAdmin,
+          row.campaign_request_id,
+          row.user_id,
+        );
+      }
       const { error: rpcError } = await supabaseAdmin.rpc("apply_wallet_transaction", {
         p_user_id: row.user_id,
         p_kind: "topup",

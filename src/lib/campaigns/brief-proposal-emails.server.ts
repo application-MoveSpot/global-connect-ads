@@ -10,7 +10,7 @@ const BASE_URL = "https://move-spot.com";
  */
 export const sendBriefProposalReceivedEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         briefId: z.string().uuid(),
@@ -116,7 +116,7 @@ export const sendBriefProposalReceivedEmail = createServerFn({ method: "POST" })
  */
 export const rejectBriefProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .inputValidator((input: unknown) =>
     z
       .object({
         proposalId: z.string().uuid(),

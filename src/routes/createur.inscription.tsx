@@ -84,7 +84,7 @@ function CreateurInscription() {
         ? data.coverage_areas.split(",").map(a => a.trim()).filter(Boolean)
         : [];
 
-      const { error } = await supabase.from("createur_profiles").insert({
+      const { error } = await supabase.from("createur_profiles" as never).insert({
         user_id:            user.id,
         full_name:          data.full_name,
         email:              data.email,
@@ -102,7 +102,7 @@ function CreateurInscription() {
         marketing_consent_at: data.marketing_consent ? new Date().toISOString() : null,
         terms_accepted_at:  new Date().toISOString(),
         status:             "pending",
-      });
+      } as never);
 
       if (error) throw error;
 
