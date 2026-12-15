@@ -2238,7 +2238,7 @@ function AdminDashboard() {
         ) : null}
 
         {tab === "referral" ? (
-          referralQuery.isLoading ? (
+          (referralQuery.isLoading || !referralQuery.data) ? (
             <Skeleton />
           ) : referralQuery.isError ? (
             (() => {
