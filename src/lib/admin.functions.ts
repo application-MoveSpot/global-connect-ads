@@ -1162,6 +1162,7 @@ export interface AdminReferralRow {
   referrer_code: string;
   referee_name: string;
   referee_user_id: string | null;
+  reward_cents: number;
 }
 
 export const adminListReferrals = createServerFn({ method: "GET" })
@@ -1178,7 +1179,7 @@ export const adminListReferrals = createServerFn({ method: "GET" })
       .from("advertiser_referral_rewards")
       .select(
         `
-        id, status, created_at, credited_at,
+        id, status, created_at, credited_at, reward_cents,
         referrer:referrer_id(full_name, company, referral_code, user_id),
         referee:referee_id(full_name, company, user_id)
       `,
@@ -1197,6 +1198,7 @@ export const adminListReferrals = createServerFn({ method: "GET" })
       referrer_code: (r.referrer?.referral_code || "—") as string,
       referee_name: (r.referee?.company || r.referee?.full_name || "—") as string,
       referee_user_id: (r.referee?.user_id || null) as string | null,
+      reward_cents: (r.reward_cents ?? 0) as number,
     }));
 
     const pending = rows.filter((r) => r.status === "pending").length;
