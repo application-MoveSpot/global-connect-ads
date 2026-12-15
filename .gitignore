@@ -6,6 +6,7 @@ supabase/.temp/
 .env.*.local
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 
 # Logs
 logs
