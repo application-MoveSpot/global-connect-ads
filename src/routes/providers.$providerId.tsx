@@ -116,7 +116,7 @@ function ProviderDetailPage() {
         if (paths.length) {
           const { data } = await supabase.storage
             .from("provider-portfolio")
-            .createSignedUrls(paths, 3600);
+            .createSignedUrls(paths, 900); // 15 min — renewed before expiry by the timer below
           signed = (data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[];
         }
         setPortfolioSigned([...fullUrls, ...signed]);
@@ -136,12 +136,12 @@ function ProviderDetailPage() {
       async () => {
         const { data } = await supabase.storage
           .from("provider-portfolio")
-          .createSignedUrls(paths, 3600);
+          .createSignedUrls(paths, 900);
         if (!alive || !data) return;
         const signed = data.map((d) => d.signedUrl).filter(Boolean) as string[];
         setPortfolioSigned([...fullUrls, ...signed]);
       },
-      55 * 60 * 1000,
+      12 * 60 * 1000, // renew every 12 min (URLs expire in 15 min)
     );
     return () => {
       alive = false;
