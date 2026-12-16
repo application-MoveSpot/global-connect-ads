@@ -75,7 +75,7 @@ export type AuditCommissionRow = {
 
 export const adminExportAuditData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -247,7 +247,7 @@ export type GpsFraudFlag = {
 
 export const adminDetectGpsFraud = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

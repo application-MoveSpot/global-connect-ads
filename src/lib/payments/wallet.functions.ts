@@ -35,7 +35,7 @@ const TxQuerySchema = z.object({
 
 export const getWalletTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => TxQuerySchema.parse(input))
+  .validator((input: unknown) => TxQuerySchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const from = data.page * data.pageSize;

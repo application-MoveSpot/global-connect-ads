@@ -7,7 +7,7 @@ import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
 export const submitRefundRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid().optional(),
@@ -57,7 +57,7 @@ export const submitRefundRequest = createServerFn({ method: "POST" })
 
 export const listMyRefundRequests = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({}).parse(input ?? {}))
+  .validator((input: unknown) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -78,7 +78,7 @@ export const listMyRefundRequests = createServerFn({ method: "POST" })
 
 export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((input) => z.object({ status: z.string().optional() }).parse(input))
+  .validator((input: unknown) => z.object({ status: z.string().optional() }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -108,7 +108,7 @@ export const listRefundRequestsForAdmin = createServerFn({ method: "POST" })
 
 export const reviewRefundRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),

@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Résolu une fois l'inscrit connecté (étape « profil ») : aucune recherche anonyme.
 export const resolveAdvertiserInviteCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ code: z.string().min(1).max(12) }).parse(input))
+  .validator((input: unknown) => z.object({ code: z.string().min(1).max(12) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -23,7 +23,7 @@ export const resolveAdvertiserInviteCode = createServerFn({ method: "POST" })
 
 export const getMyReferralStats = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({}).parse(input ?? {}))
+  .validator((input: unknown) => z.object({}).parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

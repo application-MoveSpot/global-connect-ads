@@ -237,7 +237,7 @@ export const getMarketingConsent = createServerFn({ method: "GET" })
 
 export const updateMarketingConsent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ marketing_consent: z.boolean() }).parse(input))
+  .validator((input: unknown) => z.object({ marketing_consent: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
@@ -272,7 +272,7 @@ export const updateMarketingConsent = createServerFn({ method: "POST" })
 // ── Demande de suppression de compte ──────────────────────────────────────────
 export const requestAccountDeletion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         reason: z.string().max(500).optional(),

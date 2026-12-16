@@ -8,7 +8,7 @@ const Input = z.object({ campaignRequestId: z.string().uuid() });
 /** Vire le forfait POSE au poseur via Stripe Connect. Admin uniquement. */
 export const transferToPoseInstaller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((d) => Input.parse(d))
+  .validator((d: unknown) => Input.parse(d))
   .handler(async ({ data }) => {
     const { payInstallerFee } = await import("@/lib/campaigns/installer-payout.server");
     return payInstallerFee(data.campaignRequestId, "pose");
@@ -17,7 +17,7 @@ export const transferToPoseInstaller = createServerFn({ method: "POST" })
 /** Vire le forfait DÉPOSE au poseur via Stripe Connect. Admin uniquement. */
 export const transferToDeposeInstaller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((d) => Input.parse(d))
+  .validator((d: unknown) => Input.parse(d))
   .handler(async ({ data }) => {
     const { payInstallerFee } = await import("@/lib/campaigns/installer-payout.server");
     return payInstallerFee(data.campaignRequestId, "depose");

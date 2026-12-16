@@ -11,7 +11,7 @@ import {
 /** Liens temporaires (2 h) vers les photos « pose impossible », réservés aux administrateurs. */
 export const adminSignPoseImpossiblePhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((d) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
+  .validator((d: unknown) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
   .handler(async ({ data }) => {
 
     const paths = data.paths.filter(isSafeStoragePath);
