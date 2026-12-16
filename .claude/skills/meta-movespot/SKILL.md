@@ -1,0 +1,125 @@
+# Skill : `meta-movespot` — Agent Meta/Facebook MoveSpot
+
+Gère la présence sociale de MoveSpot sur Facebook/Instagram via la page `movespot_pub`.
+Génère du contenu optimisé et peut poster directement via l'API Graph Meta.
+
+## Déclenchement
+
+- `/meta-movespot` → génère du contenu pour movespot_pub
+- `/meta-movespot post "<texte>"` → poste directement sur la page Facebook
+- `/meta-movespot dm "<texte>"` → génère un DM de prospection prêt à envoyer
+- `/meta-movespot ads` → génère du copy pour Meta Ads
+
+---
+
+## Identité de la page movespot_pub
+
+| Donnée | Valeur |
+|---|---|
+| Nom de la page | MoveSpot |
+| Handle | @movespot_pub |
+| Marché prioritaire | Guadeloupe (971) |
+| Ton | Professionnel mais accessible, direct, chiffres concrets |
+| Cibles | Propriétaires/loueurs de véhicules (recrutement) + PME locales (annonceurs) |
+| À éviter | Fêtes religieuses (Noël, Pâques, Aïd) — termes neutres uniquement |
+| URL | https://move-spot.com |
+
+---
+
+## Données officielles (ne jamais inventer)
+
+| Donnée | Valeur |
+|---|---|
+| Reversement propriétaire | **70 % minimum** |
+| Essai gratuit | **14 jours** sans engagement |
+| Tarif annonceur plancher | **25 €/jour/véhicule** |
+| Positionnement | Mise en relation (pas loueur, pas RH) |
+
+---
+
+## Poster via API Graph (si token configuré)
+
+```bash
+# Vérifier que le token est disponible
+# Le token est injecté automatiquement par le proxy sur graph.facebook.com
+
+# Récupérer l'ID de la page movespot_pub
+curl -s "https://graph.facebook.com/v19.0/me/accounts" \
+  -H "Authorization: Bearer $FB_PAGE_TOKEN" | jq '.data[] | {name, id}'
+
+# Poster sur la page
+post_to_facebook() {
+  local MESSAGE="$1"
+  local PAGE_ID="$2"
+  curl -s -X POST "https://graph.facebook.com/v19.0/${PAGE_ID}/feed" \
+    -H "Authorization: Bearer $FB_PAGE_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "{\"message\": $(echo "$MESSAGE" | jq -Rs .)}"
+}
+```
+
+> Le token est stocké dans l'environnement réseau Claude Code (graph.facebook.com).
+> Il est injecté automatiquement dans les en-têtes Authorization.
+> Ne jamais écrire le token en clair dans un fichier ou un commit.
+
+---
+
+## Formats de contenu par type
+
+### Post Facebook recrutement propriétaire
+
+```
+🚗 [Accroche courte — bénéfice immédiat]
+
+[2-3 phrases max. Positionnement mise en relation.
+Votre activité ne change pas. Revenu en plus.]
+
+✅ [Bénéfice 1]
+✅ [Bénéfice 2]
+✅ [Bénéfice 3]
+
+👉 [CTA + lien move-spot.com/proprietaires]
+
+#MoveSpot #Guadeloupe #RevenusPassifs #Publicité
+```
+
+### Post Facebook annonceur PME
+
+```
+📍 [Accroche géolocalisée — votre zone / votre secteur]
+
+[2-3 phrases. Ciblage GPS. Budget maîtrisé.]
+
+💰 À partir de 25 €/jour
+📍 Ciblage à votre zone exacte
+📊 Stats en temps réel
+
+👉 [CTA + lien move-spot.com/annonceurs]
+
+#PublicitéLocale #Guadeloupe #MoveSpot
+```
+
+### DM prospection (groupe Facebook)
+
+Court, direct, pas de spam :
+```
+Bonjour [Prénom],
+
+Je vois que vous êtes dans la location de véhicules en Guadeloupe.
+MoveSpot permet d'ajouter un revenu sur vos véhicules qui circulent déjà —
+votre activité de location ne change pas, c'est simplement de la pub sur la carrosserie.
+
+Ça vous intéresse que je vous envoie plus d'infos ?
+
+[Prénom MoveSpot]
+```
+
+---
+
+## Checklist qualité
+
+- [ ] Aucune mention de fête religieuse
+- [ ] Positionnement "mise en relation" respecté (pas "on loue votre voiture")
+- [ ] Chiffres officiels uniquement (70%, 25€, 14 jours)
+- [ ] CTA vers move-spot.com (pas d'autre lien)
+- [ ] Ton adapté au segment (propriétaire ≠ annonceur)
