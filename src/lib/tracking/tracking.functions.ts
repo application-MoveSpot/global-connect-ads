@@ -98,7 +98,7 @@ const PositionSchema = z.object({
 
 export const pushPosition = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => PositionSchema.parse(input))
+  .validator((input: unknown) => PositionSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -159,7 +159,7 @@ const BatchSchema = z.object({
 
 export const pushPositionBatch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => BatchSchema.parse(input))
+  .validator((input: unknown) => BatchSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -288,7 +288,7 @@ export const pushPositionBatch = createServerFn({ method: "POST" })
 
 export const getCampaignMetrics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -317,7 +317,7 @@ export const getCampaignMetrics = createServerFn({ method: "GET" })
 
 export const getActiveCampaignForVehicle = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ vehicleId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ vehicleId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const today = new Date().toISOString().slice(0, 10);
@@ -369,7 +369,7 @@ export const getOwnerVehiclesForTracking = createServerFn({ method: "GET" })
 
 export const getCampaignPositions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -488,7 +488,7 @@ function analyzeDrivingBlocks(
 
 export const getCampaignPauseAlerts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const todayStart = new Date();

@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const submitCampaignRating = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         campaignRequestId: z.string().uuid(),
@@ -55,7 +55,7 @@ export const submitCampaignRating = createServerFn({ method: "POST" })
 
 export const getCampaignRating = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ campaignRequestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

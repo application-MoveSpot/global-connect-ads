@@ -9,7 +9,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  */
 export const acceptBriefProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input) =>
+  .validator((input: unknown) =>
     z
       .object({
         proposalId: z.string().uuid(),
