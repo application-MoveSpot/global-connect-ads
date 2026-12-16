@@ -1216,7 +1216,31 @@ export const adminCreditReferral = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (!isAdmin) throw new Error("Accès réservé aux administrateurs");
+
+    // Guard: an admin cannot trigger a referral credit for themselves
+    if (data.refereeUserId === context.userId) {
+      throw new Error("Interdit : vous ne pouvez pas vous créditer vous-même via le parrainage");
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Guard: verify the calling admin is NOT the referrer for this referee
+    const { data: rewardRow } = await (supabaseAdmin as any)
+      .from("advertiser_referral_rewards")
+      .select("referrer_id, referrer:referrer_id(user_id)")
+      .eq("referee_id", (
+        await (supabaseAdmin as any)
+          .from("advertiser_profiles")
+          .select("id")
+          .eq("user_id", data.refereeUserId)
+          .maybeSingle()
+      ).data?.id)
+      .eq("status", "pending")
+      .maybeSingle();
+
+    if (rewardRow?.referrer?.user_id === context.userId) {
+      throw new Error("Interdit : vous ne pouvez pas déclencher le crédit d'un parrainage dont vous êtes le parrain");
+    }
 
     const { error } = await (supabaseAdmin as any).rpc("credit_advertiser_referral", {
       p_referee_user_id: data.refereeUserId,
