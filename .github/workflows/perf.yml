@@ -1,0 +1,180 @@
+name: Perf Audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'vite.config.*'
+      - 'package*.json'
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle-size:
+    name: Bundle Size Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --legacy-peer-deps
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_PAYMENTS_CLIENT_TOKEN: ${{ secrets.VITE_PAYMENTS_CLIENT_TOKEN }}
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Measure bundle sizes
+        id: bundle
+        run: |
+          echo "## 📦 Bundle Size Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Fichier | Taille gzip | Statut |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|---|" >> $GITHUB_STEP_SUMMARY
+
+          FAIL=0
+          for f in $(find .output -name "*.js" -o -name "*.css" 2>/dev/null | sort); do
+            gz=$(gzip -c "$f" | wc -c)
+            kb=$(( gz / 1024 ))
+            name=$(basename "$f")
+            if [ "$kb" -gt 500 ]; then
+              status="❌ > 500 KB"
+              FAIL=1
+            elif [ "$kb" -gt 350 ]; then
+              status="⚠️ > 350 KB"
+            else
+              status="✅"
+            fi
+            echo "| \`$name\` | ${kb} KB | $status |" >> $GITHUB_STEP_SUMMARY
+          done
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Seuil bloquant : > 500 KB gzip par chunk. Seuil d'avertissement : > 350 KB." >> $GITHUB_STEP_SUMMARY
+
+          if [ "$FAIL" -eq 1 ]; then
+            echo "bundle_fail=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Fail on oversized bundle
+        if: steps.bundle.outputs.bundle_fail == 'true'
+        run: |
+          echo "❌ Un chunk dépasse 500 KB gzip. Utiliser React.lazy() pour les imports lourds."
+          exit 1
+
+  image-audit:
+    name: Image Optimization
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check images
+        run: |
+          echo "## 🖼️ Image Audit" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          ISSUES=0
+
+          # PNG/JPG > 50 KB dans public/
+          while IFS= read -r -d '' f; do
+            size=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null || echo 0)
+            if [ "$size" -gt 51200 ]; then
+              echo "- ⚠️ \`$f\` — $(( size / 1024 )) KB → convertir en WebP/AVIF" >> $GITHUB_STEP_SUMMARY
+              ISSUES=$((ISSUES+1))
+            fi
+          done < <(find public/ \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" \) -print0 2>/dev/null)
+
+          # <img> sans loading="lazy" dans les routes (hors above-the-fold commenté)
+          MISSING=$(grep -rn "<img" src/routes/ src/components/ --include="*.tsx" \
+            | grep -v 'loading=' \
+            | grep -v 'above-the-fold\|logo\|favicon\|AppLogo\|BrandLogo' \
+            | wc -l || echo 0)
+
+          if [ "$MISSING" -gt 0 ]; then
+            echo "- ⚠️ $MISSING \`<img>\` sans \`loading=\"lazy\"\` détectés" >> $GITHUB_STEP_SUMMARY
+            grep -rn "<img" src/routes/ src/components/ --include="*.tsx" \
+              | grep -v 'loading=' \
+              | grep -v 'above-the-fold\|logo\|favicon\|AppLogo\|BrandLogo' \
+              | head -5 >> $GITHUB_STEP_SUMMARY
+            ISSUES=$((ISSUES+1))
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ "$ISSUES" -eq 0 ]; then
+            echo "✅ Aucun problème d'image détecté" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "**${ISSUES} problème(s) détecté(s)** — non bloquants, à corriger dans les prochains sprints." >> $GITHUB_STEP_SUMMARY
+          fi
+
+  n1-check:
+    name: Supabase N+1 Detection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect N+1 patterns
+        run: |
+          echo "## 🗄️ Supabase N+1 Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          CHANGED=$(git diff --name-only origin/main...HEAD | grep -E "\.(ts|tsx)$" || true)
+
+          if [ -z "$CHANGED" ]; then
+            echo "✅ Aucun fichier TypeScript modifié" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
+
+          ISSUES=0
+          for f in $CHANGED; do
+            [ -f "$f" ] || continue
+
+            # Heuristique N+1 : .from() présent ET .map()/.forEach dans le même fichier
+            HAS_FROM=$(grep -c "\.from(" "$f" 2>/dev/null || echo 0)
+            HAS_LOOP=$(grep -c "\.map(\|\.forEach(\|for.*of " "$f" 2>/dev/null || echo 0)
+
+            if [ "$HAS_FROM" -gt 0 ] && [ "$HAS_LOOP" -gt 0 ]; then
+              echo "- ⚠️ \`$f\` — possible N+1 (\`.from()\` + boucle) — à vérifier manuellement" >> $GITHUB_STEP_SUMMARY
+              ISSUES=$((ISSUES+1))
+            fi
+
+            # Sur-fetch : .select('*') sur tables volumineuses
+            if grep -qE "from\(['\"]?(vehicles|wallet_transactions|campaign_requests|brief_proposals|vehicle_positions)['\"]?\)" "$f"; then
+              if grep -qE "\.select\(['\"]\\*['\"]" "$f"; then
+                echo "- ℹ️ \`$f\` — \`.select('*')\` sur table volumineuse, préférer la liste de colonnes" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+          done
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ "$ISSUES" -eq 0 ]; then
+            echo "✅ Aucun pattern N+1 détecté dans les fichiers modifiés" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "**${ISSUES} avertissement(s)** — non bloquants, vérification manuelle recommandée." >> $GITHUB_STEP_SUMMARY
+          fi
