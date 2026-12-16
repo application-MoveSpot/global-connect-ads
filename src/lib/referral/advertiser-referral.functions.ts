@@ -6,16 +6,18 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const resolveAdvertiserInviteCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => z.object({ code: z.string().min(1).max(12) }).parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: profile } = await (supabaseAdmin as any)
       .from("advertiser_profiles")
-      .select("id, full_name, company")
+      .select("id, user_id, full_name, company")
       .eq("referral_code", data.code.trim().toUpperCase())
       .maybeSingle();
 
     if (!profile) return { ok: false as const };
+    // Server-side self-referral prevention
+    if ((profile.user_id as string) === context.userId) return { ok: false as const };
     const displayName: string =
       (profile.company as string | null) ?? (profile.full_name as string) ?? "un annonceur";
     return { ok: true as const, advertiserId: profile.id as string, name: displayName };

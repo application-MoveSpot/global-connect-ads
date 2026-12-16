@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { registerOwnerReferral } from "@/lib/referral/owner-referral.functions";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { withAuthRetry } from "@/lib/auth/auth-retry";
 import { generateOwnerInscriptionSuggestion } from "@/lib/ai/owner-inscription-assistant.functions";
@@ -71,6 +72,7 @@ function InscriptionPage() {
   const [aiSessionExpired, setAiSessionExpired] = useState(false);
   const [aiFilled, setAiFilled] = useState<string[]>([]);
   const callOwnerAi = useServerFn(generateOwnerInscriptionSuggestion);
+  const registerOwnerReferralFn = useServerFn(registerOwnerReferral);
 
   useEffect(() => {
     (async () => {
@@ -288,23 +290,9 @@ function InscriptionPage() {
       setLoading(false);
       return;
     }
-    // Si un code de parrainage a été saisi, créer l'entrée dans referrals
+    // Si un code de parrainage a été saisi, enregistrer via la fonction serveur (anti-self-referral)
     if (referralCode.trim()) {
-      const code = referralCode.trim().toUpperCase();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: referrer } = await (supabase.from("owner_profiles") as any)
-        .select("user_id")
-        .eq("referral_code", code)
-        .neq("user_id", session.user.id)
-        .maybeSingle();
-      if (referrer) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await (supabase as any).from("referrals").insert({
-          referrer_id: (referrer as { user_id: string }).user_id,
-          referee_id: session.user.id,
-          status: "pending",
-        });
-      }
+      await registerOwnerReferralFn({ data: { referralCode: referralCode.trim() } });
     }
     void track("signup_completed", { role: "owner" });
     navigate({ to: "/owner/vehicules/nouveau" });
