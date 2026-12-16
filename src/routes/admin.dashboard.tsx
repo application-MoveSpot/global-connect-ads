@@ -1,4 +1,5 @@
 import { PoseImpossiblePhotos } from "@/components/admin/PoseImpossiblePhotos";
+import { AdminSignupLog } from "@/components/admin/AdminSignupLog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
@@ -2051,7 +2052,12 @@ function AdminDashboard() {
           usersQuery.isLoading ? (
             <Skeleton />
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-10">
+              <section>
+                <h2 className="font-display text-lg font-bold mb-4">Inscriptions récentes</h2>
+                <AdminSignupLog />
+              </section>
+              <div className="space-y-6">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="font-display text-lg font-bold">
                   {t("admin.dashboard.users_heading", { count: usersQuery.data?.total ?? 0 })}
@@ -2210,6 +2216,7 @@ function AdminDashboard() {
                   </div>
                 )}
               </div>
+            </div>
             </div>
           )
         ) : null}

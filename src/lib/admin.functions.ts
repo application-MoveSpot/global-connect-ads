@@ -1839,3 +1839,48 @@ export const removeBetaWhitelistEntry = createServerFn({ method: "POST" })
     if (error) throw new Error((error as { message: string }).message);
     return { ok: true };
   });
+
+// ─── Signup Log ──────────────────────────────────────────────────────────────
+
+export type AdminSignupLogRow = {
+  id: string;
+  user_id: string | null;
+  email: string | null;
+  created_at: string;
+  flagged: boolean;
+  flag_reason: string | null;
+  reviewed: boolean;
+  reviewed_at: string | null;
+};
+
+export const adminListSignupLog = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await (supabaseAdmin as any)
+      .from("admin_signup_log")
+      .select("id, user_id, email, created_at, flagged, flag_reason, reviewed, reviewed_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error((error as { message: string }).message);
+    return { rows: (data ?? []) as AdminSignupLogRow[] };
+  });
+
+export const adminMarkSignupReviewed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, requireAdminMFA])
+  .validator((d: unknown) =>
+    z.object({ id: z.string().uuid(), reviewed: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin as any)
+      .from("admin_signup_log")
+      .update({
+        reviewed: data.reviewed,
+        reviewed_by: context.userId,
+        reviewed_at: data.reviewed ? new Date().toISOString() : null,
+      })
+      .eq("id", data.id);
+    if (error) throw new Error((error as { message: string }).message);
+    return { ok: true };
+  });
