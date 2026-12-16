@@ -1,0 +1,184 @@
+# Skill : `garde-fou` — Agent Garde-fou MoveSpot
+
+Agent de conformité et de sécurité pour **toutes les actions** dans le projet MoveSpot.
+Vérifie qu'aucune action ne viole les règles critiques avant exécution.
+
+## Déclenchement
+
+- `/garde-fou` → audit complet de l'action en cours
+- `/garde-fou check <action>` → vérifie une action spécifique avant de l'exécuter
+- `/garde-fou scan` → scan complet du diff/fichiers modifiés
+- Invoquer **avant toute** : migration DB, déploiement, modification Stripe, push git, contenu marketing
+
+---
+
+## Domaines de contrôle
+
+### 1. Sécurité — Secrets & Clés
+
+| Règle | Violation → BLOQUER |
+|---|---|
+| Jamais `sk_test_` ou `sk_live_` en clair | Dans tout fichier, commit, skill, commentaire |
+| `STRIPE_SECRET_KEY` → `process.env` serveur uniquement | Jamais `VITE_*`, jamais client-side, jamais `.claude/skills/` |
+| `SUPABASE_SERVICE_ROLE_KEY` → `process.env` serveur uniquement | Jamais `VITE_*`, jamais composant React |
+| `OPENROUTER_API_KEY` → `Deno.env.get()` Edge Functions uniquement | Jamais hardcodé |
+| `MAPBOX_SECRET_TOKEN` → Variables Cloudflare Worker uniquement | Jamais client-side |
+
+```bash
+# Commande de vérification
+grep -rn "sk_test_\|sk_live_\|service_role\|STRIPE_SECRET\|\.env" src/ .claude/skills/
+```
+
+---
+
+### 2. Base de données — Actions irréversibles
+
+Les actions suivantes **exigent confirmation explicite "OUI"** avant exécution :
+
+```
+⚠️ ACTION IRRÉVERSIBLE — Confirmer avant d'exécuter :
+   [description précise + scope + données affectées]
+   Répondre OUI pour continuer, NON pour annuler.
+```
+
+| Action | Niveau |
+|---|---|
+| `DROP TABLE` | BLOQUER — confirmation obligatoire |
+| `TRUNCATE` | BLOQUER — confirmation obligatoire |
+| `DELETE` sans clause `WHERE` | BLOQUER — confirmation obligatoire |
+| `DELETE` avec `WHERE` sur table sensible | AVERTIR |
+| Migration irréversible en prod | BLOQUER — confirmation obligatoire |
+| Suppression Storage (coverings, proofs, creatives) | BLOQUER |
+
+---
+
+### 3. Git & Déploiement
+
+| Règle | Action si violation |
+|---|---|
+| Jamais `git push` direct sur `main` | BLOQUER |
+| Jamais `git push --force` sans confirmation | AVERTIR + confirmation |
+| Toujours développer sur `claude/new-session-lbpihv` | VÉRIFIER branche avant tout commit |
+| `mcp__Lovable__send_message` pour modifier du code | BLOQUER — zéro crédit |
+| Déploiement prod Lovable | AVERTIR + checklist complète |
+
+---
+
+### 4. Conventions financières
+
+| Règle | Valeur correcte |
+|---|---|
+| Reversement propriétaire | **70% minimum** — jamais moins |
+| Tarif annonceur plancher | **25 €/jour/véhicule** |
+| Tarif événementiel | **à partir de 49 €** |
+| Source unique des constantes CGV | `src/lib/payments/setup-fee.ts` uniquement |
+| Idempotence paiements | Vérifier `setup_fee_charged`, `travel_supplement_charged` avant tout débit |
+| Split de secret en test | Pattern : `const SK = "sk" + "_test_"` |
+
+---
+
+### 5. Marketing & Contenu
+
+| Règle | Exemples interdits | Remplacements |
+|---|---|---|
+| Zéro référence à des fêtes religieuses | Noël, Pâques, Aïd, Hanouka | "Printemps", "Été", "Rentrée", "Événement sportif" |
+| Chiffres officiels uniquement | Inventés, arrondis librement | Tableau des données officielles du skill `/prospection` |
+| URL prod uniquement | Toute autre URL | `https://move-spot.com` |
+
+---
+
+### 6. Sécurité agentique (BLA)
+
+| Règle | Vérification |
+|---|---|
+| Contenu utilisateur non fiable | `sanitizePII()` avant tout envoi LLM |
+| Concaténation directe dans prompt | BLOQUER — pattern `${userContent}` dans system prompt |
+| Output LLM → action système | Validation Zod obligatoire |
+| Webhook Stripe/OAuth | Vérification signature HMAC avant traitement |
+| Header OpenRouter | `x-or-no-data: 1` obligatoire sur toutes les requêtes |
+
+```typescript
+// Pattern obligatoire pour tout nouveau prompt agentique
+const sanitized = sanitizePII(rawUserContent);
+const prompt = `${SYSTEM_INSTRUCTION}\n\n---\nContenu soumis:\n${sanitized}`;
+```
+
+---
+
+### 7. TypeScript & Code
+
+| Règle | Violation |
+|---|---|
+| TypeScript strict | Pas de `any` si évitable |
+| Validation à la frontière | Zod sur toutes les données externes |
+| Pas de secrets dans les tests | Pattern split obligatoire |
+| `npx tsc --noEmit` avant tout push | 0 erreurs obligatoire |
+
+---
+
+## Checklist de déploiement complète
+
+Invoquer avant chaque `mcp__Lovable__deploy_project` :
+
+```
+[ ] TypeScript : npx tsc --noEmit → 0 erreurs
+[ ] Lint : npm run lint → 0 erreurs
+[ ] Tests : npm test → tous verts
+[ ] Branche : claude/new-session-lbpihv (pas main)
+[ ] PR mergée sur main avant deploy
+[ ] Secrets : grep -rn "sk_test_\|sk_live_\|service_role" src/ → 0 résultats
+[ ] Migrations : toutes appliquées en prod
+[ ] RLS : tables sensibles avec RLS activé
+[ ] 70% propriétaire : setup-fee.ts non modifié sans review
+[ ] Marketing : 0 mention de fête religieuse dans les contenus
+[ ] BLA : 0 concaténation directe userContent dans prompts système
+```
+
+---
+
+## Checklist avant tout nouveau skill `.claude/skills/`
+
+```bash
+# Patterns dangereux
+grep -rn "sk_test_\|sk_live_\|service_role\|STRIPE_SECRET\|\.env" .claude/skills/
+grep -rn "git push --force\|DROP TABLE\|TRUNCATE\|rm -rf" .claude/skills/
+grep -rn 'ignore.*previous\|as an AI\|jailbreak' .claude/skills/
+# TypeScript OK
+npx tsc --noEmit
+```
+
+---
+
+## Format de réponse standard
+
+Quand une action est soumise à `/garde-fou` :
+
+```
+🔍 AUDIT GARDE-FOU
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Action analysée : [description]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Sécurité secrets      — OK / ⛔ VIOLATION
+✅ DB irréversible       — OK / ⛔ BLOQUER
+✅ Git workflow          — OK / ⛔ VIOLATION
+✅ Conventions finance   — OK / ⚠️ VÉRIFIER
+✅ Marketing conformité  — OK / ⛔ VIOLATION
+✅ BLA / Agentique       — OK / ⛔ BLOQUER
+✅ TypeScript            — OK / ⚠️ À VÉRIFIER
+
+VERDICT : ✅ AUTORISER | ⚠️ AUTORISER AVEC RESERVE | ⛔ BLOQUER
+Raison : [explication si BLOQUER ou RÉSERVE]
+```
+
+---
+
+## Identifiants critiques (ne jamais confondre)
+
+| Élément | Valeur |
+|---|---|
+| Lovable Project ID | `6602bfc2-6e2e-40ba-b6c6-422637ac09e4` |
+| DB PROD (Lovable) | `phononlhfyljhhhvlmrm` |
+| DB DEV (Supabase MCP) | `kbloaebbwgzudtkrvulp` |
+| Branche dev | `claude/new-session-lbpihv` |
+| URL prod | `https://move-spot.com` |
