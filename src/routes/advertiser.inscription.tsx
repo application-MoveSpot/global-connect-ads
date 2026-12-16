@@ -15,7 +15,7 @@ import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { RouteError } from "@/components/app/RouteError";
 import { resolveReferralCode } from "@/lib/commercial/commercial.functions";
 import { safeInternalPath } from "@/lib/security/safe-return-url";
-import { resolveAdvertiserInviteCode } from "@/lib/referral/advertiser-referral.functions";
+import { resolveAdvertiserInviteCode, linkAdvertiserReferral } from "@/lib/referral/advertiser-referral.functions";
 import { sendAdvertiserWelcomeEmail } from "@/lib/email/email.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
 import { generateAdvertiserInscriptionSuggestion } from "@/lib/ai/advertiser-inscription-assistant.functions";
@@ -84,6 +84,7 @@ function AnnonceurInscription() {
   const [inviterName, setInviterName] = useState<string | null>(null);
   const resolveRefFn = useServerFn(resolveReferralCode);
   const resolveInviteFn = useServerFn(resolveAdvertiserInviteCode);
+  const linkAdvertiserReferralFn = useServerFn(linkAdvertiserReferral);
   const welcomeEmailFn = useServerFn(sendAdvertiserWelcomeEmail);
   const callAdvertiserAi = useServerFn(generateAdvertiserInscriptionSuggestion);
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
@@ -341,7 +342,6 @@ function AnnonceurInscription() {
       marketing_consent: marketingConsent,
       marketing_consent_at: marketingConsent ? now : null,
       commercial_id: commercialId ?? null,
-      referred_by_advertiser_id: inviteAdvertiserId ?? null,
     };
     if (accountType === "business") {
       payload.company = company || siret.denomination;
@@ -359,6 +359,9 @@ function AnnonceurInscription() {
       setError(error.message);
       setLoading(false);
       return;
+    }
+    if (invite) {
+      await linkAdvertiserReferralFn({ data: { inviteCode: invite } }).catch(() => {});
     }
     void track("signup_completed", { role: "advertiser", account_type: accountType });
     firePixelEvent("CompleteRegistration", { content_name: "advertiser" });

@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS referrals (
   referrer_id UUID NOT NULL REFERENCES owner_profiles(user_id) ON DELETE CASCADE,
   referee_id UUID NOT NULL UNIQUE REFERENCES owner_profiles(user_id) ON DELETE CASCADE,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed')),
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT no_self_referral CHECK (referrer_id <> referee_id)
 );
 
 -- 5. Enable RLS
