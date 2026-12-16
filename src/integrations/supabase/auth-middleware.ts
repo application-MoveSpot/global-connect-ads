@@ -59,6 +59,13 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Response("Unauthorized: No user ID found in token", { status: 401 });
     }
 
+    // Reject accounts flagged as deleted (set during requestAccountDeletion)
+    // The flag lives in user_metadata which is embedded in the JWT claims.
+    const userMeta = (data.claims as Record<string, unknown>).user_metadata as Record<string, unknown> | undefined;
+    if (userMeta?.deleted === true) {
+      throw new Response("Unauthorized: Account has been deleted", { status: 401 });
+    }
+
     return next({
       context: {
         supabase,

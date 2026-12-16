@@ -413,8 +413,10 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
       reason: data.reason ?? null,
     } as never);
 
-    // ── 8. Révoquer la session ──
-    await supabase.auth.signOut();
+    // ── 8. Révoquer toutes les sessions (global) ──
+    // signOut({ scope: 'global' }) invalide tous les refresh tokens de l'utilisateur,
+    // pas seulement la session courante, afin qu'aucune session ouverte ne survive.
+    await supabaseAdmin.auth.admin.signOut(userId, 'global');
 
     return {
       ok: true,

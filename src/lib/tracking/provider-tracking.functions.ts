@@ -39,6 +39,19 @@ export const pushProviderPositionBatch = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!profile) throw new Error("Accès réservé aux prestataires.");
 
+    // If a serviceQuoteId is provided, verify it belongs to this provider.
+    // This prevents a provider from tagging their positions under another provider's job.
+    if (data.serviceQuoteId) {
+      const { data: quote } = await supabaseAdmin
+        .from("service_quotes")
+        .select("provider_id")
+        .eq("id", data.serviceQuoteId)
+        .maybeSingle();
+      if (!quote || quote.provider_id !== userId) {
+        throw new Error("Ce devis ne vous appartient pas ou n'existe pas.");
+      }
+    }
+
     const rows = data.points.map((p: BatchInput["points"][number]) => ({
       provider_id: userId,
       service_quote_id: data.serviceQuoteId ?? null,
