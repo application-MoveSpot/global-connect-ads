@@ -200,7 +200,7 @@ export async function handleStripeEvent(
                           ?.early_termination_penalty_cents ?? 0) / 100
                       ).toLocaleString("fr-FR", { minimumFractionDigits: 2 }),
                       cancelledAt: (camp as { cancelled_at?: string | null } | null)?.cancelled_at
-                        ? new Date((camp as { cancelled_at: string }).cancelled_at).toLocaleDateString("fr-FR")
+                        ? new Date((camp as unknown as { cancelled_at: string }).cancelled_at).toLocaleDateString("fr-FR")
                         : "",
                     },
                   });
