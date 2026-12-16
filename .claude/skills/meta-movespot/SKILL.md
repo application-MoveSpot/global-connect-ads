@@ -18,6 +18,7 @@ Génère du contenu optimisé et peut poster directement via l'API Graph Meta.
 |---|---|
 | Nom de la page | MoveSpot |
 | Handle | @movespot_pub |
+| **Page ID Facebook** | **463933336795813** |
 | Marché prioritaire | Guadeloupe (971) |
 | Ton | Professionnel mais accessible, direct, chiffres concrets |
 | Cibles | Propriétaires/loueurs de véhicules (recrutement) + PME locales (annonceurs) |
@@ -43,16 +44,17 @@ Génère du contenu optimisé et peut poster directement via l'API Graph Meta.
 # Vérifier que le token est disponible
 # Le token est injecté automatiquement par le proxy sur graph.facebook.com
 
-# Récupérer l'ID de la page movespot_pub
-curl -s "https://graph.facebook.com/v19.0/me/accounts" \
-  -H "Authorization: Bearer $FB_PAGE_TOKEN" | jq '.data[] | {name, id}'
+# Page ID movespot_pub (confirmé le 2026-12-16)
+MOVESPOT_PAGE_ID="463933336795813"
 
-# Poster sur la page
+# Récupérer l'ID de la page movespot_pub
+curl -s "https://graph.facebook.com/v19.0/me/accounts" | jq '.data[] | {name, id}'
+
+# Poster sur la page (le token est injecté automatiquement par le proxy)
 post_to_facebook() {
   local MESSAGE="$1"
-  local PAGE_ID="$2"
+  local PAGE_ID="${2:-$MOVESPOT_PAGE_ID}"
   curl -s -X POST "https://graph.facebook.com/v19.0/${PAGE_ID}/feed" \
-    -H "Authorization: Bearer $FB_PAGE_TOKEN" \
     -H "Content-Type: application/json" \
     -d "{\"message\": $(echo "$MESSAGE" | jq -Rs .)}"
 }
