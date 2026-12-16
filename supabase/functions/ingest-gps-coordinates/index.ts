@@ -81,32 +81,9 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Invalid GPS coordinates" }, 422);
   }
 
-  // ── Vérifier que la campagne est active ───────────────────────────────────
-  const { data: campaign, error: campaignErr } = await admin
-    .from("campaign_requests")
-    .select("id, pm_status, advertiser_id, owner_id, vehicle_id")
-    .eq("id", campaign_request_id)
-    .maybeSingle();
-
-  if (campaignErr || !campaign) {
-    return json({ error: "Campaign not found" }, 404);
-  }
-
-  if (campaign.pm_status !== "active") {
-    return json(
-      {
-        error: `Campaign is not active (current status: '${campaign.pm_status}'). GPS ingestion is only allowed for active campaigns.`,
-      },
-      409,
-    );
-  }
-
-  // ── La campagne doit porter sur ce véhicule ───────────────────────────────
-  if (campaign.vehicle_id !== vehicle_id) {
-    return json({ error: "Forbidden: this campaign is not linked to this vehicle" }, 403);
-  }
-
   // ── Vérifier que le véhicule existe ─────────────────────────────────────────
+  // Ownership is checked BEFORE revealing any campaign status to prevent
+  // authenticated users from probing campaign state via vehicle_id/campaign_request_id.
   const { data: vehicle, error: vehicleErr } = await admin
     .from("vehicles")
     .select("id, owner_id, driver_id")
@@ -142,6 +119,28 @@ Deno.serve(async (req: Request) => {
       { error: "Forbidden: vous n'êtes ni propriétaire ni chauffeur assigné de ce véhicule" },
       403,
     );
+  }
+
+  // ── Vérifier que la campagne est active ───────────────────────────────────
+  // Ownership is already verified above; pm_status is intentionally omitted from
+  // the error response to avoid leaking internal campaign state.
+  const { data: campaign, error: campaignErr } = await admin
+    .from("campaign_requests")
+    .select("id, pm_status, advertiser_id, owner_id, vehicle_id")
+    .eq("id", campaign_request_id)
+    .maybeSingle();
+
+  if (campaignErr || !campaign) {
+    return json({ error: "Campaign not found" }, 404);
+  }
+
+  if (campaign.pm_status !== "active") {
+    return json({ error: "Campaign is not active. GPS ingestion is only allowed for active campaigns." }, 409);
+  }
+
+  // ── La campagne doit porter sur ce véhicule ───────────────────────────────
+  if (campaign.vehicle_id !== vehicle_id) {
+    return json({ error: "Forbidden: this campaign is not linked to this vehicle" }, 403);
   }
 
   const now = Date.now();
