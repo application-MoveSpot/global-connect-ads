@@ -151,6 +151,15 @@ publicité mobile, véhicule, GPS, annonceur, propriétaire, food truck, taxi, V
 
 ---
 
+## Règles strictes de fiabilité (anti-hallucination)
+
+1. **AUCUN TÉMOIGNAGE NI AVIS** : MoveSpot est une solution récente et ne dispose d'aucun témoignage client, avis d'annonceur, retour de propriétaire de véhicule ou étude de cas chiffrée. Il est formellement interdit d'inventer, de citer ou de simuler des retours d'expérience.
+2. **SECTION "PREUVE SOCIALE" DU SCRIPT** : Si le script prévoit un segment témoignage (`[3:00–X:XX] PREUVE SOCIALE`), le remplacer par : *"[À filmer : témoignage réel à venir]"* ou par une démonstration produit. Ne jamais écrire un faux témoignage.
+3. **RÉPONSE EN CAS DE QUESTION SUR LES AVIS** : *"MoveSpot est une plateforme récente, nous ne publions pas encore de témoignages clients. En revanche, je peux vous expliquer le fonctionnement concret du suivi GPS ou nos tarifs."*
+4. **ZÉRO INVENTION** : Utiliser uniquement les chiffres du tableau "Données officielles". Toute donnée absente de ce tableau → écrire `[À CONFIRMER]`.
+
+---
+
 ## Checklist avant livraison
 
 - [ ] Les 3 titres SEO sont proposés (≤ 60 caractères chacun)
@@ -161,6 +170,7 @@ publicité mobile, véhicule, GPS, annonceur, propriétaire, food truck, taxi, V
 - [ ] La description YouTube contient tous les liens vers move-spot.com
 - [ ] Les hashtags obligatoires sont présents
 - [ ] Le format est précisé (Long ou Short) dès le début du livrable
+- [ ] Zéro témoignage inventé — section preuve sociale remplacée par placeholder si vide
 
 ---
 
