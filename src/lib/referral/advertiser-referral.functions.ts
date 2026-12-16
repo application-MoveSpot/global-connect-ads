@@ -23,6 +23,37 @@ export const resolveAdvertiserInviteCode = createServerFn({ method: "POST" })
     return { ok: true as const, advertiserId: profile.id as string, name: displayName };
   });
 
+// Server-side link: sets referred_by_advertiser_id after profile creation.
+// Never accepts the referrer ID from the client — resolves it server-side from the code.
+export const linkAdvertiserReferral = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) =>
+    z.object({ inviteCode: z.string().min(1).max(20) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Resolve the code to a referrer profile (server-side, self-referral blocked)
+    const { data: referrerProfile } = await (supabaseAdmin as any)
+      .from("advertiser_profiles")
+      .select("id, user_id")
+      .eq("referral_code", data.inviteCode.trim().toUpperCase())
+      .maybeSingle();
+
+    if (!referrerProfile) return { ok: false as const };
+    if ((referrerProfile.user_id as string) === context.userId) return { ok: false as const };
+
+    // 2. Update the caller's profile with the referrer ID (server-side only)
+    const { error } = await (supabaseAdmin as any)
+      .from("advertiser_profiles")
+      .update({ referred_by_advertiser_id: referrerProfile.id })
+      .eq("user_id", context.userId)
+      .is("referred_by_advertiser_id", null); // idempotent: only if not already set
+
+    if (error) throw new Error((error as { message: string }).message);
+    return { ok: true as const };
+  });
+
 export const getMyReferralStats = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => z.object({}).parse(input ?? {}))

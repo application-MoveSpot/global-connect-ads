@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS public.referrals (
   referee_id   UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed')),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (referrer_id, referee_id)
+  UNIQUE (referrer_id, referee_id),
+  CONSTRAINT no_self_referral CHECK (referrer_id <> referee_id)
 );
 
 ALTER TABLE public.referrals ENABLE ROW LEVEL SECURITY;
