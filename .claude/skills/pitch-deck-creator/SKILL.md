@@ -130,6 +130,15 @@ Pour chaque slide, produire le bloc suivant :
 
 ---
 
+## Règles strictes de fiabilité (anti-hallucination) — MoveSpot
+
+1. **AUCUN TÉMOIGNAGE NI AVIS** : MoveSpot est une solution récente et ne dispose d'aucun témoignage client, avis d'annonceur, retour de propriétaire ou étude de cas chiffrée. Il est formellement interdit d'inventer, de citer ou de simuler des retours d'expérience.
+2. **SLIDE TRACTION** : Ne mentionner que des métriques réelles fournies explicitement. Si aucune métrique n'est fournie, écrire `[Données traction à confirmer]` et laisser la case vide.
+3. **SLIDE CAS CLIENT / DÉMO** : Si aucun cas réel n'est disponible, remplacer par la démonstration produit (parcours annonceur ou propriétaire) et signaler `[Cas client à ajouter une fois disponible]`.
+4. **ZÉRO INVENTION** : Chaque chiffre utilisé dans le deck doit provenir du contexte officiel MoveSpot ou être fourni par l'utilisateur. Toute donnée non fournie → `[À CONFIRMER]`.
+
+---
+
 ## Checklist de qualité finale
 
 Avant de livrer le deck, vérifier mentalement :
@@ -142,6 +151,7 @@ Avant de livrer le deck, vérifier mentalement :
 - [ ] Les notes orateur couvrent la principale objection de chaque slide
 - [ ] La durée totale estimée est cohérente avec le format (15–20 min investisseur, 20–30 min commercial)
 - [ ] Le deck se lit de gauche à droite comme une histoire causale (contexte → tension → résolution → preuve → action)
+- [ ] Zéro témoignage inventé — slides traction et cas client avec placeholders si données absentes
 
 ---
 
