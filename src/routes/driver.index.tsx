@@ -8,6 +8,8 @@ import { GpsBatchBuffer } from "@/lib/tracking/gps-buffer";
 import { ObstacleReportDialog } from "@/components/driver/ObstacleReportDialog";
 import { WeatherInstallCheck } from "@/components/provider/WeatherInstallCheck";
 import { DriverTrackMap, type TrackPoint } from "@/components/driver/DriverTrackMap";
+import { DriverInstallPrompt } from "@/components/driver/DriverInstallPrompt";
+import { useBackgroundGap } from "@/hooks/useBackgroundGap";
 import { toast } from "sonner";
 import { RouteError } from "@/components/app/RouteError";
 import { CheckCircle, XCircle, Car } from "lucide-react";
@@ -51,6 +53,14 @@ function DriverPage() {
   const wakeLockRef = useRef<any>(null);
   const tokenRef = useRef<string>(tokenSearch);
   const bufferRef = useRef<GpsBatchBuffer | null>(null);
+
+  const { gapSeconds, clearGap } = useBackgroundGap(state === "tracking", async () => {
+    try {
+      if (navigator.wakeLock) wakeLockRef.current = await navigator.wakeLock.request("screen");
+    } catch {
+      /* wake lock denied or unsupported */
+    }
+  });
 
   useEffect(() => {
     const stored =
@@ -291,6 +301,7 @@ function DriverPage() {
 
             {state === "ready" ? (
               <>
+                <DriverInstallPrompt />
                 {/* GPS rationale — shown before watchPosition is called, as required by
                     Google Play policy and best-practice for sensitive permissions */}
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs text-muted-foreground leading-relaxed">
@@ -334,6 +345,21 @@ function DriverPage() {
                     </div>
                   )}
                 </div>
+                {gapSeconds !== null && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400"
+                  >
+                    <p>
+                      {t("driver.background_gap", {
+                        minutes: Math.max(1, Math.round(gapSeconds / 60)),
+                      })}
+                    </p>
+                    <button onClick={clearGap} className="mt-2 text-xs font-semibold underline">
+                      {t("driver.background_gap_dismiss")}
+                    </button>
+                  </div>
+                )}
                 <button
                   onClick={stop}
                   className="w-full rounded-2xl bg-destructive text-destructive-foreground py-3 font-semibold"
@@ -344,6 +370,9 @@ function DriverPage() {
                 <ObstacleReportDialog token={tokenRef.current} />
                 <p className="text-xs text-muted-foreground text-center">
                   {t("driver.keep_screen_on")}
+                </p>
+                <p className="text-xs text-muted-foreground text-center">
+                  {t("driver.nav_app_warning")}
                 </p>
               </>
             )}
