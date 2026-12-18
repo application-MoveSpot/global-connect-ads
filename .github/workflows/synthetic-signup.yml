@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 5
 
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      SYNTHETIC_SUPABASE_URL: ${{ secrets.SYNTHETIC_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       SYNTHETIC_EMAIL: ${{ secrets.SYNTHETIC_EMAIL }}
       SYNTHETIC_PASSWORD: ${{ secrets.SYNTHETIC_PASSWORD }}
@@ -34,7 +34,7 @@ jobs:
         id: cfg
         run: |
           missing=""
-          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SYNTHETIC_EMAIL SYNTHETIC_PASSWORD; do
+          for v in SYNTHETIC_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SYNTHETIC_EMAIL SYNTHETIC_PASSWORD; do
             if [ -z "${!v}" ]; then missing="$missing $v"; fi
           done
           if [ -n "$missing" ]; then
