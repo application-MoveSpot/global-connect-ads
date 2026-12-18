@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.26.1",
+  "sdk_version": "3.7.1",
   "path": "/mcp",
   "auth": {
     "type": "oauth",
@@ -26,15 +26,17 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "limit": {
+              "description": "Nombre maximum de véhicules à retourner (défaut 20).",
               "type": "integer",
-              "description": "Nombre maximum de véhicules à retourner (défaut 20)."
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -48,19 +50,21 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "status": {
-              "type": "string",
-              "description": "Filtrer sur un statut exact (ex: pending, accepted, rejected)."
+              "description": "Filtrer sur un statut exact (ex: pending, accepted, rejected).",
+              "type": "string"
             },
             "limit": {
+              "description": "Nombre maximum de campagnes (défaut 20).",
               "type": "integer",
-              "description": "Nombre maximum de campagnes (défaut 20)."
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -74,15 +78,17 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "limit": {
+              "description": "Nombre maximum de briefs (défaut 20).",
               "type": "integer",
-              "description": "Nombre maximum de briefs (défaut 20)."
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -96,15 +102,17 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "transactions_limit": {
+              "description": "Nombre de transactions récentes à inclure (défaut 10).",
               "type": "integer",
-              "description": "Nombre de transactions récentes à inclure (défaut 10)."
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -118,23 +126,25 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "query": {
-              "type": "string",
-              "description": "Texte recherché dans le nom de société ou la description."
+              "description": "Texte recherché dans le nom de société ou la description.",
+              "type": "string"
             },
             "service": {
-              "type": "string",
-              "description": "Service recherché, par exemple covering, video ou graphisme."
+              "description": "Service recherché, par exemple covering, video ou graphisme.",
+              "type": "string"
             },
             "limit": {
+              "description": "Nombre maximum de résultats (défaut 20).",
               "type": "integer",
-              "description": "Nombre maximum de résultats (défaut 20)."
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       }
