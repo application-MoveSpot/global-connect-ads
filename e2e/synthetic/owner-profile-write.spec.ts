@@ -6,6 +6,21 @@ function required(name: string): string {
   return value;
 }
 
+// Une clé Supabase ne contient que A-Z a-z 0-9 . _ - : on retire tout autre caractère collé avec le
+// secret (largeur nulle, retour à la ligne interne, guillemets typographiques…), interdit dans un
+// en-tête HTTP. Seuls les codes Unicode retirés sont signalés, jamais la valeur.
+function headerSafe(name: string, value: string): string {
+  const removed = [...value].filter((c) => !/[A-Za-z0-9._-]/.test(c));
+  if (removed.length === 0) return value;
+  const codes = removed
+    .slice(0, 10)
+    .map((c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`);
+  console.warn(
+    `${name} : ${removed.length} caractère(s) parasite(s) retiré(s) (${codes.join(", ")}). Recréer le secret sans ces caractères.`,
+  );
+  return value.replace(/[^A-Za-z0-9._-]/g, "");
+}
+
 // Rejoue l'écriture que fait l'inscription propriétaire (upsert de owner_profiles avec les
 // colonnes de consentement) avec un compte dédié et déjà confirmé. Un upsert sur la même
 // ligne ne crée ni compte, ni e-mail, ni donnée supplémentaire à chaque passage.
@@ -13,7 +28,10 @@ test("sonde synthétique : connexion, écriture du profil propriétaire, relectu
   request,
 }) => {
   const baseUrl = required("VITE_SUPABASE_URL").replace(/\/$/, "");
-  const anonKey = required("VITE_SUPABASE_PUBLISHABLE_KEY");
+  const anonKey = headerSafe(
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    required("VITE_SUPABASE_PUBLISHABLE_KEY"),
+  );
   const email = required("SYNTHETIC_EMAIL");
   const password = required("SYNTHETIC_PASSWORD");
 
