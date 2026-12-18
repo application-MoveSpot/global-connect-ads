@@ -194,7 +194,9 @@ test.describe("Pages protégées — redirection propre (pas écran blanc)", () 
 import * as fs from "fs";
 import * as path from "path";
 
-test.describe("Fonctionnalités critiques — régression Camion LED", () => {
+// L'encart promotionnel « Camion LED » de l'accueil annonceur a été retiré volontairement (étude de
+// marché : outil peu utilisé, réglementation variable selon les pays). Le type de véhicule reste.
+test.describe("Fonctionnalités critiques — type de véhicule Camion LED", () => {
   test("brief nouveau : 'camion_led' présent dans le code source", () => {
     // Test source-level : vérifie que le type de véhicule n'a pas été supprimé
     // (les pages protégées redirigent vers /auth sans Supabase, donc on vérifie les sources)
@@ -203,16 +205,6 @@ test.describe("Fonctionnalités critiques — régression Camion LED", () => {
       "utf-8",
     );
     expect(src).toContain("camion_led");
-  });
-
-  test("annonceur index : section Camion LED présente dans le code source", () => {
-    // Le texte "Camion LED" est dans fr.json (annonceur.promo_led.title) ;
-    // on vérifie que la clé de traduction est bien référencée dans la page.
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "src/routes/advertiser.index.tsx"),
-      "utf-8",
-    );
-    expect(src).toContain("promo_led");
   });
 });
 
