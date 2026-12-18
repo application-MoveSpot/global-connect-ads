@@ -118,6 +118,24 @@ test.describe("Route /admin — visiteur anonyme (non connecté)", () => {
       `L'onglet "${MSG_ADMIN_TAB}" est visible sur /admin/dashboard sans session`,
     ).toBe(false);
   });
+
+  // Régression : ces pages redirigeaient vers /auth pendant que la garde du parent
+  // redirigeait vers /admin/connexion, d'où une boucle de navigation qui figeait l'onglet
+  // (page.evaluate ne répondait plus).
+  for (const route of ["/admin/commissions", "/admin/providers"]) {
+    test(`redirige sans boucle sur ${route}`, async ({ page }) => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await waitForAdminPage(page);
+
+      const url = page.url();
+      const bodyText = await page.evaluate(() => document.body?.innerText?.trim() ?? "");
+
+      expect(
+        isAdminLoginPage(url) || isBlockedContent(bodyText) || bodyText.length === 0,
+        `Accès anonyme ${route} non bloqué. URL: ${url}\nContenu: ${bodyText.slice(0, 200)}`,
+      ).toBe(true);
+    });
+  }
 });
 
 // ── 2. Utilisateur authentifié non-admin ────────────────────────────────────

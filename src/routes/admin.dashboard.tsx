@@ -261,7 +261,7 @@ function AdminDashboard() {
       const session = await getOrRefreshSession();
       if (!alive) return;
       if (!session) {
-        navigate({ to: "/auth" });
+        navigate({ to: "/admin/connexion" });
         return;
       }
       const adminOk = await isAdmin();
