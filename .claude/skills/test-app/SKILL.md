@@ -164,7 +164,7 @@ test.describe("<Nom du parcours>", () => {
 | `wallet-checkout.spec.ts` | Paiement campagne |
 | `proprietaire-fleet.spec.ts` | Gestion flotte propriétaire |
 | `driver-registration.spec.ts` | Inscription chauffeur |
-| `ai-chat-features.spec.ts` | Chatbot FAQ |
+| `advertiser-messages.spec.ts` | Messagerie annonceur (test de fumée) |
 | `dashboards-i18n.spec.ts` | Internationalisation dashboards |
 | `nav-header.spec.ts` | Navigation header |
 | `css-safety.spec.ts` | Overflow horizontal / styles critiques |
