@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 function required(name: string): string {
@@ -21,6 +22,21 @@ function headerSafe(name: string, value: string): string {
   return value.replace(/[^A-Za-z0-9._-]/g, "");
 }
 
+// Empreinte publique de la clé (jamais la valeur) : projet visé, rôle, longueur et début du hachage,
+// pour la comparer à la clé attendue quand la connexion est refusée.
+function describeKey(key: string): string {
+  const sha = createHash("sha256").update(key).digest("hex").slice(0, 10);
+  try {
+    const claims = JSON.parse(Buffer.from(key.split(".")[1] ?? "", "base64url").toString()) as {
+      role?: string;
+      ref?: string;
+    };
+    return `longueur=${key.length} role=${claims.role} projet=${claims.ref} sha256[:10]=${sha}`;
+  } catch {
+    return `longueur=${key.length} (format JWT illisible) sha256[:10]=${sha}`;
+  }
+}
+
 // Rejoue l'écriture que fait l'inscription propriétaire (upsert de owner_profiles avec les
 // colonnes de consentement) avec un compte dédié et déjà confirmé. Un upsert sur la même
 // ligne ne crée ni compte, ni e-mail, ni donnée supplémentaire à chaque passage.
@@ -32,6 +48,8 @@ test("sonde synthétique : connexion, écriture du profil propriétaire, relectu
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     required("VITE_SUPABASE_PUBLISHABLE_KEY"),
   );
+  console.log(`Projet visé : ${new URL(baseUrl).host}`);
+  console.log(`Clé publique utilisée : ${describeKey(anonKey)}`);
   const email = required("SYNTHETIC_EMAIL");
   const password = required("SYNTHETIC_PASSWORD");
 
@@ -39,7 +57,7 @@ test("sonde synthétique : connexion, écriture du profil propriétaire, relectu
     headers: { apikey: anonKey },
     data: { email, password },
   });
-  expect(login.status(), "connexion du compte synthétique").toBe(200);
+  expect(login.status(), `connexion du compte synthétique : ${await login.text()}`).toBe(200);
   const session = (await login.json()) as { access_token: string; user: { id: string } };
   const userId = session.user.id;
 
