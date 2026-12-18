@@ -43,7 +43,7 @@ function describeKey(key: string): string {
 test("sonde synthétique : connexion, écriture du profil propriétaire, relecture", async ({
   request,
 }) => {
-  const baseUrl = required("VITE_SUPABASE_URL").replace(/\/$/, "");
+  const baseUrl = required("SYNTHETIC_SUPABASE_URL").replace(/\/$/, "");
   const anonKey = headerSafe(
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     required("VITE_SUPABASE_PUBLISHABLE_KEY"),
