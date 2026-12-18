@@ -30,3 +30,4 @@ dist-ssr
 # Sonde synthétique
 e2e/synthetic/results.json
 test-results/
+e2e/report/
