@@ -13,7 +13,7 @@ test("sonde synthétique : connexion, écriture du profil propriétaire, relectu
   request,
 }) => {
   const baseUrl = required("VITE_SUPABASE_URL").replace(/\/$/, "");
-  const anonKey = required("VITE_SUPABASE_ANON_KEY");
+  const anonKey = required("VITE_SUPABASE_PUBLISHABLE_KEY");
   const email = required("SYNTHETIC_EMAIL");
   const password = required("SYNTHETIC_PASSWORD");
 
