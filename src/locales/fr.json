@@ -2093,7 +2093,8 @@
     "updated": "Mot de passe mis à jour. Redirection…",
     "new_password_label": "Nouveau mot de passe",
     "confirm_label": "Confirmer",
-    "update_btn": "Mettre à jour"
+    "update_btn": "Mettre à jour",
+    "link_expired": "Ce lien a déjà été utilisé ou a expiré. Si votre mot de passe vient d'être changé, connectez-vous avec le nouveau ; sinon, demandez un nouveau lien."
   },
   "campaign_qr": {
     "crossed_company": "Vous venez de croiser {{company}}",
