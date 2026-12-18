@@ -1,0 +1,45 @@
+name: Deploy probe scheduler
+
+# Worker Cloudflare qui lance la sonde synthétique toutes les 15 minutes (voir
+# workers/probe-scheduler/README.md). Déployé à part du site : il ne se redéploie que si lui-même
+# ou son code change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/probe-scheduler/**"
+      - "src/lib/monitoring/**"
+      - ".github/workflows/deploy-probe-scheduler.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-probe-scheduler
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --ignore-scripts
+
+      - name: Unit tests
+        run: node --experimental-strip-types --test src/lib/monitoring/__tests__/dispatch-probe.test.ts
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy --config workers/probe-scheduler/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
