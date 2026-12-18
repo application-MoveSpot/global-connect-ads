@@ -104,7 +104,7 @@ Retourne UNIQUEMENT un objet JSON :
           role: "user",
           content: sanitizePII(`Date d'analyse: ${analysis_date}
 Campagnes actives et planifiées (${campaigns.length}):
-${calendar}`,
+${calendar}`),
         },
       ],
     });

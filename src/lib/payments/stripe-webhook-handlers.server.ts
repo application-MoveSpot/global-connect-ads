@@ -187,7 +187,8 @@ export async function handleStripeEvent(
                     .from("campaign_requests")
                     .select("spot_name, early_termination_penalty_cents, cancelled_at")
                     .eq("id", campaignId)
-                    .maybeSingle();
+                    .maybeSingle()
+                    .overrideTypes<{ spot_name: string | null; early_termination_penalty_cents: number | null; cancelled_at: string | null } | null, { merge: false }>();
                   const { sendAppEmailSafe } = await import("@/lib/email/send.server");
                   await sendAppEmailSafe({
                     templateName: "campaign-cancellation-confirmed",
@@ -200,7 +201,7 @@ export async function handleStripeEvent(
                           ?.early_termination_penalty_cents ?? 0) / 100
                       ).toLocaleString("fr-FR", { minimumFractionDigits: 2 }),
                       cancelledAt: (camp as { cancelled_at?: string | null } | null)?.cancelled_at
-                        ? new Date((camp as { cancelled_at: string }).cancelled_at).toLocaleDateString("fr-FR")
+                        ? new Date(camp!.cancelled_at!).toLocaleDateString("fr-FR")
                         : "",
                     },
                   });
