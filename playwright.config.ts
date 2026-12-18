@@ -10,6 +10,7 @@ const ccrLaunchOptions = existsSync(CCR_CHROMIUM)
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/synthetic/**",
   fullyParallel: false,
   retries: process.env.CI ? 2 : 1,
   workers: 1,

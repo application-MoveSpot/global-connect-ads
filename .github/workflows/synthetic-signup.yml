@@ -1,0 +1,97 @@
+name: Synthetic signup probe
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: synthetic-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    name: Sonde profil propriétaire
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      SYNTHETIC_EMAIL: ${{ secrets.SYNTHETIC_EMAIL }}
+      SYNTHETIC_PASSWORD: ${{ secrets.SYNTHETIC_PASSWORD }}
+      ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la configuration
+        id: cfg
+        run: |
+          missing=""
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY SYNTHETIC_EMAIL SYNTHETIC_PASSWORD; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Sonde inactive, secrets manquants :$missing"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.configured == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.cfg.outputs.configured == 'true'
+        run: npm ci --legacy-peer-deps --ignore-scripts
+
+      - name: Lancer la sonde
+        id: probe
+        if: steps.cfg.outputs.configured == 'true'
+        continue-on-error: true
+        run: node node_modules/@playwright/test/cli.js test -c playwright.synthetic.config.ts
+
+      - name: Alerte et rétablissement
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          PROBE_OUTCOME: ${{ steps.probe.outcome }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open_issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=synthetic-failure&state=open&per_page=1" --jq '.[0].number // empty')
+
+          notify() {
+            if [ -z "$ALERT_WEBHOOK_URL" ]; then return 0; fi
+            payload=$(jq -n --arg status "$1" --arg run "$run_url" --arg at "$(date -u +%FT%TZ)" \
+              '{service:"movespot-owner-profile-probe", status:$status, run_url:$run, at:$at}')
+            curl -fsS -X POST -H "Content-Type: application/json" -d "$payload" "$ALERT_WEBHOOK_URL" >/dev/null \
+              || echo "::warning::Envoi du webhook d'alerte échoué"
+          }
+
+          if [ "$PROBE_OUTCOME" = "failure" ]; then
+            if [ -z "$open_issue" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Sonde synthétique en échec : écriture du profil propriétaire" \
+                -f body="La sonde qui rejoue l'écriture du profil propriétaire (connexion, upsert avec consentements, relecture) a échoué deux fois de suite.
+
+          Détail : $run_url
+
+          Cette issue se ferme toute seule quand la sonde repasse au vert." \
+                -f "labels[]=synthetic-failure" >/dev/null
+              notify down
+            fi
+            exit 1
+          fi
+
+          if [ -n "$open_issue" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$open_issue/comments" -f body="Service rétabli : la sonde est repassée au vert. $run_url" >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$open_issue" -f state=closed >/dev/null
+            notify recovered
+          fi

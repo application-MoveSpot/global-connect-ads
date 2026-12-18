@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Variable manquante : ${name}`);
+  return value;
+}
+
+// Rejoue l'écriture que fait l'inscription propriétaire (upsert de owner_profiles avec les
+// colonnes de consentement) avec un compte dédié et déjà confirmé. Un upsert sur la même
+// ligne ne crée ni compte, ni e-mail, ni donnée supplémentaire à chaque passage.
+test("sonde synthétique : connexion, écriture du profil propriétaire, relecture", async ({
+  request,
+}) => {
+  const baseUrl = required("VITE_SUPABASE_URL").replace(/\/$/, "");
+  const anonKey = required("VITE_SUPABASE_ANON_KEY");
+  const email = required("SYNTHETIC_EMAIL");
+  const password = required("SYNTHETIC_PASSWORD");
+
+  const login = await request.post(`${baseUrl}/auth/v1/token?grant_type=password`, {
+    headers: { apikey: anonKey },
+    data: { email, password },
+  });
+  expect(login.status(), "connexion du compte synthétique").toBe(200);
+  const session = (await login.json()) as { access_token: string; user: { id: string } };
+  const userId = session.user.id;
+
+  const headers = { apikey: anonKey, Authorization: `Bearer ${session.access_token}` };
+  const now = new Date().toISOString();
+
+  const upsert = await request.post(`${baseUrl}/rest/v1/owner_profiles?on_conflict=user_id`, {
+    headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
+    data: {
+      user_id: userId,
+      full_name: "SYNTHETIC PROBE",
+      terms_accepted_at: now,
+      terms_version: "2026-11",
+      privacy_accepted_at: now,
+      privacy_version: "2026-11",
+      marketing_consent: false,
+      marketing_consent_at: null,
+    },
+  });
+  expect(upsert.status(), `écriture owner_profiles : ${await upsert.text()}`).toBeLessThan(300);
+
+  const read = await request.get(
+    `${baseUrl}/rest/v1/owner_profiles?user_id=eq.${userId}&select=marketing_consent,terms_accepted_at`,
+    { headers },
+  );
+  expect(read.status(), "lecture owner_profiles").toBe(200);
+  const rows = (await read.json()) as { terms_accepted_at: string | null }[];
+  expect(rows, "le profil synthétique doit exister").toHaveLength(1);
+  expect(rows[0]!.terms_accepted_at, "consentement CGU enregistré").toBeTruthy();
+});
