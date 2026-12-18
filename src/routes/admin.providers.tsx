@@ -87,7 +87,7 @@ function AdminProvidersPage() {
   const load = useCallback(async () => {
     const session = await getOrRefreshSession();
     if (!session) {
-      navigate({ to: "/auth" });
+      navigate({ to: "/admin/connexion" });
       return;
     }
     const { data: roles } = await supabase
