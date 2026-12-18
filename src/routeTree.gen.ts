@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AnnonceurRouteImport } from './routes/annonceur'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
@@ -26,7 +25,6 @@ import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as PromoPoseurRouteImport } from './routes/promo-poseur'
 import { Route as PromoShortRouteImport } from './routes/promo-short'
-import { Route as ProprietaireRouteImport } from './routes/proprietaire'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecuriteRouteImport } from './routes/securite'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -74,9 +72,13 @@ import { Route as AdvertiserPortefeuilleRouteImport } from './routes/advertiser.
 import { Route as AdvertiserPreview3dRouteImport } from './routes/advertiser.preview-3d'
 import { Route as AdvertiserProfilRouteImport } from './routes/advertiser.profil'
 import { Route as AdvertiserRemboursementRouteImport } from './routes/advertiser.remboursement'
+import { Route as AnnonceurIndexRouteImport } from './routes/annonceur.index'
+import { Route as AnnonceurSplatRouteImport } from './routes/annonceur.$'
 import { Route as ApiFaqChatRouteImport } from './routes/api/faq-chat'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as CCampaignIdRouteImport } from './routes/c.$campaignId'
+import { Route as ChauffeurIndexRouteImport } from './routes/chauffeur.index'
+import { Route as ChauffeurSplatRouteImport } from './routes/chauffeur.$'
 import { Route as CommercialIndexRouteImport } from './routes/commercial.index'
 import { Route as CommercialInscriptionRouteImport } from './routes/commercial.inscription'
 import { Route as CreateurIndexRouteImport } from './routes/createur.index'
@@ -99,6 +101,10 @@ import { Route as OwnerTrackingRouteImport } from './routes/owner.tracking'
 import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerInscriptionRouteImport } from './routes/partner.inscription'
 import { Route as PartnerProfilRouteImport } from './routes/partner.profil'
+import { Route as PrestataireIndexRouteImport } from './routes/prestataire.index'
+import { Route as PrestataireSplatRouteImport } from './routes/prestataire.$'
+import { Route as ProprietaireIndexRouteImport } from './routes/proprietaire.index'
+import { Route as ProprietaireSplatRouteImport } from './routes/proprietaire.$'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
 import { Route as ProviderConnexionRouteImport } from './routes/provider.connexion'
 import { Route as ProviderInscriptionRouteImport } from './routes/provider.inscription'
@@ -152,11 +158,6 @@ const PublicRoute = PublicRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnnonceurRoute = AnnonceurRouteImport.update({
-  id: '/annonceur',
-  path: '/annonceur',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -227,11 +228,6 @@ const PromoPoseurRoute = PromoPoseurRouteImport.update({
 const PromoShortRoute = PromoShortRouteImport.update({
   id: '/promo-short',
   path: '/promo-short',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProprietaireRoute = ProprietaireRouteImport.update({
-  id: '/proprietaire',
-  path: '/proprietaire',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -475,6 +471,16 @@ const AdvertiserRemboursementRoute = AdvertiserRemboursementRouteImport.update({
   path: '/advertiser/remboursement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnnonceurIndexRoute = AnnonceurIndexRouteImport.update({
+  id: '/annonceur/',
+  path: '/annonceur/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnonceurSplatRoute = AnnonceurSplatRouteImport.update({
+  id: '/annonceur/$',
+  path: '/annonceur/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFaqChatRoute = ApiFaqChatRouteImport.update({
   id: '/api/faq-chat',
   path: '/api/faq-chat',
@@ -488,6 +494,16 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const CCampaignIdRoute = CCampaignIdRouteImport.update({
   id: '/c/$campaignId',
   path: '/c/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChauffeurIndexRoute = ChauffeurIndexRouteImport.update({
+  id: '/chauffeur/',
+  path: '/chauffeur/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChauffeurSplatRoute = ChauffeurSplatRouteImport.update({
+  id: '/chauffeur/$',
+  path: '/chauffeur/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommercialIndexRoute = CommercialIndexRouteImport.update({
@@ -598,6 +614,26 @@ const PartnerInscriptionRoute = PartnerInscriptionRouteImport.update({
 const PartnerProfilRoute = PartnerProfilRouteImport.update({
   id: '/partner/profil',
   path: '/partner/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrestataireIndexRoute = PrestataireIndexRouteImport.update({
+  id: '/prestataire/',
+  path: '/prestataire/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrestataireSplatRoute = PrestataireSplatRouteImport.update({
+  id: '/prestataire/$',
+  path: '/prestataire/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProprietaireIndexRoute = ProprietaireIndexRouteImport.update({
+  id: '/proprietaire/',
+  path: '/proprietaire/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProprietaireSplatRoute = ProprietaireSplatRouteImport.update({
+  id: '/proprietaire/$',
+  path: '/proprietaire/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProviderIndexRoute = ProviderIndexRouteImport.update({
@@ -843,7 +879,6 @@ const ApiV1ProposalsProposalIdAcceptRoute =
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -858,7 +893,6 @@ export interface FileRoutesByFullPath {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
-  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -904,9 +938,11 @@ export interface FileRoutesByFullPath {
   '/advertiser/preview-3d': typeof AdvertiserPreview3dRoute
   '/advertiser/profil': typeof AdvertiserProfilRoute
   '/advertiser/remboursement': typeof AdvertiserRemboursementRoute
+  '/annonceur/$': typeof AnnonceurSplatRoute
   '/api/faq-chat': typeof ApiFaqChatRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
+  '/chauffeur/$': typeof ChauffeurSplatRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
   '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
@@ -924,6 +960,8 @@ export interface FileRoutesByFullPath {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/prestataire/$': typeof PrestataireSplatRoute
+  '/proprietaire/$': typeof ProprietaireSplatRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -931,11 +969,15 @@ export interface FileRoutesByFullPath {
   '/provider/tracking': typeof ProviderTrackingRoute
   '/providers/$providerId': typeof ProvidersProviderIdRoute
   '/advertiser/': typeof AdvertiserIndexRoute
+  '/annonceur/': typeof AnnonceurIndexRoute
+  '/chauffeur/': typeof ChauffeurIndexRoute
   '/commercial/': typeof CommercialIndexRoute
   '/createur/': typeof CreateurIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/owner/': typeof OwnerIndexRoute
   '/partner/': typeof PartnerIndexRoute
+  '/prestataire/': typeof PrestataireIndexRoute
+  '/proprietaire/': typeof ProprietaireIndexRoute
   '/provider/': typeof ProviderIndexRoute
   '/providers/': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -978,7 +1020,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
-  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -993,7 +1034,6 @@ export interface FileRoutesByTo {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
-  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1039,9 +1079,11 @@ export interface FileRoutesByTo {
   '/advertiser/preview-3d': typeof AdvertiserPreview3dRoute
   '/advertiser/profil': typeof AdvertiserProfilRoute
   '/advertiser/remboursement': typeof AdvertiserRemboursementRoute
+  '/annonceur/$': typeof AnnonceurSplatRoute
   '/api/faq-chat': typeof ApiFaqChatRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
+  '/chauffeur/$': typeof ChauffeurSplatRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
   '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
@@ -1058,6 +1100,8 @@ export interface FileRoutesByTo {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/prestataire/$': typeof PrestataireSplatRoute
+  '/proprietaire/$': typeof ProprietaireSplatRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -1066,11 +1110,15 @@ export interface FileRoutesByTo {
   '/providers/$providerId': typeof ProvidersProviderIdRoute
   '/': typeof PublicIndexRoute
   '/advertiser': typeof AdvertiserIndexRoute
+  '/annonceur': typeof AnnonceurIndexRoute
+  '/chauffeur': typeof ChauffeurIndexRoute
   '/commercial': typeof CommercialIndexRoute
   '/createur': typeof CreateurIndexRoute
   '/driver': typeof DriverIndexRoute
   '/owner': typeof OwnerIndexRoute
   '/partner': typeof PartnerIndexRoute
+  '/prestataire': typeof PrestataireIndexRoute
+  '/proprietaire': typeof ProprietaireIndexRoute
   '/provider': typeof ProviderIndexRoute
   '/providers': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -1115,7 +1163,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
-  '/annonceur': typeof AnnonceurRoute
   '/auth': typeof AuthRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -1130,7 +1177,6 @@ export interface FileRoutesById {
   '/pitch': typeof PitchRoute
   '/promo-poseur': typeof PromoPoseurRoute
   '/promo-short': typeof PromoShortRoute
-  '/proprietaire': typeof ProprietaireRoute
   '/reset-password': typeof ResetPasswordRoute
   '/securite': typeof SecuriteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1176,9 +1222,11 @@ export interface FileRoutesById {
   '/advertiser/preview-3d': typeof AdvertiserPreview3dRoute
   '/advertiser/profil': typeof AdvertiserProfilRoute
   '/advertiser/remboursement': typeof AdvertiserRemboursementRoute
+  '/annonceur/$': typeof AnnonceurSplatRoute
   '/api/faq-chat': typeof ApiFaqChatRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$campaignId': typeof CCampaignIdRoute
+  '/chauffeur/$': typeof ChauffeurSplatRoute
   '/commercial/inscription': typeof CommercialInscriptionRoute
   '/createur/inscription': typeof CreateurInscriptionRoute
   '/driver/ecran': typeof DriverEcranRoute
@@ -1196,6 +1244,8 @@ export interface FileRoutesById {
   '/owner/tracking': typeof OwnerTrackingRoute
   '/partner/inscription': typeof PartnerInscriptionRoute
   '/partner/profil': typeof PartnerProfilRoute
+  '/prestataire/$': typeof PrestataireSplatRoute
+  '/proprietaire/$': typeof ProprietaireSplatRoute
   '/provider/connexion': typeof ProviderConnexionRoute
   '/provider/inscription': typeof ProviderInscriptionRoute
   '/provider/missions': typeof ProviderMissionsRoute
@@ -1204,11 +1254,15 @@ export interface FileRoutesById {
   '/providers/$providerId': typeof ProvidersProviderIdRoute
   '/_public/': typeof PublicIndexRoute
   '/advertiser/': typeof AdvertiserIndexRoute
+  '/annonceur/': typeof AnnonceurIndexRoute
+  '/chauffeur/': typeof ChauffeurIndexRoute
   '/commercial/': typeof CommercialIndexRoute
   '/createur/': typeof CreateurIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/owner/': typeof OwnerIndexRoute
   '/partner/': typeof PartnerIndexRoute
+  '/prestataire/': typeof PrestataireIndexRoute
+  '/proprietaire/': typeof ProprietaireIndexRoute
   '/provider/': typeof ProviderIndexRoute
   '/providers/': typeof ProvidersIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -1254,7 +1308,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1269,7 +1322,6 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
-    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1315,9 +1367,11 @@ export interface FileRouteTypes {
     | '/advertiser/preview-3d'
     | '/advertiser/profil'
     | '/advertiser/remboursement'
+    | '/annonceur/$'
     | '/api/faq-chat'
     | '/api/health'
     | '/c/$campaignId'
+    | '/chauffeur/$'
     | '/commercial/inscription'
     | '/createur/inscription'
     | '/driver/ecran'
@@ -1335,6 +1389,8 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/prestataire/$'
+    | '/proprietaire/$'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1342,11 +1398,15 @@ export interface FileRouteTypes {
     | '/provider/tracking'
     | '/providers/$providerId'
     | '/advertiser/'
+    | '/annonceur/'
+    | '/chauffeur/'
     | '/commercial/'
     | '/createur/'
     | '/driver/'
     | '/owner/'
     | '/partner/'
+    | '/prestataire/'
+    | '/proprietaire/'
     | '/provider/'
     | '/providers/'
     | '/.lovable/oauth/consent'
@@ -1389,7 +1449,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
-    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1404,7 +1463,6 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
-    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1450,9 +1508,11 @@ export interface FileRouteTypes {
     | '/advertiser/preview-3d'
     | '/advertiser/profil'
     | '/advertiser/remboursement'
+    | '/annonceur/$'
     | '/api/faq-chat'
     | '/api/health'
     | '/c/$campaignId'
+    | '/chauffeur/$'
     | '/commercial/inscription'
     | '/createur/inscription'
     | '/driver/ecran'
@@ -1469,6 +1529,8 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/prestataire/$'
+    | '/proprietaire/$'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1477,11 +1539,15 @@ export interface FileRouteTypes {
     | '/providers/$providerId'
     | '/'
     | '/advertiser'
+    | '/annonceur'
+    | '/chauffeur'
     | '/commercial'
     | '/createur'
     | '/driver'
     | '/owner'
     | '/partner'
+    | '/prestataire'
+    | '/proprietaire'
     | '/provider'
     | '/providers'
     | '/.lovable/oauth/consent'
@@ -1525,7 +1591,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_public'
     | '/admin'
-    | '/annonceur'
     | '/auth'
     | '/cgv'
     | '/confidentialite'
@@ -1540,7 +1605,6 @@ export interface FileRouteTypes {
     | '/pitch'
     | '/promo-poseur'
     | '/promo-short'
-    | '/proprietaire'
     | '/reset-password'
     | '/securite'
     | '/sitemap.xml'
@@ -1586,9 +1650,11 @@ export interface FileRouteTypes {
     | '/advertiser/preview-3d'
     | '/advertiser/profil'
     | '/advertiser/remboursement'
+    | '/annonceur/$'
     | '/api/faq-chat'
     | '/api/health'
     | '/c/$campaignId'
+    | '/chauffeur/$'
     | '/commercial/inscription'
     | '/createur/inscription'
     | '/driver/ecran'
@@ -1606,6 +1672,8 @@ export interface FileRouteTypes {
     | '/owner/tracking'
     | '/partner/inscription'
     | '/partner/profil'
+    | '/prestataire/$'
+    | '/proprietaire/$'
     | '/provider/connexion'
     | '/provider/inscription'
     | '/provider/missions'
@@ -1614,11 +1682,15 @@ export interface FileRouteTypes {
     | '/providers/$providerId'
     | '/_public/'
     | '/advertiser/'
+    | '/annonceur/'
+    | '/chauffeur/'
     | '/commercial/'
     | '/createur/'
     | '/driver/'
     | '/owner/'
     | '/partner/'
+    | '/prestataire/'
+    | '/proprietaire/'
     | '/provider/'
     | '/providers/'
     | '/.lovable/oauth/consent'
@@ -1663,7 +1735,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
-  AnnonceurRoute: typeof AnnonceurRoute
   AuthRoute: typeof AuthRoute
   CgvRoute: typeof CgvRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
@@ -1678,7 +1749,6 @@ export interface RootRouteChildren {
   PitchRoute: typeof PitchRoute
   PromoPoseurRoute: typeof PromoPoseurRoute
   PromoShortRoute: typeof PromoShortRoute
-  ProprietaireRoute: typeof ProprietaireRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SecuriteRoute: typeof SecuriteRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1697,9 +1767,11 @@ export interface RootRouteChildren {
   AdvertiserPreview3dRoute: typeof AdvertiserPreview3dRoute
   AdvertiserProfilRoute: typeof AdvertiserProfilRoute
   AdvertiserRemboursementRoute: typeof AdvertiserRemboursementRoute
+  AnnonceurSplatRoute: typeof AnnonceurSplatRoute
   ApiFaqChatRoute: typeof ApiFaqChatRoute
   ApiHealthRoute: typeof ApiHealthRoute
   CCampaignIdRoute: typeof CCampaignIdRoute
+  ChauffeurSplatRoute: typeof ChauffeurSplatRoute
   CommercialInscriptionRoute: typeof CommercialInscriptionRoute
   CreateurInscriptionRoute: typeof CreateurInscriptionRoute
   DriverEcranRoute: typeof DriverEcranRoute
@@ -1717,6 +1789,8 @@ export interface RootRouteChildren {
   OwnerTrackingRoute: typeof OwnerTrackingRoute
   PartnerInscriptionRoute: typeof PartnerInscriptionRoute
   PartnerProfilRoute: typeof PartnerProfilRoute
+  PrestataireSplatRoute: typeof PrestataireSplatRoute
+  ProprietaireSplatRoute: typeof ProprietaireSplatRoute
   ProviderConnexionRoute: typeof ProviderConnexionRoute
   ProviderInscriptionRoute: typeof ProviderInscriptionRoute
   ProviderMissionsRoute: typeof ProviderMissionsRoute
@@ -1724,11 +1798,15 @@ export interface RootRouteChildren {
   ProviderTrackingRoute: typeof ProviderTrackingRoute
   ProvidersProviderIdRoute: typeof ProvidersProviderIdRoute
   AdvertiserIndexRoute: typeof AdvertiserIndexRoute
+  AnnonceurIndexRoute: typeof AnnonceurIndexRoute
+  ChauffeurIndexRoute: typeof ChauffeurIndexRoute
   CommercialIndexRoute: typeof CommercialIndexRoute
   CreateurIndexRoute: typeof CreateurIndexRoute
   DriverIndexRoute: typeof DriverIndexRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
   PartnerIndexRoute: typeof PartnerIndexRoute
+  PrestataireIndexRoute: typeof PrestataireIndexRoute
+  ProprietaireIndexRoute: typeof ProprietaireIndexRoute
   ProviderIndexRoute: typeof ProviderIndexRoute
   ProvidersIndexRoute: typeof ProvidersIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -1779,13 +1857,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/annonceur': {
-      id: '/annonceur'
-      path: '/annonceur'
-      fullPath: '/annonceur'
-      preLoaderRoute: typeof AnnonceurRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1884,13 +1955,6 @@ declare module '@tanstack/react-router' {
       path: '/promo-short'
       fullPath: '/promo-short'
       preLoaderRoute: typeof PromoShortRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/proprietaire': {
-      id: '/proprietaire'
-      path: '/proprietaire'
-      fullPath: '/proprietaire'
-      preLoaderRoute: typeof ProprietaireRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -2222,6 +2286,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdvertiserRemboursementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/annonceur/': {
+      id: '/annonceur/'
+      path: '/annonceur'
+      fullPath: '/annonceur/'
+      preLoaderRoute: typeof AnnonceurIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/annonceur/$': {
+      id: '/annonceur/$'
+      path: '/annonceur/$'
+      fullPath: '/annonceur/$'
+      preLoaderRoute: typeof AnnonceurSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/faq-chat': {
       id: '/api/faq-chat'
       path: '/api/faq-chat'
@@ -2241,6 +2319,20 @@ declare module '@tanstack/react-router' {
       path: '/c/$campaignId'
       fullPath: '/c/$campaignId'
       preLoaderRoute: typeof CCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chauffeur/': {
+      id: '/chauffeur/'
+      path: '/chauffeur'
+      fullPath: '/chauffeur/'
+      preLoaderRoute: typeof ChauffeurIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chauffeur/$': {
+      id: '/chauffeur/$'
+      path: '/chauffeur/$'
+      fullPath: '/chauffeur/$'
+      preLoaderRoute: typeof ChauffeurSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commercial/': {
@@ -2395,6 +2487,34 @@ declare module '@tanstack/react-router' {
       path: '/partner/profil'
       fullPath: '/partner/profil'
       preLoaderRoute: typeof PartnerProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prestataire/': {
+      id: '/prestataire/'
+      path: '/prestataire'
+      fullPath: '/prestataire/'
+      preLoaderRoute: typeof PrestataireIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prestataire/$': {
+      id: '/prestataire/$'
+      path: '/prestataire/$'
+      fullPath: '/prestataire/$'
+      preLoaderRoute: typeof PrestataireSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proprietaire/': {
+      id: '/proprietaire/'
+      path: '/proprietaire'
+      fullPath: '/proprietaire/'
+      preLoaderRoute: typeof ProprietaireIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proprietaire/$': {
+      id: '/proprietaire/$'
+      path: '/proprietaire/$'
+      fullPath: '/proprietaire/$'
+      preLoaderRoute: typeof ProprietaireSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/provider/': {
@@ -2821,7 +2941,6 @@ const ApiV1BriefsRouteWithChildren = ApiV1BriefsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
-  AnnonceurRoute: AnnonceurRoute,
   AuthRoute: AuthRoute,
   CgvRoute: CgvRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
@@ -2836,7 +2955,6 @@ const rootRouteChildren: RootRouteChildren = {
   PitchRoute: PitchRoute,
   PromoPoseurRoute: PromoPoseurRoute,
   PromoShortRoute: PromoShortRoute,
-  ProprietaireRoute: ProprietaireRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SecuriteRoute: SecuriteRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -2856,9 +2974,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdvertiserPreview3dRoute: AdvertiserPreview3dRoute,
   AdvertiserProfilRoute: AdvertiserProfilRoute,
   AdvertiserRemboursementRoute: AdvertiserRemboursementRoute,
+  AnnonceurSplatRoute: AnnonceurSplatRoute,
   ApiFaqChatRoute: ApiFaqChatRoute,
   ApiHealthRoute: ApiHealthRoute,
   CCampaignIdRoute: CCampaignIdRoute,
+  ChauffeurSplatRoute: ChauffeurSplatRoute,
   CommercialInscriptionRoute: CommercialInscriptionRoute,
   CreateurInscriptionRoute: CreateurInscriptionRoute,
   DriverEcranRoute: DriverEcranRoute,
@@ -2876,6 +2996,8 @@ const rootRouteChildren: RootRouteChildren = {
   OwnerTrackingRoute: OwnerTrackingRoute,
   PartnerInscriptionRoute: PartnerInscriptionRoute,
   PartnerProfilRoute: PartnerProfilRoute,
+  PrestataireSplatRoute: PrestataireSplatRoute,
+  ProprietaireSplatRoute: ProprietaireSplatRoute,
   ProviderConnexionRoute: ProviderConnexionRoute,
   ProviderInscriptionRoute: ProviderInscriptionRoute,
   ProviderMissionsRoute: ProviderMissionsRoute,
@@ -2883,11 +3005,15 @@ const rootRouteChildren: RootRouteChildren = {
   ProviderTrackingRoute: ProviderTrackingRoute,
   ProvidersProviderIdRoute: ProvidersProviderIdRoute,
   AdvertiserIndexRoute: AdvertiserIndexRoute,
+  AnnonceurIndexRoute: AnnonceurIndexRoute,
+  ChauffeurIndexRoute: ChauffeurIndexRoute,
   CommercialIndexRoute: CommercialIndexRoute,
   CreateurIndexRoute: CreateurIndexRoute,
   DriverIndexRoute: DriverIndexRoute,
   OwnerIndexRoute: OwnerIndexRoute,
   PartnerIndexRoute: PartnerIndexRoute,
+  PrestataireIndexRoute: PrestataireIndexRoute,
+  ProprietaireIndexRoute: ProprietaireIndexRoute,
   ProviderIndexRoute: ProviderIndexRoute,
   ProvidersIndexRoute: ProvidersIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
