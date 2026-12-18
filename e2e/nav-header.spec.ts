@@ -199,16 +199,6 @@ test.describe("Nav/Header — vérifications source", () => {
     expect(src, "admin.tsx n'utilise pas <AppHeader").toContain("<AppHeader");
   });
 
-  test("Navbar.tsx contient LanguageSwitcher dans le menu mobile", () => {
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "src/components/shared/Navbar.tsx"),
-      "utf-8",
-    );
-    expect(src, "LanguageSwitcher absent du menu mobile dans Navbar.tsx").toContain(
-      "LanguageSwitcher",
-    );
-  });
-
   test("AppHeader.tsx est un composant header autonome (pas de liens nav)", () => {
     const src = fs.readFileSync(
       path.join(process.cwd(), "src/components/app/AppHeader.tsx"),
@@ -238,5 +228,35 @@ test.describe("Nav/Header — vérifications source", () => {
         `Navbar importée dans une page privée : ${route}`,
       ).toBe(false);
     }
+  });
+});
+
+// La langue suit la langue du navigateur (src/lib/i18n.ts) : il n'y a pas de sélecteur dans
+// l'application, l'utilisateur la change dans les réglages de son navigateur ou de son système.
+test.describe("Langue — détectée depuis le navigateur", () => {
+  test.describe("navigateur en anglais", () => {
+    test.use({ locale: "en-US" });
+    test("la page s'affiche en anglais", async ({ page }) => {
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "en", { timeout: 15_000 });
+      await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    });
+  });
+
+  test.describe("navigateur en arabe", () => {
+    test.use({ locale: "ar-SA" });
+    test("la page s'affiche en arabe, de droite à gauche", async ({ page }) => {
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "ar", { timeout: 15_000 });
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    });
+  });
+
+  test.describe("navigateur en français", () => {
+    test.use({ locale: "fr-FR" });
+    test("la page reste en français", async ({ page }) => {
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    });
   });
 });
