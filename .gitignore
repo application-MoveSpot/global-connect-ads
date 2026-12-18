@@ -26,3 +26,7 @@ dist-ssr
 .nitro
 *.local
 .wrangler/
+
+# Sonde synthétique
+e2e/synthetic/results.json
+test-results/
