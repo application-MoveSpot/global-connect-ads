@@ -37,6 +37,21 @@ function describeKey(key: string): string {
   }
 }
 
+// Indices sur les identifiants du compte de test, sans jamais afficher leur valeur : longueur,
+// espaces ou retours à la ligne aux extrémités ou à l'intérieur, caractères non ASCII.
+function describeCredentials(rawEmail: string, rawPassword: string): string {
+  const flags = (raw: string) =>
+    [
+      raw !== raw.trim() ? "espace/retour aux extrémités" : "",
+      /\s/.test(raw.trim()) ? "espace/retour interne" : "",
+      /[^\x20-\x7e]/.test(raw) ? "caractère non ASCII" : "",
+    ]
+      .filter(Boolean)
+      .join(", ") || "aucun défaut";
+  const domain = rawEmail.trim().split("@")[1] ?? "?";
+  return `e-mail : longueur=${rawEmail.trim().length} domaine=${domain} (${flags(rawEmail)}) ; mot de passe : longueur=${rawPassword.trim().length} (${flags(rawPassword)})`;
+}
+
 // Rejoue l'écriture que fait l'inscription propriétaire (upsert de owner_profiles avec les
 // colonnes de consentement) avec un compte dédié et déjà confirmé. Un upsert sur la même
 // ligne ne crée ni compte, ni e-mail, ni donnée supplémentaire à chaque passage.
@@ -52,6 +67,9 @@ test("sonde synthétique : connexion, écriture du profil propriétaire, relectu
   console.log(`Clé publique utilisée : ${describeKey(anonKey)}`);
   const email = required("SYNTHETIC_EMAIL");
   const password = required("SYNTHETIC_PASSWORD");
+  console.log(
+    `Identifiants reçus : ${describeCredentials(process.env.SYNTHETIC_EMAIL ?? "", process.env.SYNTHETIC_PASSWORD ?? "")}`,
+  );
 
   const login = await request.post(`${baseUrl}/auth/v1/token?grant_type=password`, {
     headers: { apikey: anonKey },
