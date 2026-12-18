@@ -2093,7 +2093,8 @@
     "updated": "Password updated. Redirecting…",
     "new_password_label": "New password",
     "confirm_label": "Confirm",
-    "update_btn": "Update"
+    "update_btn": "Update",
+    "link_expired": "This link was already used or has expired. If your password was just changed, sign in with the new one; otherwise, request a new link."
   },
   "campaign_qr": {
     "crossed_company": "You just crossed {{company}}",

@@ -32,6 +32,7 @@ function ResetPasswordPage() {
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     // Detect recovery link (Supabase places "type=recovery" in URL hash)
@@ -62,6 +63,8 @@ function ResetPasswordPage() {
 
   const updatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Un second envoi après un succès perdrait la session et afficherait une fausse erreur.
+    if (done) return;
     setError("");
     setInfo("");
     setLoading(true);
@@ -76,8 +79,11 @@ function ResetPasswordPage() {
       return;
     }
     const { error } = await supabase.auth.updateUser({ password });
-    if (error) setError(error.message);
-    else {
+    if (error) {
+      // « Auth session missing! » = lien déjà utilisé ou expiré : message clair plutôt que le texte brut.
+      setError(/session/i.test(error.message) ? t("reset_password.link_expired") : error.message);
+    } else {
+      setDone(true);
       setInfo(t("reset_password.updated"));
       setTimeout(() => navigate({ to: "/" }), 1500);
     }
@@ -204,7 +210,7 @@ function ResetPasswordPage() {
             )}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || done}
               className="w-full rounded-lg bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 transition disabled:opacity-60"
             >
               {loading ? "..." : t("reset_password.update_btn")}
