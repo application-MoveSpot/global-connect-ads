@@ -2,6 +2,16 @@
 const CACHE = "movespot-official-logo-v2";
 const PRECACHE = ["/icon-192.png", "/icon-512.png", "/manifest.webmanifest"];
 
+// La copie doit être faite AVANT de renvoyer la réponse à la page : cloner plus tard, dans le
+// `then` de caches.open, échoue (« Response body is already used ») dès que la page a lu le corps.
+// Un échec d'écriture en cache (quota, requête partielle) ne doit jamais casser la page.
+function cachePut(request, copy) {
+  caches
+    .open(CACHE)
+    .then((c) => c.put(request, copy))
+    .catch(() => {});
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -39,7 +49,7 @@ self.addEventListener("fetch", (event) => {
         (cached) =>
           cached ??
           fetch(request).then((res) => {
-            if (res.ok) caches.open(CACHE).then((c) => c.put(request, res.clone()));
+            if (res.ok) cachePut(request, res.clone());
             return res;
           }),
       ),
@@ -52,7 +62,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(request, res.clone()));
+          if (res.ok) cachePut(request, res.clone());
           return res;
         })
         .catch(() => caches.match(request)),
