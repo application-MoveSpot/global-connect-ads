@@ -19,8 +19,12 @@ type Room = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
 
-/** Fetch or create the advertiser's open support room. */
-async function getOrCreateRoom(uid: string): Promise<Room> {
+/**
+ * Fetch or create the advertiser's open support room.
+ * Returns null when the room can be neither read nor created (RLS refusal, expired session,
+ * network error): the widget then stays inactive instead of throwing.
+ */
+async function getOrCreateRoom(uid: string): Promise<Room | null> {
   const { data: existing } = await sb
     .from("support_rooms")
     .select("id, last_read_at")
@@ -38,7 +42,7 @@ async function getOrCreateRoom(uid: string): Promise<Room> {
     .select("id, last_read_at")
     .single();
 
-  return created as Room;
+  return (created as Room | null) ?? null;
 }
 
 /**
@@ -94,6 +98,7 @@ export function AdvertiserChatWidget() {
       if (!session) return;
 
       const r = await getOrCreateRoom(session.user.id);
+      if (!r) return;
       setRoom(r);
 
       const count = await fetchUnreadCount(r.id, r.last_read_at);

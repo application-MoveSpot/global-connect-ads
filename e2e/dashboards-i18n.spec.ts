@@ -24,6 +24,8 @@ const IGNORE_ERROR_PATTERNS = [
   /Content Security Policy/i,
   /frame-ancestors/i,
   /supabase/i,
+  // Le test injecte un jeton factice : le serveur le refuse et BetaGuard laisse passer (échec ouvert).
+  /BetaGuard: check_beta_access/i,
   /i18next/i,
   /mapbox/i,
   /stripe/i,
