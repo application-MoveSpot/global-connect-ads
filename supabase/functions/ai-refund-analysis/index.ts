@@ -9,7 +9,7 @@ const corsHeaders = {
 };
 
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 // ── JSON schema de réponse attendu de Claude ──────────────────────────────────
 const SYSTEM_PROMPT = `Tu es un moteur d'analyse de conformité et de détection de fraude pour MoveSpot, plateforme de publicité mobile sur véhicules en France (taxi, VTC, camionnettes, etc.).
@@ -178,10 +178,10 @@ Deno.serve(async (req: Request) => {
     const input = (await req.json()) as RefundAnalysisInput;
 
     if (!input.refund_request_id) {
-      return new Response(
-        JSON.stringify({ error: "refund_request_id is required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "refund_request_id is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // ── Idempotence : ne pas analyser deux fois ───────────────────────────────
@@ -201,7 +201,8 @@ Deno.serve(async (req: Request) => {
     // ── Récupérer la demande + contexte campagne ──────────────────────────────
     const { data: refund, error: refundError } = await supabaseAdmin
       .from("refund_requests")
-      .select(`
+      .select(
+        `
         id,
         user_id,
         campaign_request_id,
@@ -218,15 +219,16 @@ Deno.serve(async (req: Request) => {
           status,
           payment_status
         )
-      `)
+      `,
+      )
       .eq("id", input.refund_request_id)
       .maybeSingle();
 
     if (refundError || !refund) {
-      return new Response(
-        JSON.stringify({ error: "Refund request not found" }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "Refund request not found" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Nombre de demandes précédentes de cet utilisateur (signal de récidive)
@@ -307,8 +309,7 @@ Deno.serve(async (req: Request) => {
 
     // Extraire uniquement le bloc texte (ignorer le bloc thinking)
     const textBlock = message.content.find((b) => b.type === "text") as
-      | { type: string; text: string }
-      | undefined;
+      { type: string; text: string } | undefined;
 
     if (!textBlock) throw new Error("No text block in Claude response");
 
@@ -326,7 +327,11 @@ Deno.serve(async (req: Request) => {
     };
 
     // Sécurité : montant > 500€ → jamais auto_approved
-    if (refund.amount_cents && refund.amount_cents > 50000 && analysis.decision === "auto_approved") {
+    if (
+      refund.amount_cents &&
+      refund.amount_cents > 50000 &&
+      analysis.decision === "auto_approved"
+    ) {
       analysis.decision = "requires_human_review";
       analysis.decision_justification =
         `[Surclassé automatiquement] Montant > 500 €. ` + analysis.decision_justification;
@@ -336,7 +341,8 @@ Deno.serve(async (req: Request) => {
     if (analysis.risk_score !== "low" && analysis.decision === "auto_approved") {
       analysis.decision = "requires_human_review";
       analysis.decision_justification =
-        `[Surclassé automatiquement] Risque ${analysis.risk_score} détecté. ` + analysis.decision_justification;
+        `[Surclassé automatiquement] Risque ${analysis.risk_score} détecté. ` +
+        analysis.decision_justification;
     }
 
     const processingMs = Date.now() - startMs;
@@ -345,22 +351,22 @@ Deno.serve(async (req: Request) => {
     const { data: modRow, error: insertError } = await supabaseAdmin
       .from("refund_claims_moderation")
       .insert({
-        refund_request_id:      input.refund_request_id,
-        compliance_eligible:    analysis.compliance_eligible,
-        compliance_reason:      analysis.compliance_reason,
-        extracted_facts:        analysis.extracted_facts ?? [],
-        policy_violations:      analysis.policy_violations ?? [],
-        risk_score:             analysis.risk_score,
-        risk_score_numeric:     analysis.risk_score_numeric,
-        risk_signals:           analysis.risk_signals ?? [],
-        tone_flags:             analysis.tone_flags ?? [],
-        decision:               analysis.decision,
+        refund_request_id: input.refund_request_id,
+        compliance_eligible: analysis.compliance_eligible,
+        compliance_reason: analysis.compliance_reason,
+        extracted_facts: analysis.extracted_facts ?? [],
+        policy_violations: analysis.policy_violations ?? [],
+        risk_score: analysis.risk_score,
+        risk_score_numeric: analysis.risk_score_numeric,
+        risk_signals: analysis.risk_signals ?? [],
+        tone_flags: analysis.tone_flags ?? [],
+        decision: analysis.decision,
         decision_justification: analysis.decision_justification,
-        suggested_admin_note:   analysis.suggested_admin_note,
-        model_version:          message.model,
-        processing_ms:          processingMs,
-        raw_response:           {
-          usage:   message.usage,
+        suggested_admin_note: analysis.suggested_admin_note,
+        model_version: message.model,
+        processing_ms: processingMs,
+        raw_response: {
+          usage: message.usage,
           content: textBlock.text,
         },
       })
@@ -377,18 +383,18 @@ Deno.serve(async (req: Request) => {
       await supabaseAdmin
         .from("refund_requests")
         .update({
-          status:      "approved",
+          status: "approved",
           admin_notes: analysis.suggested_admin_note,
-          updated_at:  new Date().toISOString(),
+          updated_at: new Date().toISOString(),
         })
         .eq("id", input.refund_request_id);
     } else if (analysis.decision === "auto_rejected") {
       await supabaseAdmin
         .from("refund_requests")
         .update({
-          status:      "rejected",
+          status: "rejected",
           admin_notes: analysis.suggested_admin_note,
-          updated_at:  new Date().toISOString(),
+          updated_at: new Date().toISOString(),
         })
         .eq("id", input.refund_request_id);
     }
@@ -396,19 +402,19 @@ Deno.serve(async (req: Request) => {
 
     return new Response(
       JSON.stringify({
-        ok:             true,
-        moderation_id:  modRow.id,
-        decision:       analysis.decision,
-        risk_score:     analysis.risk_score,
-        processing_ms:  processingMs,
+        ok: true,
+        moderation_id: modRow.id,
+        decision: analysis.decision,
+        risk_score: analysis.risk_score,
+        processing_ms: processingMs,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
     console.error("ai-refund-analysis error:", e);
-    return new Response(
-      JSON.stringify({ error: String(e) }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ error: String(e) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

@@ -57,7 +57,9 @@ Deno.serve(async (req: Request) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -67,9 +69,17 @@ Deno.serve(async (req: Request) => {
 
     const input = (await req.json()) as PredictorInput;
 
-    if (!input.start_date || !input.duration_days || !input.budget || !input.sector || !input.city) {
+    if (
+      !input.start_date ||
+      !input.duration_days ||
+      !input.budget ||
+      !input.sector ||
+      !input.city
+    ) {
       return new Response(
-        JSON.stringify({ error: "start_date, duration_days, budget, sector and city are required" }),
+        JSON.stringify({
+          error: "start_date, duration_days, budget, sector and city are required",
+        }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -136,8 +146,7 @@ Retourne UNIQUEMENT un objet JSON :
 
     // Extract text block only — skip the thinking block
     const textBlock = message.content.find((b) => b.type === "text") as
-      | { type: string; text: string }
-      | undefined;
+      { type: string; text: string } | undefined;
     if (!textBlock) throw new Error("No text block in response");
 
     const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/);

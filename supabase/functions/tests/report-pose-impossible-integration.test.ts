@@ -16,7 +16,7 @@ import { assertEquals, assertExists } from "https://deno.land/std@0.224.0/assert
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
@@ -34,13 +34,13 @@ async function createTestCampaign(): Promise<string> {
   const { data, error } = await db
     .from("campaign_requests")
     .insert({
-      title:               `[TEST] pose-impossible - ${Date.now()}`,
-      status:              "active",
-      pm_status:           "active",
-      advertiser_user_id:  "00000000-0000-0000-0000-000000000001",
-      budget_eur:          100,
-      owner_amount_cents:  5000,
-      payout_status:       "unpaid",
+      title: `[TEST] pose-impossible - ${Date.now()}`,
+      status: "active",
+      pm_status: "active",
+      advertiser_user_id: "00000000-0000-0000-0000-000000000001",
+      budget_eur: 100,
+      owner_amount_cents: 5000,
+      payout_status: "unpaid",
     })
     .select("id")
     .single();
@@ -53,15 +53,15 @@ async function createTestMission(campaignId: string): Promise<string> {
     .from("installation_missions")
     .insert({
       campaign_request_id: campaignId,
-      mission_type:        "pose",
-      status:              "in_progress",
-      payee_user_id:       "00000000-0000-0000-0000-000000000002",
-      fee_cents:           2500,
-      location_lat:        48.8566,
-      location_lng:        2.3522,
-      location_address:    "Test address",
-      location_city:       "Paris",
-      scheduled_date:      "2027-06-01",
+      mission_type: "pose",
+      status: "in_progress",
+      payee_user_id: "00000000-0000-0000-0000-000000000002",
+      fee_cents: 2500,
+      location_lat: 48.8566,
+      location_lng: 2.3522,
+      location_address: "Test address",
+      location_city: "Paris",
+      scheduled_date: "2027-06-01",
     })
     .select("id")
     .single();
@@ -83,7 +83,7 @@ async function cleanup(campaignId: string, missionId?: string) {
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("installation_missions: fault_cause column accepts valid values", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId);
+  const missionId = await createTestMission(campaignId);
 
   try {
     const { error } = await db
@@ -111,16 +111,16 @@ Deno.test("installation_missions: fault_cause column accepts valid values", asyn
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("owner_penalties: INSERT is accepted with correct schema", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId);
+  const missionId = await createTestMission(campaignId);
 
   try {
     const { error } = await db.from("owner_penalties").insert({
-      owner_user_id:       "00000000-0000-0000-0000-000000000003",
+      owner_user_id: "00000000-0000-0000-0000-000000000003",
       campaign_request_id: campaignId,
-      mission_id:          missionId,
-      fault_cause:         "vehicle_absent",
-      amount_eur:          30,
-      status:              "pending",
+      mission_id: missionId,
+      fault_cause: "vehicle_absent",
+      amount_eur: 30,
+      status: "pending",
     });
 
     assertEquals(error, null, `Expected no error inserting owner_penalty, got: ${error?.message}`);
@@ -146,15 +146,19 @@ Deno.test("owner_penalties: INSERT is accepted with correct schema", async () =>
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("pm_jobs constraint: 'refund_pose_impossible' job_type is accepted", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId);
+  const missionId = await createTestMission(campaignId);
 
   try {
     const { error } = await db.from("pm_jobs").insert({
       campaign_request_id: campaignId,
-      job_type:            "refund_pose_impossible",
-      status:              "pending",
-      user_id:             "00000000-0000-0000-0000-000000000002",
-      payload: { mission_id: missionId, fault_cause: "other", reason: "Test reason for integration test" },
+      job_type: "refund_pose_impossible",
+      status: "pending",
+      user_id: "00000000-0000-0000-0000-000000000002",
+      payload: {
+        mission_id: missionId,
+        fault_cause: "other",
+        reason: "Test reason for integration test",
+      },
     });
 
     assertEquals(error, null, `Expected no error, got: ${error?.message}`);
@@ -179,15 +183,20 @@ Deno.test("pm_jobs constraint: 'refund_pose_impossible' job_type is accepted", a
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("pm_jobs constraint: 'penalty_owner_fault' job_type is accepted", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId);
+  const missionId = await createTestMission(campaignId);
 
   try {
     const { error } = await db.from("pm_jobs").insert({
       campaign_request_id: campaignId,
-      job_type:            "penalty_owner_fault",
-      status:              "pending",
-      user_id:             "00000000-0000-0000-0000-000000000002",
-      payload: { owner_user_id: "00000000-0000-0000-0000-000000000003", mission_id: missionId, fault_cause: "vehicle_dirty", amount_eur: 30 },
+      job_type: "penalty_owner_fault",
+      status: "pending",
+      user_id: "00000000-0000-0000-0000-000000000002",
+      payload: {
+        owner_user_id: "00000000-0000-0000-0000-000000000003",
+        mission_id: missionId,
+        fault_cause: "vehicle_dirty",
+        amount_eur: 30,
+      },
     });
 
     assertEquals(error, null, `Expected no error, got: ${error?.message}`);

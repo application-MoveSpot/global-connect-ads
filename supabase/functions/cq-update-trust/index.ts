@@ -1,8 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 interface UpdateTrustRequest {
   driver_user_id?: string;
@@ -51,10 +51,10 @@ Deno.serve(async (req) => {
   }
 
   if (!driverId) {
-    return new Response(
-      JSON.stringify({ error: "driver_id or driver_user_id required" }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "driver_id or driver_user_id required" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   // Recompute trust score via DB function (handles all logic)
@@ -64,10 +64,10 @@ Deno.serve(async (req) => {
 
   if (rpcError) {
     console.error(`[cq-update-trust] rpc error driver=${driverId}`, rpcError);
-    return new Response(
-      JSON.stringify({ error: rpcError.message }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: rpcError.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   // Fetch updated score for response
@@ -108,9 +108,12 @@ Deno.serve(async (req) => {
             last_alert_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "driver_id", ignoreDuplicates: false }
+          { onConflict: "driver_id", ignoreDuplicates: false },
         )
-        .then((result) => result, () => null);
+        .then(
+          (result) => result,
+          () => null,
+        );
     }
   }
 
@@ -121,10 +124,13 @@ Deno.serve(async (req) => {
     .eq("job_type", "update_trust")
     .eq("payload->>driver_user_id", body.driver_user_id ?? "")
     .eq("status", "pending")
-    .then((result) => result, () => null);
+    .then(
+      (result) => result,
+      () => null,
+    );
 
   console.log(
-    `[cq-update-trust] driver=${driverId} reason=${body.reason ?? "manual"} score=${trustScore?.score ?? "?"}`
+    `[cq-update-trust] driver=${driverId} reason=${body.reason ?? "manual"} score=${trustScore?.score ?? "?"}`,
   );
 
   return new Response(
@@ -134,6 +140,6 @@ Deno.serve(async (req) => {
       trust_score: trustScore?.score ?? null,
       reason: body.reason,
     }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
 });

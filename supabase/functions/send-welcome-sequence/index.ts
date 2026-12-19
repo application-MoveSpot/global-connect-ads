@@ -68,7 +68,12 @@ function ctaButton(href: string, label: string): string {
 }
 
 function infoBox(title: string, rows: string[]): string {
-  const rowHtml = rows.map((r) => `<p style="font-size:14px;line-height:1.6;color:#374151;margin:0 0 8px;padding-left:6px">${r}</p>`).join("");
+  const rowHtml = rows
+    .map(
+      (r) =>
+        `<p style="font-size:14px;line-height:1.6;color:#374151;margin:0 0 8px;padding-left:6px">${r}</p>`,
+    )
+    .join("");
   return `<div style="background-color:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;margin:20px 0">
     <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:#6b7280;margin:0 0 12px">${title}</p>
     ${rowHtml}
@@ -81,7 +86,11 @@ function langUrl(path: string, lang: string): string {
 
 // ─── French email builders ───────────────────────────────────────────────────
 
-function buildAdvertiserWelcomeFR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserWelcomeFR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const greeting = name ? `Bienvenue ${name} !` : "Bienvenue !";
   const subject = name
@@ -105,7 +114,11 @@ function buildAdvertiserWelcomeFR(firstName: string | null): { subject: string; 
   return { subject, html: htmlWrap(subject, body, "fr"), text };
 }
 
-function buildAdvertiserDay3FR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay3FR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, votre campagne MoveSpot vous attend — démarrez dès aujourd'hui`
@@ -138,7 +151,11 @@ function buildAdvertiserDay3FR(firstName: string | null): { subject: string; htm
   return { subject, html: htmlWrap(previewText, body, "fr"), text };
 }
 
-function buildOwnerWelcomeFR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildOwnerWelcomeFR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const greeting = name ? `Bienvenue ${name} sur MoveSpot !` : "Bienvenue sur MoveSpot !";
   const subject = name
@@ -163,12 +180,18 @@ function buildOwnerWelcomeFR(firstName: string | null): { subject: string; html:
   return { subject, html: htmlWrap(subject, body, "fr"), text };
 }
 
-function buildOwnerDay2FR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildOwnerDay2FR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, finalisez votre profil propriétaire MoveSpot`
     : "Finalisez votre profil propriétaire MoveSpot";
-  const intro = name ? `${name}, il manque encore la dernière étape 🔧` : "Il manque encore la dernière étape 🔧";
+  const intro = name
+    ? `${name}, il manque encore la dernière étape 🔧`
+    : "Il manque encore la dernière étape 🔧";
   const previewText = name
     ? `${name}, il ne reste qu'une étape pour recevoir vos premières offres MoveSpot`
     : "Il ne reste qu'une étape pour recevoir vos premières offres MoveSpot";
@@ -191,7 +214,11 @@ function buildOwnerDay2FR(firstName: string | null): { subject: string; html: st
 
 // ─── German email builders ───────────────────────────────────────────────────
 
-function buildAdvertiserWelcomeDE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserWelcomeDE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const greeting = name ? `Willkommen bei MoveSpot, ${name}!` : "Willkommen bei MoveSpot!";
   const subject = name
@@ -215,7 +242,11 @@ function buildAdvertiserWelcomeDE(firstName: string | null): { subject: string; 
   return { subject, html: htmlWrap(subject, body, "de"), text };
 }
 
-function buildAdvertiserDay3DE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay3DE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, Ihre MoveSpot-Kampagne wartet — starten Sie noch heute`
@@ -248,7 +279,11 @@ function buildAdvertiserDay3DE(firstName: string | null): { subject: string; htm
   return { subject, html: htmlWrap(previewText, body, "de"), text };
 }
 
-function buildOwnerWelcomeDE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildOwnerWelcomeDE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const greeting = name ? `Willkommen bei MoveSpot, ${name}!` : "Willkommen bei MoveSpot!";
   const subject = name
@@ -273,12 +308,18 @@ function buildOwnerWelcomeDE(firstName: string | null): { subject: string; html:
   return { subject, html: htmlWrap(subject, body, "de"), text };
 }
 
-function buildOwnerDay2DE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildOwnerDay2DE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, vervollständigen Sie Ihr MoveSpot-Flottenbesitzer-Profil`
     : "Vervollständigen Sie Ihr MoveSpot-Flottenbesitzer-Profil";
-  const intro = name ? `${name}, der letzte Schritt fehlt noch 🔧` : "Der letzte Schritt fehlt noch 🔧";
+  const intro = name
+    ? `${name}, der letzte Schritt fehlt noch 🔧`
+    : "Der letzte Schritt fehlt noch 🔧";
   const previewText = name
     ? `${name}, nur noch ein Schritt, um Ihre ersten MoveSpot-Angebote zu erhalten`
     : "Nur noch ein Schritt, um Ihre ersten MoveSpot-Angebote zu erhalten";
@@ -319,7 +360,11 @@ function buildOwnerDay2(firstName: string | null, lang: string) {
 
 // ─── Activation J+1 ──────────────────────────────────────────────────────────
 
-function buildAdvertiserDay1FR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay1FR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, créez votre premier brief MoveSpot — c'est rapide !`
@@ -356,7 +401,11 @@ function buildAdvertiserDay1FR(firstName: string | null): { subject: string; htm
   return { subject, html: htmlWrap(previewText, body, "fr"), text };
 }
 
-function buildAdvertiserDay1DE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay1DE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, erstellen Sie Ihr erstes MoveSpot-Brief — es geht schnell!`
@@ -382,7 +431,11 @@ function buildAdvertiserDay1(firstName: string | null, lang: string) {
 
 // ─── Activation J+7 ──────────────────────────────────────────────────────────
 
-function buildAdvertiserDay7FR(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay7FR(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, dernière chance — votre onboarding MoveSpot se termine bientôt`
@@ -391,7 +444,9 @@ function buildAdvertiserDay7FR(firstName: string | null): { subject: string; htm
     ? `${name}, votre espace annonceur restera actif, mais nos relances personnalisées s'arrêtent aujourd'hui.`
     : "Votre espace annonceur restera actif, mais nos relances personnalisées s'arrêtent aujourd'hui.";
 
-  const greeting = name ? `${name}, un dernier message de notre part` : "Un dernier message de notre part";
+  const greeting = name
+    ? `${name}, un dernier message de notre part`
+    : "Un dernier message de notre part";
 
   const body = `
     <h1 style="font-size:22px;line-height:1.35;color:#0f172a;font-weight:700;margin:16px 0 12px">${greeting} 👋</h1>
@@ -420,13 +475,20 @@ function buildAdvertiserDay7FR(firstName: string | null): { subject: string; htm
   return { subject, html: htmlWrap(previewText, body, "fr"), text };
 }
 
-function buildAdvertiserDay7DE(firstName: string | null): { subject: string; html: string; text: string } {
+function buildAdvertiserDay7DE(firstName: string | null): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const name = firstName ?? "";
   const subject = name
     ? `${name}, letzte Chance — Ihr MoveSpot-Onboarding endet bald`
     : "Letzte Chance — Ihr MoveSpot-Onboarding endet bald";
-  const previewText = "Ihr Konto bleibt aktiv, aber unsere personalisierten Erinnerungen enden heute.";
-  const greeting = name ? `${name}, eine letzte Nachricht von uns` : "Eine letzte Nachricht von uns";
+  const previewText =
+    "Ihr Konto bleibt aktiv, aber unsere personalisierten Erinnerungen enden heute.";
+  const greeting = name
+    ? `${name}, eine letzte Nachricht von uns`
+    : "Eine letzte Nachricht von uns";
 
   const body = `
     <h1 style="font-size:22px;line-height:1.35;color:#0f172a;font-weight:700;margin:16px 0 12px">${greeting} 👋</h1>
@@ -521,7 +583,13 @@ async function handleWelcome(
     firstName = profile?.full_name?.split(" ")[0] ?? null;
     lang = countryToLang(profile?.country_code);
     const content = buildAdvertiserWelcome(firstName, lang);
-    await enqueueWelcomeEmail(supabase, email, `advertiser-welcome${lang === "de" ? "-de" : ""}`, content, `welcome-adv-${userId}`);
+    await enqueueWelcomeEmail(
+      supabase,
+      email,
+      `advertiser-welcome${lang === "de" ? "-de" : ""}`,
+      content,
+      `welcome-adv-${userId}`,
+    );
   } else if (role === "vehicle_owner") {
     const { data: profile } = await supabase
       .from("owner_profiles")
@@ -531,7 +599,13 @@ async function handleWelcome(
     firstName = profile?.full_name?.split(" ")[0] ?? null;
     lang = countryToLang(profile?.country_code);
     const content = buildOwnerWelcome(firstName, lang);
-    await enqueueWelcomeEmail(supabase, email, `owner-welcome${lang === "de" ? "-de" : ""}`, content, `welcome-own-${userId}`);
+    await enqueueWelcomeEmail(
+      supabase,
+      email,
+      `owner-welcome${lang === "de" ? "-de" : ""}`,
+      content,
+      `welcome-own-${userId}`,
+    );
   }
 
   return new Response(JSON.stringify({ ok: true }), {
@@ -570,13 +644,19 @@ async function handleBatchFollowup(supabase: SupabaseClient) {
 
       const { data: authUser } = await supabase.auth.admin.getUserById(profile.user_id);
       const email = authUser?.user?.email;
-      if (!email) { stats.skipped++; continue; }
+      if (!email) {
+        stats.skipped++;
+        continue;
+      }
 
       const firstName = profile.full_name?.split(" ")[0] ?? null;
       const lang = countryToLang(profile.country_code);
       const content = buildAdvertiserDay3(firstName, lang);
       const sent = await enqueueWelcomeEmail(
-        supabase, email, `advertiser-welcome-day3${lang === "de" ? "-de" : ""}`, content,
+        supabase,
+        email,
+        `advertiser-welcome-day3${lang === "de" ? "-de" : ""}`,
+        content,
         `followup-adv-day3-${profile.user_id}`,
       );
       if (sent) stats.advertiserDay3++;
@@ -595,7 +675,9 @@ async function handleBatchFollowup(supabase: SupabaseClient) {
 
   const { data: ownerProfiles } = await supabase
     .from("owner_profiles")
-    .select("user_id, full_name, created_at, stripe_connect_account_id, stripe_details_submitted, country_code")
+    .select(
+      "user_id, full_name, created_at, stripe_connect_account_id, stripe_details_submitted, country_code",
+    )
     .gte("created_at", owDay2Start.toISOString())
     .lt("created_at", owDay2End.toISOString());
 
@@ -608,13 +690,19 @@ async function handleBatchFollowup(supabase: SupabaseClient) {
 
       const { data: authUser } = await supabase.auth.admin.getUserById(profile.user_id);
       const email = authUser?.user?.email;
-      if (!email) { stats.skipped++; continue; }
+      if (!email) {
+        stats.skipped++;
+        continue;
+      }
 
       const firstName = profile.full_name?.split(" ")[0] ?? null;
       const lang = countryToLang(profile.country_code);
       const content = buildOwnerDay2(firstName, lang);
       const sent = await enqueueWelcomeEmail(
-        supabase, email, `owner-welcome-day2${lang === "de" ? "-de" : ""}`, content,
+        supabase,
+        email,
+        `owner-welcome-day2${lang === "de" ? "-de" : ""}`,
+        content,
         `followup-own-day2-${profile.user_id}`,
       );
       if (sent) stats.ownerDay2++;
@@ -667,13 +755,17 @@ async function handleActivationBatch(supabase: SupabaseClient) {
 
       const { data: authUser } = await supabase.auth.admin.getUserById(profile.user_id);
       const email = authUser?.user?.email;
-      if (!email) { stats.skipped++; continue; }
+      if (!email) {
+        stats.skipped++;
+        continue;
+      }
 
       const firstName = profile.full_name?.split(" ")[0] ?? null;
       const lang = countryToLang(profile.country_code);
       const content = buildAdvertiserDay1(firstName, lang);
       const sent = await enqueueWelcomeEmail(
-        supabase, email,
+        supabase,
+        email,
         `advertiser-activation-j1${lang === "de" ? "-de" : ""}`,
         content,
         `activation-j1-${profile.user_id}`,
@@ -722,13 +814,17 @@ async function handleActivationBatch(supabase: SupabaseClient) {
 
       const { data: authUser } = await supabase.auth.admin.getUserById(profile.user_id);
       const email = authUser?.user?.email;
-      if (!email) { stats.skipped++; continue; }
+      if (!email) {
+        stats.skipped++;
+        continue;
+      }
 
       const firstName = profile.full_name?.split(" ")[0] ?? null;
       const lang = countryToLang(profile.country_code);
       const content = buildAdvertiserDay7(firstName, lang);
       const sent = await enqueueWelcomeEmail(
-        supabase, email,
+        supabase,
+        email,
         `advertiser-activation-j7${lang === "de" ? "-de" : ""}`,
         content,
         `activation-j7-${profile.user_id}`,
@@ -742,25 +838,29 @@ async function handleActivationBatch(supabase: SupabaseClient) {
         stats.j7Sent++;
 
         // Insert in-app notification (read by useNotifications hook)
-        const notifTitle = lang === "de"
-          ? "Starten Sie noch heute Ihre erste Kampagne"
-          : "Lancez votre première campagne aujourd'hui";
-        const notifBody = lang === "de"
-          ? "Ihr MoveSpot-Konto ist aktiv — erstellen Sie Ihr erstes Brief und erhalten Sie lokale Fahrzeugangebote."
-          : "Votre espace annonceur est prêt. Créez un brief pour recevoir des propositions de flottes locales.";
+        const notifTitle =
+          lang === "de"
+            ? "Starten Sie noch heute Ihre erste Kampagne"
+            : "Lancez votre première campagne aujourd'hui";
+        const notifBody =
+          lang === "de"
+            ? "Ihr MoveSpot-Konto ist aktiv — erstellen Sie Ihr erstes Brief und erhalten Sie lokale Fahrzeugangebote."
+            : "Votre espace annonceur est prêt. Créez un brief pour recevoir des propositions de flottes locales.";
 
-        const { error: notifError } = await supabase
-          .from("user_notifications")
-          .insert({
-            user_id: profile.user_id,
-            kind: "activation_j7",
-            title: notifTitle,
-            body: notifBody,
-            href: "/advertiser/briefs/nouveau",
-          });
+        const { error: notifError } = await supabase.from("user_notifications").insert({
+          user_id: profile.user_id,
+          kind: "activation_j7",
+          title: notifTitle,
+          body: notifBody,
+          href: "/advertiser/briefs/nouveau",
+        });
 
         if (!notifError) stats.j7Notified++;
-        else console.error(`[send-welcome-sequence] user_notifications insert error for ${profile.user_id}:`, notifError);
+        else
+          console.error(
+            `[send-welcome-sequence] user_notifications insert error for ${profile.user_id}:`,
+            notifError,
+          );
       } else {
         stats.errors++;
       }

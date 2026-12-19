@@ -10,11 +10,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY         = Deno.env.get("SUPABASE_ANON_KEY")!;
-const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY"))!;
-const APP_URL          = Deno.env.get("APP_URL") ?? "https://app.movespot.fr";
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ??
+  Deno.env.get("STRIPE_SECRET_KEY"))!;
+const APP_URL = Deno.env.get("APP_URL") ?? "https://app.movespot.fr";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,7 +32,10 @@ Deno.serve(async (req: Request) => {
   const userClient = createClient(SUPABASE_URL, ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user }, error: authErr } = await userClient.auth.getUser();
+  const {
+    data: { user },
+    error: authErr,
+  } = await userClient.auth.getUser();
   if (authErr || !user) return json({ error: "Unauthorized" }, 401);
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -56,9 +60,9 @@ Deno.serve(async (req: Request) => {
   // ── Créer le compte Stripe Express si absent ──────────────────────────────
   if (!stripeAccountId) {
     const account = await stripe.accounts.create({
-      type:         "express",
-      country:      "FR",
-      email:        ownerEmail || undefined,
+      type: "express",
+      country: "FR",
+      email: ownerEmail || undefined,
       capabilities: {
         transfers: { requested: true },
       },
@@ -80,10 +84,10 @@ Deno.serve(async (req: Request) => {
 
   // ── Générer l'Account Link ─────────────────────────────────────────────────
   const accountLink = await stripe.accountLinks.create({
-    account:     stripeAccountId,
+    account: stripeAccountId,
     refresh_url: `${APP_URL}/owner/portefeuille?connect=refresh`,
-    return_url:  `${APP_URL}/owner/portefeuille?connect=success`,
-    type:        "account_onboarding",
+    return_url: `${APP_URL}/owner/portefeuille?connect=success`,
+    type: "account_onboarding",
   });
 
   return json({ url: accountLink.url, stripe_account_id: stripeAccountId });

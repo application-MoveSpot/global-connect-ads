@@ -7,22 +7,22 @@ const corsHeaders = {
 
 const AD_FORMAT_TO_IMAGE_SIZE: Record<string, string> = {
   covering_total: "landscape_16_9",
-  demi_covering:  "landscape_4_3",
-  stickers:       "square_hd",
-  affiche:        "portrait_4_3",
-  boxled:         "landscape_16_9",
+  demi_covering: "landscape_4_3",
+  stickers: "square_hd",
+  affiche: "portrait_4_3",
+  boxled: "landscape_16_9",
 };
 
 const VEHICLE_TYPE_HINTS: Record<string, string> = {
-  taxi:            "on the side panel of a yellow taxi cab in an urban street",
-  van:             "on the side of a white cargo van parked in a city",
-  voiture:         "on the door of a car in a busy city street",
-  camion_led:      "on a large LED digital billboard truck",
-  food_truck:      "on the side of a food truck at an outdoor market",
-  scooter:         "on a delivery scooter in an urban environment",
-  velo_cargo:      "on the cargo box of a cargo bicycle",
-  triporteur:      "on a cargo tricycle in a pedestrian zone",
-  sac_a_dos_lcd:   "on a wearable LCD backpack screen in a crowd",
+  taxi: "on the side panel of a yellow taxi cab in an urban street",
+  van: "on the side of a white cargo van parked in a city",
+  voiture: "on the door of a car in a busy city street",
+  camion_led: "on a large LED digital billboard truck",
+  food_truck: "on the side of a food truck at an outdoor market",
+  scooter: "on a delivery scooter in an urban environment",
+  velo_cargo: "on the cargo box of a cargo bicycle",
+  triporteur: "on a cargo tricycle in a pedestrian zone",
+  sac_a_dos_lcd: "on a wearable LCD backpack screen in a crowd",
   sac_a_dos_affiche: "on a large poster backpack worn in a shopping area",
 };
 
@@ -34,7 +34,7 @@ function buildImagePrompt(
 ): string {
   const vehicleHint =
     vehicleTypes.length > 0
-      ? VEHICLE_TYPE_HINTS[vehicleTypes[0]] ?? "on a vehicle advertisement panel"
+      ? (VEHICLE_TYPE_HINTS[vehicleTypes[0]] ?? "on a vehicle advertisement panel")
       : "on a vehicle advertisement panel";
 
   const formatHint =
@@ -142,10 +142,10 @@ Deno.serve(async (req) => {
     if (type === "image") {
       const falApiKey = Deno.env.get("FAL_API_KEY");
       if (!falApiKey) {
-        return new Response(
-          JSON.stringify({ error: "FAL_API_KEY not configured" }),
-          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: "FAL_API_KEY not configured" }), {
+          status: 503,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       const baseImagePrompt = buildImagePrompt(title, description, vehicleTypes, adFormat);
@@ -172,19 +172,19 @@ Deno.serve(async (req) => {
       if (!falRes.ok) {
         const err = await falRes.text();
         console.error("fal.ai error:", err);
-        return new Response(
-          JSON.stringify({ error: `fal.ai error: ${falRes.status}` }),
-          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: `fal.ai error: ${falRes.status}` }), {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       const falData = await falRes.json();
       const imageUrl: string = falData.images?.[0]?.url;
       if (!imageUrl) {
-        return new Response(
-          JSON.stringify({ error: "No image returned from fal.ai" }),
-          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: "No image returned from fal.ai" }), {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       // Download and store in Supabase Storage
@@ -195,9 +195,7 @@ Deno.serve(async (req) => {
         .from("campaign-creatives")
         .upload(storagePath, imgBuffer, { contentType: "image/jpeg", upsert: false });
 
-      const { data: pub } = supabase.storage
-        .from("campaign-creatives")
-        .getPublicUrl(storagePath);
+      const { data: pub } = supabase.storage.from("campaign-creatives").getPublicUrl(storagePath);
 
       await supabase.from("creative_assets").insert({
         advertiser_id: user.id,
@@ -221,10 +219,10 @@ Deno.serve(async (req) => {
     // type === 'jingle'
     const elApiKey = Deno.env.get("ELEVENLABS_API_KEY");
     if (!elApiKey) {
-      return new Response(
-        JSON.stringify({ error: "ELEVENLABS_API_KEY not configured" }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "ELEVENLABS_API_KEY not configured" }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const baseJinglePrompt = buildJinglePrompt(title, description);
@@ -248,10 +246,10 @@ Deno.serve(async (req) => {
     if (!elRes.ok) {
       const err = await elRes.text();
       console.error("ElevenLabs error:", err);
-      return new Response(
-        JSON.stringify({ error: `ElevenLabs error: ${elRes.status}` }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: `ElevenLabs error: ${elRes.status}` }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const audioBuffer = await elRes.arrayBuffer();
@@ -260,9 +258,7 @@ Deno.serve(async (req) => {
       .from("campaign-creatives")
       .upload(storagePath, audioBuffer, { contentType: "audio/mpeg", upsert: false });
 
-    const { data: pub } = supabase.storage
-      .from("campaign-creatives")
-      .getPublicUrl(storagePath);
+    const { data: pub } = supabase.storage.from("campaign-creatives").getPublicUrl(storagePath);
 
     await supabase.from("creative_assets").insert({
       advertiser_id: user.id,

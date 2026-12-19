@@ -1,8 +1,8 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 type PmEvent =
   | "payment_confirmed"
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
   const { data: campaign, error: campErr } = await supabase
     .from("campaign_requests")
     .select(
-      "id, pm_status, payment_status, installation_status, depose_status, start_date, end_date, vehicle_id, user_id, owner_amount_cents, pose_fee_cents, depose_fee_cents, pose_installer_user_id, depose_installer_user_id, pose_payout_status, depose_payout_status, payout_status"
+      "id, pm_status, payment_status, installation_status, depose_status, start_date, end_date, vehicle_id, user_id, owner_amount_cents, pose_fee_cents, depose_fee_cents, pose_installer_user_id, depose_installer_user_id, pose_payout_status, depose_payout_status, payout_status",
     )
     .eq("id", campaign_id)
     .single();
@@ -74,11 +74,18 @@ Deno.serve(async (req) => {
       log.push("→ awaiting_installation");
 
       // Send notification to owner (best-effort via notifications table if it exists)
-      await supabase.from("notifications").insert({
-        user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
-        type: "campaign_installation_requested",
-        payload: { campaign_id },
-      }).throwOnError().then((result) => result, () => null);
+      await supabase
+        .from("notifications")
+        .insert({
+          user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
+          type: "campaign_installation_requested",
+          payload: { campaign_id },
+        })
+        .throwOnError()
+        .then(
+          (result) => result,
+          () => null,
+        );
       break;
     }
 
@@ -93,11 +100,18 @@ Deno.serve(async (req) => {
       }
 
       // Notify advertiser campaign is live
-      await supabase.from("notifications").insert({
-        user_id: campaign.user_id,
-        type: "campaign_live",
-        payload: { campaign_id },
-      }).throwOnError().then((result) => result, () => null);
+      await supabase
+        .from("notifications")
+        .insert({
+          user_id: campaign.user_id,
+          type: "campaign_live",
+          payload: { campaign_id },
+        })
+        .throwOnError()
+        .then(
+          (result) => result,
+          () => null,
+        );
       break;
     }
 
@@ -117,11 +131,18 @@ Deno.serve(async (req) => {
       }
 
       // Notify advertiser
-      await supabase.from("notifications").insert({
-        user_id: campaign.user_id,
-        type: "campaign_completed",
-        payload: { campaign_id },
-      }).throwOnError().then((result) => result, () => null);
+      await supabase
+        .from("notifications")
+        .insert({
+          user_id: campaign.user_id,
+          type: "campaign_completed",
+          payload: { campaign_id },
+        })
+        .throwOnError()
+        .then(
+          (result) => result,
+          () => null,
+        );
       break;
     }
 
@@ -130,11 +151,18 @@ Deno.serve(async (req) => {
         updates.pm_status = "incident";
         log.push("→ incident: start_date reached without installation");
 
-        await supabase.from("notifications").insert({
-          user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
-          type: "campaign_installation_overdue",
-          payload: { campaign_id },
-        }).throwOnError().then((result) => result, () => null);
+        await supabase
+          .from("notifications")
+          .insert({
+            user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
+            type: "campaign_installation_overdue",
+            payload: { campaign_id },
+          })
+          .throwOnError()
+          .then(
+            (result) => result,
+            () => null,
+          );
       }
       break;
     }
@@ -144,11 +172,18 @@ Deno.serve(async (req) => {
         updates.pm_status = "completing";
         log.push("→ completing: end_date reached");
 
-        await supabase.from("notifications").insert({
-          user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
-          type: "campaign_depose_requested",
-          payload: { campaign_id },
-        }).throwOnError().then((result) => result, () => null);
+        await supabase
+          .from("notifications")
+          .insert({
+            user_id: await resolveOwnerId(supabase, campaign.vehicle_id),
+            type: "campaign_depose_requested",
+            payload: { campaign_id },
+          })
+          .throwOnError()
+          .then(
+            (result) => result,
+            () => null,
+          );
       }
       break;
     }
@@ -183,13 +218,9 @@ Deno.serve(async (req) => {
 
 async function resolveOwnerId(
   supabase: SupabaseClient,
-  vehicleId: string | null
+  vehicleId: string | null,
 ): Promise<string | null> {
   if (!vehicleId) return null;
-  const { data } = await supabase
-    .from("vehicles")
-    .select("owner_id")
-    .eq("id", vehicleId)
-    .single();
+  const { data } = await supabase.from("vehicles").select("owner_id").eq("id", vehicleId).single();
   return data?.owner_id ?? null;
 }

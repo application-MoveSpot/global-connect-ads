@@ -14,26 +14,27 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
 
-const SUPABASE_URL       = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY           = Deno.env.get("SUPABASE_ANON_KEY")!;
-const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-internal-secret",
 };
 
 // ── Informations légales MoveSpot ─────────────────────────────────────────────
 const MOVESPOT = {
-  name:    "MoveSpot SAS",
-  siret:   "XXX XXX XXX XXXXX",          // À remplacer en production
+  name: "MoveSpot SAS",
+  siret: "XXX XXX XXX XXXXX", // À remplacer en production
   address: "12 Rue de la Mobilité, 75001 Paris",
-  tva:     "FR XX XXX XXX XXX",           // À remplacer en production
-  email:   "facturation@movespot.fr",
+  tva: "FR XX XXX XXX XXX", // À remplacer en production
+  email: "facturation@movespot.fr",
 };
-const TVA_RATE_FR = 0.20;
-const TVA_RATE_REVERSE_CHARGE = 0.00;
+const TVA_RATE_FR = 0.2;
+const TVA_RATE_REVERSE_CHARGE = 0.0;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -42,7 +43,7 @@ Deno.serve(async (req: Request) => {
 
   // ── Auth : appel interne (secret) ou admin JWT ────────────────────────────
   const internalSecret = req.headers.get("x-internal-secret");
-  const authHeader     = req.headers.get("Authorization");
+  const authHeader = req.headers.get("Authorization");
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -52,7 +53,10 @@ Deno.serve(async (req: Request) => {
     const userClient = createClient(SUPABASE_URL, ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: { user }, error } = await userClient.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await userClient.auth.getUser();
     if (error || !user) return json({ error: "Unauthorized" }, 401);
 
     const { data: roleRow } = await admin
@@ -93,7 +97,9 @@ Deno.serve(async (req: Request) => {
   // ── Charger les données de la campagne ────────────────────────────────────
   const { data: campaign, error: campaignErr } = await admin
     .from("campaign_requests")
-    .select("id, spot_name, spot_location, start_date, end_date, total_price, payment_status, created_at, route_zones")
+    .select(
+      "id, spot_name, spot_location, start_date, end_date, total_price, payment_status, created_at, route_zones",
+    )
     .eq("id", campaign_id)
     .maybeSingle();
 
@@ -113,11 +119,20 @@ Deno.serve(async (req: Request) => {
 
   // ── Générer le numéro de facture ──────────────────────────────────────────
   const year = new Date().getFullYear();
-  const { data: seqRow } = await admin.rpc("nextval", { seq_name: "invoices_seq" }).maybeSingle()
-    .then((result) => result, () => ({ data: null }));
+  const { data: seqRow } = await admin
+    .rpc("nextval", { seq_name: "invoices_seq" })
+    .maybeSingle()
+    .then(
+      (result) => result,
+      () => ({ data: null }),
+    );
   const seqNum = (seqRow as number | null) ?? Math.floor(Math.random() * 9000) + 1000;
   const invoiceNumber = `INV-${year}-${String(seqNum).padStart(4, "0")}`;
-  const invoiceDate   = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  const invoiceDate = new Date().toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 
   // ── Calculs financiers ────────────────────────────────────────────────────
   // Reverse charge (autoliquidation) applies when advertiser has a non-FR EU VAT number
@@ -125,45 +140,57 @@ Deno.serve(async (req: Request) => {
   const isReverseCharge = !!(tvaIntracom && !tvaIntracom.toUpperCase().startsWith("FR"));
   const TVA_RATE = isReverseCharge ? TVA_RATE_REVERSE_CHARGE : TVA_RATE_FR;
 
-  const totalTTC  = campaign.total_price ?? 0;
-  const totalHT   = isReverseCharge
-    ? totalTTC
-    : parseFloat((totalTTC / (1 + TVA_RATE)).toFixed(2));
+  const totalTTC = campaign.total_price ?? 0;
+  const totalHT = isReverseCharge ? totalTTC : parseFloat((totalTTC / (1 + TVA_RATE)).toFixed(2));
   const vatAmount = parseFloat((totalTTC - totalHT).toFixed(2));
 
   const fmtDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" }) : "—";
+    d
+      ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })
+      : "—";
 
   // ── Génération du PDF avec pdf-lib ────────────────────────────────────────
-  const pdfDoc  = await PDFDocument.create();
-  const page    = pdfDoc.addPage([595, 842]); // A4
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage([595, 842]); // A4
   const { width, height } = page.getSize();
 
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold    = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   // Couleurs MoveSpot
-  const colorPrimary   = rgb(0.047, 0.325, 0.843); // #0C53D7 (bleu MoveSpot)
-  const colorText      = rgb(0.1, 0.1, 0.1);
-  const colorMuted     = rgb(0.5, 0.5, 0.5);
-  const colorSuccess   = rgb(0.133, 0.545, 0.133);
-  const colorBgHeader  = rgb(0.047, 0.325, 0.843);
-  const colorWhite     = rgb(1, 1, 1);
-  const colorLineSep   = rgb(0.85, 0.85, 0.85);
+  const colorPrimary = rgb(0.047, 0.325, 0.843); // #0C53D7 (bleu MoveSpot)
+  const colorText = rgb(0.1, 0.1, 0.1);
+  const colorMuted = rgb(0.5, 0.5, 0.5);
+  const colorSuccess = rgb(0.133, 0.545, 0.133);
+  const colorBgHeader = rgb(0.047, 0.325, 0.843);
+  const colorWhite = rgb(1, 1, 1);
+  const colorLineSep = rgb(0.85, 0.85, 0.85);
 
   // ── Header ────────────────────────────────────────────────────────────────
   page.drawRectangle({ x: 0, y: height - 70, width, height: 70, color: colorBgHeader });
   page.drawText("MoveSpot", { x: 40, y: height - 42, size: 22, font: fontBold, color: colorWhite });
   page.drawText("La publicité mobile, réinventée", {
-    x: 40, y: height - 60, size: 9, font: fontRegular, color: rgb(0.8, 0.9, 1),
+    x: 40,
+    y: height - 60,
+    size: 9,
+    font: fontRegular,
+    color: rgb(0.8, 0.9, 1),
   });
 
   // Titre FACTURE
   page.drawText("FACTURE", {
-    x: width - 160, y: height - 38, size: 18, font: fontBold, color: colorWhite,
+    x: width - 160,
+    y: height - 38,
+    size: 18,
+    font: fontBold,
+    color: colorWhite,
   });
   page.drawText(`N° ${invoiceNumber}`, {
-    x: width - 160, y: height - 56, size: 9, font: fontRegular, color: rgb(0.8, 0.9, 1),
+    x: width - 160,
+    y: height - 56,
+    size: 9,
+    font: fontRegular,
+    color: rgb(0.8, 0.9, 1),
   });
 
   // ── Infos Émetteur + Destinataire ─────────────────────────────────────────
@@ -178,7 +205,9 @@ Deno.serve(async (req: Request) => {
 
   const drawRow = (label: string, x: number, yPos: number, bold = false) => {
     page.drawText(label, {
-      x, y: yPos, size: 9,
+      x,
+      y: yPos,
+      size: 9,
       font: bold ? fontBold : fontRegular,
       color: colorText,
     });
@@ -206,24 +235,40 @@ Deno.serve(async (req: Request) => {
 
   // Date facture
   page.drawText(`Date de facturation : ${invoiceDate}`, {
-    x: col1, y, size: 9, font: fontRegular, color: colorMuted,
+    x: col1,
+    y,
+    size: 9,
+    font: fontRegular,
+    color: colorMuted,
   });
   y -= 30;
 
   // ── Séparateur ────────────────────────────────────────────────────────────
-  page.drawLine({ start: { x: col1, y }, end: { x: width - 40, y }, thickness: 0.5, color: colorLineSep });
+  page.drawLine({
+    start: { x: col1, y },
+    end: { x: width - 40, y },
+    thickness: 0.5,
+    color: colorLineSep,
+  });
   y -= 20;
 
   // ── Détails campagne ──────────────────────────────────────────────────────
   page.drawText("DÉTAILS DE LA PRESTATION", {
-    x: col1, y, size: 10, font: fontBold, color: colorPrimary,
+    x: col1,
+    y,
+    size: 10,
+    font: fontBold,
+    color: colorPrimary,
   });
   y -= 18;
 
   const detailRows: [string, string][] = [
     ["Campagne", campaign.spot_name ?? campaign.id],
     ["Référence", campaign.id.slice(0, 8).toUpperCase()],
-    ["Zone de diffusion", campaign.spot_location ?? (campaign.route_zones as string[])?.join(", ") ?? "—"],
+    [
+      "Zone de diffusion",
+      campaign.spot_location ?? (campaign.route_zones as string[])?.join(", ") ?? "—",
+    ],
     ["Période", `${fmtDate(campaign.start_date)} → ${fmtDate(campaign.end_date)}`],
   ];
 
@@ -236,49 +281,88 @@ Deno.serve(async (req: Request) => {
   y -= 20;
 
   // ── Tableau financier ─────────────────────────────────────────────────────
-  page.drawLine({ start: { x: col1, y }, end: { x: width - 40, y }, thickness: 0.5, color: colorLineSep });
+  page.drawLine({
+    start: { x: col1, y },
+    end: { x: width - 40, y },
+    thickness: 0.5,
+    color: colorLineSep,
+  });
   y -= 20;
 
   page.drawText("VENTILATION FINANCIÈRE", {
-    x: col1, y, size: 10, font: fontBold, color: colorPrimary,
+    x: col1,
+    y,
+    size: 10,
+    font: fontBold,
+    color: colorPrimary,
   });
   y -= 18;
 
-  const tvaLabel = isReverseCharge
-    ? "TVA 0 % (Autoliquidation)"
-    : "TVA 20 %";
+  const tvaLabel = isReverseCharge ? "TVA 0 % (Autoliquidation)" : "TVA 20 %";
   const finRows: [string, string][] = [
-    ["Montant HT",  `${totalHT.toFixed(2).replace(".", ",")} €`],
-    [tvaLabel,      `${vatAmount.toFixed(2).replace(".", ",")} €`],
+    ["Montant HT", `${totalHT.toFixed(2).replace(".", ",")} €`],
+    [tvaLabel, `${vatAmount.toFixed(2).replace(".", ",")} €`],
   ];
 
   for (const [label, value] of finRows) {
     page.drawText(label, { x: col2, y, size: 9, font: fontRegular, color: colorText });
-    page.drawText(value, { x: width - 40 - fontRegular.widthOfTextAtSize(value, 9), y, size: 9, font: fontRegular, color: colorText });
+    page.drawText(value, {
+      x: width - 40 - fontRegular.widthOfTextAtSize(value, 9),
+      y,
+      size: 9,
+      font: fontRegular,
+      color: colorText,
+    });
     y -= 14;
   }
 
   // Ligne TTC en gras
-  page.drawLine({ start: { x: col2, y: y + 4 }, end: { x: width - 40, y: y + 4 }, thickness: 0.5, color: colorLineSep });
+  page.drawLine({
+    start: { x: col2, y: y + 4 },
+    end: { x: width - 40, y: y + 4 },
+    thickness: 0.5,
+    color: colorLineSep,
+  });
   y -= 10;
   const ttcStr = `${totalTTC.toFixed(2).replace(".", ",")} €`;
   page.drawText("TOTAL TTC", { x: col2, y, size: 11, font: fontBold, color: colorText });
   page.drawText(ttcStr, {
-    x: width - 40 - fontBold.widthOfTextAtSize(ttcStr, 11), y, size: 11, font: fontBold, color: colorText,
+    x: width - 40 - fontBold.widthOfTextAtSize(ttcStr, 11),
+    y,
+    size: 11,
+    font: fontBold,
+    color: colorText,
   });
   y -= 24;
 
   // Badge "PAYÉE"
   const badgeW = 80;
   const badgeX = col2;
-  page.drawRectangle({ x: badgeX, y: y - 6, width: badgeW, height: 20, color: rgb(0.9, 1, 0.9), borderColor: colorSuccess, borderWidth: 1 });
+  page.drawRectangle({
+    x: badgeX,
+    y: y - 6,
+    width: badgeW,
+    height: 20,
+    color: rgb(0.9, 1, 0.9),
+    borderColor: colorSuccess,
+    borderWidth: 1,
+  });
   page.drawText("✓ PAYÉE", {
-    x: badgeX + 12, y: y + 2, size: 9, font: fontBold, color: colorSuccess,
+    x: badgeX + 12,
+    y: y + 2,
+    size: 9,
+    font: fontBold,
+    color: colorSuccess,
   });
   y -= 36;
 
   // ── Mentions légales ──────────────────────────────────────────────────────
-  page.drawLine({ start: { x: col1, y }, end: { x: width - 40, y }, thickness: 0.5, color: colorLineSep });
+  page.drawLine({
+    start: { x: col1, y },
+    end: { x: width - 40, y },
+    thickness: 0.5,
+    color: colorLineSep,
+  });
   y -= 16;
 
   const mentionTva = isReverseCharge
@@ -296,9 +380,18 @@ Deno.serve(async (req: Request) => {
   }
 
   // ── Footer ────────────────────────────────────────────────────────────────
-  page.drawLine({ start: { x: 0, y: 40 }, end: { x: width, y: 40 }, thickness: 0.5, color: colorBgHeader });
+  page.drawLine({
+    start: { x: 0, y: 40 },
+    end: { x: width, y: 40 },
+    thickness: 0.5,
+    color: colorBgHeader,
+  });
   page.drawText("MoveSpot SAS — La publicité mobile, réinventée — movespot.fr", {
-    x: width / 2 - 130, y: 26, size: 7, font: fontRegular, color: colorPrimary,
+    x: width / 2 - 130,
+    y: 26,
+    size: 7,
+    font: fontRegular,
+    color: colorPrimary,
   });
 
   // ── Sérialiser le PDF ─────────────────────────────────────────────────────
@@ -325,11 +418,11 @@ Deno.serve(async (req: Request) => {
       invoice_number: invoiceNumber,
       campaign_id,
       advertiser_id,
-      amount_ht:  totalHT,
+      amount_ht: totalHT,
       amount_ttc: totalTTC,
       vat_amount: vatAmount,
-      pdf_url:    storagePath,
-      status:     "paid",
+      pdf_url: storagePath,
+      status: "paid",
     })
     .select("id")
     .single();
@@ -343,9 +436,9 @@ Deno.serve(async (req: Request) => {
 
   return json({
     ok: true,
-    invoice_id:     invoice.id,
+    invoice_id: invoice.id,
     invoice_number: invoiceNumber,
-    pdf_path:       storagePath,
+    pdf_path: storagePath,
   });
 });
 

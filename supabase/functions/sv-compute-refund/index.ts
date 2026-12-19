@@ -1,9 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET   = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
-const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY"))!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ??
+  Deno.env.get("STRIPE_SECRET_KEY"))!;
 
 interface ComputeRefundRequest {
   campaign_id: string;
@@ -47,12 +48,14 @@ Deno.serve(async (req) => {
   // Load campaign
   const { data: campaign, error: campErr } = await supabase
     .from("campaign_requests")
-    .select(`
+    .select(
+      `
       id, user_id, pm_status, payment_status, start_date, end_date,
       paid_amount_cents, platform_fee_cents, owner_amount_cents,
       pose_fee_cents, depose_fee_cents, payout_status,
       stripe_payment_intent_id, stripe_transfer_id
-    `)
+    `,
+    )
     .eq("id", campaign_id)
     .single();
 
@@ -133,7 +136,11 @@ Deno.serve(async (req) => {
   // Execute Stripe refund if approved/partial
   let stripeRefundId: string | null = null;
 
-  if ((decision === "approved" || decision === "partial") && refundAmountCents > 0 && campaign.stripe_payment_intent_id) {
+  if (
+    (decision === "approved" || decision === "partial") &&
+    refundAmountCents > 0 &&
+    campaign.stripe_payment_intent_id
+  ) {
     try {
       const formData = new URLSearchParams({
         payment_intent: campaign.stripe_payment_intent_id,
@@ -188,19 +195,28 @@ Deno.serve(async (req) => {
   }
 
   // Notify advertiser
-  await supabase.from("notifications").insert({
-    user_id: campaign.user_id,
-    type: decision === "rejected" ? "refund_rejected" : "refund_processed",
-    payload: {
-      campaign_id,
-      decision,
-      refund_amount_cents: refundAmountCents,
-      reason,
-      stripe_refund_id: stripeRefundId,
-    },
-  }).throwOnError().then((result) => result, () => null);
+  await supabase
+    .from("notifications")
+    .insert({
+      user_id: campaign.user_id,
+      type: decision === "rejected" ? "refund_rejected" : "refund_processed",
+      payload: {
+        campaign_id,
+        decision,
+        refund_amount_cents: refundAmountCents,
+        reason,
+        stripe_refund_id: stripeRefundId,
+      },
+    })
+    .throwOnError()
+    .then(
+      (result) => result,
+      () => null,
+    );
 
-  console.log(`[sv-compute-refund] campaign=${campaign_id} decision=${decision} amount=${refundAmountCents} stripe=${stripeRefundId ?? "none"}`);
+  console.log(
+    `[sv-compute-refund] campaign=${campaign_id} decision=${decision} amount=${refundAmountCents} stripe=${stripeRefundId ?? "none"}`,
+  );
 
   return new Response(
     JSON.stringify({
@@ -210,6 +226,6 @@ Deno.serve(async (req) => {
       reason,
       stripe_refund_id: stripeRefundId,
     }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
 });

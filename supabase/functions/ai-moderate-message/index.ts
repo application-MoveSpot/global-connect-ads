@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 type ModerationResult = {
   intent: string;
@@ -41,13 +41,7 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const {
-      message_id,
-      content,
-      sender_id,
-      brief_id,
-      proposal_id,
-    } = (await req.json()) as {
+    const { message_id, content, sender_id, brief_id, proposal_id } = (await req.json()) as {
       message_id: string;
       content: string;
       sender_id: string;
@@ -84,9 +78,7 @@ Analyse le message et retourne UNIQUEMENT un objet JSON:
           cache_control: { type: "ephemeral" },
         },
       ],
-      messages: [
-        { role: "user", content: `Modère ce message: "${sanitizePII(content)}"` },
-      ],
+      messages: [{ role: "user", content: `Modère ce message: "${sanitizePII(content)}"` }],
     });
 
     const rawText = (aiMessage.content[0] as { type: string; text: string }).text.trim();
@@ -105,9 +97,8 @@ Analyse le message et retourne UNIQUEMENT un objet JSON:
         intent: typeof parsed.intent === "string" ? parsed.intent : "normal",
         severity: Math.min(1.0, Math.max(0.0, Number(parsed.severity) || 0)),
         flags: Array.isArray(parsed.flags) ? parsed.flags : [],
-        suggested_action: typeof parsed.suggested_action === "string"
-          ? parsed.suggested_action
-          : null,
+        suggested_action:
+          typeof parsed.suggested_action === "string" ? parsed.suggested_action : null,
       };
     }
 
@@ -118,10 +109,7 @@ Analyse le message et retourne UNIQUEMENT un objet JSON:
     };
 
     // Write moderation snapshot onto the message row (jsonb)
-    await supabase
-      .from("messages")
-      .update({ moderation: moderationPayload })
-      .eq("id", message_id);
+    await supabase.from("messages").update({ moderation: moderationPayload }).eq("id", message_id);
 
     // Insert alert only for high-severity messages (severity ≥ 0.8)
     if (moderation.severity >= 0.8) {
@@ -142,10 +130,9 @@ Analyse le message et retourne UNIQUEMENT un objet JSON:
       });
     }
 
-    return new Response(
-      JSON.stringify({ message_id, moderation: moderationPayload }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ message_id, moderation: moderationPayload }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (e) {
     console.error("ai-moderate-message error:", e);
     return new Response(JSON.stringify({ error: String(e) }), {

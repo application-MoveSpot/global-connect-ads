@@ -135,7 +135,10 @@ Deno.serve(async (req: Request) => {
   }
 
   if (campaign.pm_status !== "active") {
-    return json({ error: "Campaign is not active. GPS ingestion is only allowed for active campaigns." }, 409);
+    return json(
+      { error: "Campaign is not active. GPS ingestion is only allowed for active campaigns." },
+      409,
+    );
   }
 
   // ── La campagne doit porter sur ce véhicule ───────────────────────────────
@@ -144,8 +147,8 @@ Deno.serve(async (req: Request) => {
   }
 
   const now = Date.now();
-  const MAX_AGE_MS   = 5 * 60 * 1000; // 5 minutes in the past
-  const MAX_AHEAD_MS = 30 * 1000;      // 30 seconds in the future
+  const MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes in the past
+  const MAX_AHEAD_MS = 30 * 1000; // 30 seconds in the future
 
   let posTs: number;
   if (recorded_at) {

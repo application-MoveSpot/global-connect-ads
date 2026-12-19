@@ -1,9 +1,10 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL       = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const STRIPE_SECRET_KEY  = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY"))!;
-const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ??
+  Deno.env.get("STRIPE_SECRET_KEY"))!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -26,7 +27,12 @@ interface ProcessResult {
   completed: number;
   failed: number;
   skipped: number;
-  details: Array<{ id: string; status: "completed" | "failed" | "skipped"; stripe_transfer_id?: string; reason?: string }>;
+  details: Array<{
+    id: string;
+    status: "completed" | "failed" | "skipped";
+    stripe_transfer_id?: string;
+    reason?: string;
+  }>;
 }
 
 // ─── Stripe transfer helper ─────────────────────────────────────────────────
@@ -39,8 +45,8 @@ async function createStripeTransfer(params: {
   metadata: Record<string, string>;
 }): Promise<{ transferId: string } | { error: string }> {
   const formData = new URLSearchParams({
-    amount:      String(params.amountCents),
-    currency:    params.currency,
+    amount: String(params.amountCents),
+    currency: params.currency,
     destination: params.destination,
   });
   for (const [k, v] of Object.entries(params.metadata)) {
@@ -50,8 +56,8 @@ async function createStripeTransfer(params: {
   const res = await fetch("https://api.stripe.com/v1/transfers", {
     method: "POST",
     headers: {
-      Authorization:    `Bearer ${STRIPE_SECRET_KEY}`,
-      "Content-Type":   "application/x-www-form-urlencoded",
+      Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
+      "Content-Type": "application/x-www-form-urlencoded",
       "Idempotency-Key": params.idempotencyKey,
     },
     body: formData.toString(),
@@ -71,7 +77,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {
       headers: {
-        "Access-Control-Allow-Origin":  "*",
+        "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "authorization, x-internal-secret, content-type",
       },
@@ -96,14 +102,23 @@ Deno.serve(async (req) => {
   }
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-  const result: ProcessResult = { success: true, processed: 0, completed: 0, failed: 0, skipped: 0, details: [] };
+  const result: ProcessResult = {
+    success: true,
+    processed: 0,
+    completed: 0,
+    failed: 0,
+    skipped: 0,
+    details: [],
+  };
   const startedAt = new Date().toISOString();
 
   try {
     // ── 1. Fetch all pending rows ───────────────────────────────────────────
     const { data: rows, error: fetchErr } = await supabase
       .from("bank_transfer_requests")
-      .select("id, user_id, amount_cents, currency, reference, status, stripe_account_id, admin_notes, stripe_transfer_id, failure_reason")
+      .select(
+        "id, user_id, amount_cents, currency, reference, status, stripe_account_id, admin_notes, stripe_transfer_id, failure_reason",
+      )
       .eq("status", "pending")
       // Uniquement les versements créés par le serveur : une demande de recharge
       // déposée par un utilisateur ne déclenche jamais de virement.
@@ -129,7 +144,9 @@ Deno.serve(async (req) => {
       if (!stripeAccountId) {
         const { data: op } = await supabase
           .from("owner_profiles")
-          .select("stripe_account_id, stripe_connect_account_id, stripe_charges_enabled, stripe_payouts_enabled")
+          .select(
+            "stripe_account_id, stripe_connect_account_id, stripe_charges_enabled, stripe_payouts_enabled",
+          )
           .eq("user_id", row.user_id)
           .maybeSingle();
 
@@ -143,7 +160,9 @@ Deno.serve(async (req) => {
       if (!stripeAccountId) {
         result.skipped++;
         result.details.push({ id: row.id, status: "skipped", reason: "no_stripe_account" });
-        console.warn(`[process-bank-transfers] Skipping row ${row.id}: no Stripe account for user ${row.user_id}`);
+        console.warn(
+          `[process-bank-transfers] Skipping row ${row.id}: no Stripe account for user ${row.user_id}`,
+        );
         continue;
       }
 
@@ -164,14 +183,14 @@ Deno.serve(async (req) => {
       // ── 4. Call Stripe Transfers API with idempotency key ─────────────────
       const idempotencyKey = `transfer_req_${row.id}`;
       const stripeResult = await createStripeTransfer({
-        amountCents:    row.amount_cents,
-        currency:       row.currency ?? "eur",
-        destination:    stripeAccountId,
+        amountCents: row.amount_cents,
+        currency: row.currency ?? "eur",
+        destination: stripeAccountId,
         idempotencyKey,
         metadata: {
           bank_transfer_request_id: row.id,
-          user_id:                  row.user_id,
-          reference:                row.reference,
+          user_id: row.user_id,
+          reference: row.reference,
         },
       });
 
@@ -180,36 +199,48 @@ Deno.serve(async (req) => {
         await supabase
           .from("bank_transfer_requests")
           .update({
-            status:             "completed",
+            status: "completed",
             stripe_transfer_id: stripeResult.transferId,
-            stripe_account_id:  stripeAccountId,
-            reviewed_at:        new Date().toISOString(),
-            updated_at:         new Date().toISOString(),
+            stripe_account_id: stripeAccountId,
+            reviewed_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
           })
           .eq("id", row.id);
 
         result.completed++;
-        result.details.push({ id: row.id, status: "completed", stripe_transfer_id: stripeResult.transferId });
-        console.log(`[process-bank-transfers] ✓ row ${row.id} → transfer ${stripeResult.transferId}`);
+        result.details.push({
+          id: row.id,
+          status: "completed",
+          stripe_transfer_id: stripeResult.transferId,
+        });
+        console.log(
+          `[process-bank-transfers] ✓ row ${row.id} → transfer ${stripeResult.transferId}`,
+        );
 
         // Notify owner
-        await supabase.from("notifications").insert({
-          user_id: row.user_id,
-          type:    "bank_transfer_completed",
-          payload: {
-            bank_transfer_request_id: row.id,
-            amount_cents:             row.amount_cents,
-            stripe_transfer_id:       stripeResult.transferId,
-          },
-        }).throwOnError().then((result) => result, () => null);
-
+        await supabase
+          .from("notifications")
+          .insert({
+            user_id: row.user_id,
+            type: "bank_transfer_completed",
+            payload: {
+              bank_transfer_request_id: row.id,
+              amount_cents: row.amount_cents,
+              stripe_transfer_id: stripeResult.transferId,
+            },
+          })
+          .throwOnError()
+          .then(
+            (result) => result,
+            () => null,
+          );
       } else {
         await supabase
           .from("bank_transfer_requests")
           .update({
-            status:         "failed",
+            status: "failed",
             failure_reason: stripeResult.error,
-            updated_at:     new Date().toISOString(),
+            updated_at: new Date().toISOString(),
           })
           .eq("id", row.id);
 
@@ -239,18 +270,17 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function logCron(
-  supabase: SupabaseClient,
-  startedAt: string,
-  result: unknown,
-) {
+async function logCron(supabase: SupabaseClient, startedAt: string, result: unknown) {
   await supabase
     .from("admin_cron_logs")
     .insert({
-      job_name:    "process-bank-transfers",
-      result:      result,
+      job_name: "process-bank-transfers",
+      result: result,
       executed_at: startedAt,
     })
     .throwOnError()
-    .then((result) => result, (e: Error) => console.warn("[process-bank-transfers] Failed to write cron log:", e.message));
+    .then(
+      (result) => result,
+      (e: Error) => console.warn("[process-bank-transfers] Failed to write cron log:", e.message),
+    );
 }

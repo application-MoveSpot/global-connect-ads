@@ -19,11 +19,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 
-const SUPABASE_URL       = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY           = Deno.env.get("SUPABASE_ANON_KEY")!;
-const STRIPE_SECRET_KEY  = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY"))!;
-const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ??
+  Deno.env.get("STRIPE_SECRET_KEY"))!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,8 +37,8 @@ Deno.serve(async (req: Request) => {
 
   // ── Auth ─────────────────────────────────────────────────────────────────
   const internalSecret = req.headers.get("x-internal-secret");
-  const authHeader     = req.headers.get("Authorization");
-  const admin          = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const authHeader = req.headers.get("Authorization");
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   if (internalSecret && internalSecret === INTERNAL_SECRET) {
     // appel interne depuis pm-lifecycle ou cron
@@ -45,7 +46,10 @@ Deno.serve(async (req: Request) => {
     const userClient = createClient(SUPABASE_URL, ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: { user }, error } = await userClient.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await userClient.auth.getUser();
     if (error || !user) return json({ error: "Unauthorized" }, 401);
     const { data: role } = await admin
       .from("user_roles")
@@ -60,8 +64,11 @@ Deno.serve(async (req: Request) => {
 
   // ── Parse body ────────────────────────────────────────────────────────────
   let body: { campaign_id: string; owner_user_id: string };
-  try { body = await req.json(); }
-  catch { return json({ error: "Invalid JSON body" }, 400); }
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
 
   const { campaign_id, owner_user_id } = body;
   if (!campaign_id || !owner_user_id) {
@@ -75,10 +82,18 @@ Deno.serve(async (req: Request) => {
     .eq("id", campaign_id)
     .maybeSingle();
   const { data: payoutVehicle } = payoutCampaign?.vehicle_id
-    ? await admin.from("vehicles").select("owner_id").eq("id", payoutCampaign.vehicle_id).maybeSingle()
+    ? await admin
+        .from("vehicles")
+        .select("owner_id")
+        .eq("id", payoutCampaign.vehicle_id)
+        .maybeSingle()
     : { data: null };
   const { data: payoutOwner } = payoutVehicle?.owner_id
-    ? await admin.from("owner_profiles").select("user_id").eq("id", payoutVehicle.owner_id).maybeSingle()
+    ? await admin
+        .from("owner_profiles")
+        .select("user_id")
+        .eq("id", payoutVehicle.owner_id)
+        .maybeSingle()
     : { data: null };
   if (!payoutOwner || payoutOwner.user_id !== owner_user_id) {
     return json({ error: "owner_user_id does not own this campaign's vehicle" }, 403);
@@ -130,8 +145,8 @@ Deno.serve(async (req: Request) => {
     .eq("status", "pending")
     .order("created_at", { ascending: true });
 
-  const penaltyTotal   = (penalties ?? []).reduce((s, p) => s + (p.amount_eur ?? 0), 0);
-  const netEur         = Math.max(0, grossEur - penaltyTotal);
+  const penaltyTotal = (penalties ?? []).reduce((s, p) => s + (p.amount_eur ?? 0), 0);
+  const netEur = Math.max(0, grossEur - penaltyTotal);
 
   // ── 3. Upsert owner_wallets ───────────────────────────────────────────────
   // On récupère (ou crée) le wallet du propriétaire
@@ -162,9 +177,9 @@ Deno.serve(async (req: Request) => {
     const { data: newWallet, error: wErr } = await admin
       .from("owner_wallets")
       .insert({
-        owner_id:         owner_user_id,
+        owner_id: owner_user_id,
         stripe_connect_id: verifiedConnectId,
-        balance_ht:       0,
+        balance_ht: 0,
       })
       .select("id, balance_ht, stripe_connect_id")
       .single();
@@ -180,10 +195,10 @@ Deno.serve(async (req: Request) => {
 
   // Transaction de gain brut
   txInserts.push({
-    wallet_id:   wallet.id,
-    amount:      grossEur,
-    type:        "earnings",
-    status:      "pending",
+    wallet_id: wallet.id,
+    amount: grossEur,
+    type: "earnings",
+    status: "pending",
     reference_id: campaign_id,
     description: `Gain campagne (brut)`,
   });
@@ -191,10 +206,10 @@ Deno.serve(async (req: Request) => {
   // Une transaction de pénalité par pénalité déduite
   for (const p of penalties ?? []) {
     txInserts.push({
-      wallet_id:   wallet.id,
-      amount:      -(p.amount_eur ?? 0),
-      type:        "penalty",
-      status:      "pending",
+      wallet_id: wallet.id,
+      amount: -(p.amount_eur ?? 0),
+      type: "penalty",
+      status: "pending",
       reference_id: p.id,
       description: `Pénalité propreté/conformité — ${p.fault_cause}`,
     });
@@ -219,13 +234,13 @@ Deno.serve(async (req: Request) => {
     const { data: transferRequest } = await admin
       .from("bank_transfer_requests")
       .insert({
-        user_id:            owner_user_id,
+        user_id: owner_user_id,
         campaign_request_id: campaign_id,
-        amount_cents:       Math.round(netEur * 100),
-        currency:           "eur",
-        reference:          `MoveSpot — virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
-        status:             "pending",
-        kind:               "payout",
+        amount_cents: Math.round(netEur * 100),
+        currency: "eur",
+        reference: `MoveSpot — virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
+        status: "pending",
+        kind: "payout",
       })
       .select("id")
       .single();
@@ -233,10 +248,10 @@ Deno.serve(async (req: Request) => {
     try {
       const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-04-10" });
       const transfer = await stripe.transfers.create({
-        amount:      Math.round(netEur * 100),
-        currency:    "eur",
+        amount: Math.round(netEur * 100),
+        currency: "eur",
         destination: stripeAccountId,
-        metadata:    { campaign_id, owner_user_id },
+        metadata: { campaign_id, owner_user_id },
         description: `MoveSpot — virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
       });
       stripeTransferId = transfer.id;
@@ -256,9 +271,9 @@ Deno.serve(async (req: Request) => {
         await admin
           .from("bank_transfer_requests")
           .update({
-            status:         "failed",
+            status: "failed",
             failure_reason: stripeErr.code ?? stripeErr.type ?? stripeErr.message,
-            admin_notes:    `Échec automatique Stripe — ${new Date().toISOString()}`,
+            admin_notes: `Échec automatique Stripe — ${new Date().toISOString()}`,
           })
           .eq("id", transferRequest.id);
       }
@@ -285,10 +300,7 @@ Deno.serve(async (req: Request) => {
     if (tx.type === "earnings" && stripeTransferId) {
       updatePayload.stripe_transfer_id = stripeTransferId;
     }
-    await admin
-      .from("wallet_transactions")
-      .update(updatePayload)
-      .eq("id", tx.id);
+    await admin.from("wallet_transactions").update(updatePayload).eq("id", tx.id);
   }
 
   // ── 7. Marquer pénalités 'collected' ─────────────────────────────────────
@@ -296,19 +308,19 @@ Deno.serve(async (req: Request) => {
     await admin
       .from("owner_penalties")
       .update({
-        status:       "collected",
+        status: "collected",
         collected_at: now,
-        notes:        `Déduite du virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
+        notes: `Déduite du virement campagne ${campaign_id.slice(0, 8).toUpperCase()}`,
       })
-      .in("id", (penalties ?? []).map((p) => p.id));
+      .in(
+        "id",
+        (penalties ?? []).map((p) => p.id),
+      );
   }
 
   // ── 8. Marquer payee_earnings 'settled' ───────────────────────────────────
   if (earning?.id) {
-    await admin
-      .from("payee_earnings")
-      .update({ status: "settled" })
-      .eq("id", earning.id);
+    await admin.from("payee_earnings").update({ status: "settled" }).eq("id", earning.id);
   }
 
   // ── 8b. Bonus parrainage (premier paiement du filleul) ───────────────────
@@ -377,10 +389,7 @@ Deno.serve(async (req: Request) => {
         p_delta: BONUS_EUR,
       });
 
-      await admin
-        .from("referrals")
-        .update({ status: "completed" })
-        .eq("id", referral.id);
+      await admin.from("referrals").update({ status: "completed" }).eq("id", referral.id);
     }
   }
 
@@ -393,25 +402,25 @@ Deno.serve(async (req: Request) => {
   // ── 10. pm_job pour traçabilité ───────────────────────────────────────────
   await admin.from("pm_jobs").insert({
     campaign_request_id: campaign_id,
-    job_type:            "campaign_payout_processed",
-    status:              "completed",
-    user_id:             owner_user_id,
+    job_type: "campaign_payout_processed",
+    status: "completed",
+    user_id: owner_user_id,
     payload: {
-      gross_eur:          grossEur,
-      penalty_total_eur:  penaltyTotal,
-      net_eur:            netEur,
+      gross_eur: grossEur,
+      penalty_total_eur: penaltyTotal,
+      net_eur: netEur,
       stripe_transfer_id: stripeTransferId,
-      processed_at:       now,
+      processed_at: now,
     },
   });
 
   return json({
-    ok:                 true,
-    gross_eur:          grossEur,
-    penalty_total_eur:  penaltyTotal,
-    net_eur:            netEur,
-    wallet_id:          wallet.id,
-    earnings_tx_id:     earningsTxId,
+    ok: true,
+    gross_eur: grossEur,
+    penalty_total_eur: penaltyTotal,
+    net_eur: netEur,
+    wallet_id: wallet.id,
+    earnings_tx_id: earningsTxId,
     stripe_transfer_id: stripeTransferId,
   });
 });

@@ -18,7 +18,6 @@ const MODELS = [
 const CHAIRMAN_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free";
 const EXPERT_LABELS = ["Expert A", "Expert B", "Expert C"];
 
-
 // ── OpenRouter call ──────────────────────────────────────────────────────────
 async function callOpenRouter(
   apiKey: string,
@@ -119,10 +118,15 @@ Tu reçois 3 analyses expertes et leurs évaluations croisées. Synthétise en r
 Réponds UNIQUEMENT en JSON strict sans balises de code.`;
 
 function step3User(brief: string, opinions: Opinion[], reviews: PeerReview[]) {
-  const opStr = opinions.map((o) => `${o.label}: "${o.data.analysis.slice(0, 120)}" | ${o.data.score}/10`).join("\n");
+  const opStr = opinions
+    .map((o) => `${o.label}: "${o.data.analysis.slice(0, 120)}" | ${o.data.score}/10`)
+    .join("\n");
   const revStr = reviews
     .filter((r) => !r.failed)
-    .map((r) => `${r.reviewer}: meilleur=${r.data.ranked_best}, insights=${r.data.key_insights.slice(0, 2).join("; ")}`)
+    .map(
+      (r) =>
+        `${r.reviewer}: meilleur=${r.data.ranked_best}, insights=${r.data.key_insights.slice(0, 2).join("; ")}`,
+    )
     .join("\n");
   return `Brief analysé :\n${brief.slice(0, 200)}\n\nOpinions expertes :\n${opStr}\n\nÉvaluations croisées :\n${revStr}\n\nRéponds en JSON strict (sois concis) :\n{"executive_summary":"1 phrase résumé","synthesis":"2 phrases synthèse","recommendations":["rec 1","rec 2","rec 3"],"priority_actions":[{"action":"action 1","impact":"fort","effort":"faible"},{"action":"action 2","impact":"moyen","effort":"faible"}]}`;
 }
@@ -152,7 +156,10 @@ Deno.serve(async (req: Request) => {
     });
     const admin = createClient(supabaseUrl, serviceKey);
 
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: authErr,
+    } = await supabase.auth.getUser();
     if (authErr || !user) return json({ error: "Unauthorized" }, 401);
 
     // ── Daily rate limit ───────────────────────────────────────────────────
@@ -175,7 +182,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "daily_limit_exceeded", limit: dailyLimit, used: callCount ?? 0 }, 429);
     }
 
-    const body = await req.json() as {
+    const body = (await req.json()) as {
       step: 1 | 2 | 3;
       brief?: string;
       opinions?: Opinion[];
@@ -192,10 +199,15 @@ Deno.serve(async (req: Request) => {
 
       const results = await Promise.allSettled(
         MODELS.map((model) =>
-          callOpenRouter(openrouterKey, model, [
-            { role: "system", content: STEP1_SYSTEM },
-            { role: "user", content: step1User(sanitized) },
-          ], 1500),
+          callOpenRouter(
+            openrouterKey,
+            model,
+            [
+              { role: "system", content: STEP1_SYSTEM },
+              { role: "user", content: step1User(sanitized) },
+            ],
+            1500,
+          ),
         ),
       );
 
@@ -206,7 +218,13 @@ Deno.serve(async (req: Request) => {
           console.error(`Step1 ${label} failed: ${errMsg}`);
           return {
             label,
-            data: { analysis: "Analyse indisponible.", strengths: [], weaknesses: [], compliance_flags: [], score: 5 },
+            data: {
+              analysis: "Analyse indisponible.",
+              strengths: [],
+              weaknesses: [],
+              compliance_flags: [],
+              score: 5,
+            },
             failed: true,
             debug_error: errMsg.slice(0, 200),
           };
@@ -222,7 +240,8 @@ Deno.serve(async (req: Request) => {
       });
 
       const succeeded = opinions.filter((o) => !o.failed).length;
-      if (succeeded === 0) return json({ error: "All models failed at step 1", debug_opinions: opinions }, 503);
+      if (succeeded === 0)
+        return json({ error: "All models failed at step 1", debug_opinions: opinions }, 503);
 
       return json({ step: 1, opinions, brief_sanitized: sanitized, models_succeeded: succeeded });
     }
@@ -235,10 +254,15 @@ Deno.serve(async (req: Request) => {
 
       const results = await Promise.allSettled(
         MODELS.map((model) =>
-          callOpenRouter(openrouterKey, model, [
-            { role: "system", content: STEP2_SYSTEM },
-            { role: "user", content: step2User(brief, opinions) },
-          ], 1200),
+          callOpenRouter(
+            openrouterKey,
+            model,
+            [
+              { role: "system", content: STEP2_SYSTEM },
+              { role: "user", content: step2User(brief, opinions) },
+            ],
+            1200,
+          ),
         ),
       );
 
@@ -248,7 +272,12 @@ Deno.serve(async (req: Request) => {
           console.error(`Step2 ${reviewer} failed:`, r.reason);
           return {
             reviewer,
-            data: { ranked_best: "Expert A", key_insights: [], blind_spots: [], divergence_points: [] },
+            data: {
+              ranked_best: "Expert A",
+              key_insights: [],
+              blind_spots: [],
+              divergence_points: [],
+            },
             failed: true,
           };
         }
@@ -291,7 +320,10 @@ Deno.serve(async (req: Request) => {
       admin
         .from("llm_council_calls")
         .insert({ user_id: user.id, tokens_estimate: 3500 })
-        .then(() => {}, () => {});
+        .then(
+          () => {},
+          () => {},
+        );
 
       return json({ step: 3, chairman });
     }

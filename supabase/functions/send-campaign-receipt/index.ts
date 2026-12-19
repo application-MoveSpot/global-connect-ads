@@ -1,9 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { Resend } from "npm:resend";
 
-const resend             = new Resend(Deno.env.get("RESEND_API_KEY")!);
-const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const resend = new Resend(Deno.env.get("RESEND_API_KEY")!);
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -34,13 +34,13 @@ serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "Paramètres manquants" }), { status: 400 });
     }
 
-    const safeId   = escapeHtml(transaction_id);
+    const safeId = escapeHtml(transaction_id);
     const safeDesc = escapeHtml(description);
-    const safeAmt  = Number(amount).toFixed(2);
+    const safeAmt = Number(amount).toFixed(2);
 
     const data = await resend.emails.send({
-      from:    "MoveSpot Support <support@move-spot.com>",
-      to:      [email],
+      from: "MoveSpot Support <support@move-spot.com>",
+      to: [email],
       subject: `Reçu de paiement MoveSpot — ${safeAmt} €`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#333;border:1px solid #eee;border-radius:8px;">

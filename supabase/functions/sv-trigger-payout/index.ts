@@ -2,8 +2,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY"))!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const STRIPE_SECRET_KEY = (Deno.env.get("MOVESPOT_STRIPE_SECRET_KEY") ??
+  Deno.env.get("STRIPE_SECRET_KEY"))!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 type PayoutType = "owner_final" | "installer_pose" | "installer_depose" | "advertiser_refund";
 
@@ -56,7 +57,9 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (payErr || !payout) {
-    console.log(`[sv-trigger-payout] no pending payout for campaign=${campaign_id} type=${payout_type}`);
+    console.log(
+      `[sv-trigger-payout] no pending payout for campaign=${campaign_id} type=${payout_type}`,
+    );
     return new Response(JSON.stringify({ ok: true, skipped: true }), {
       headers: { "Content-Type": "application/json" },
     });
@@ -106,17 +109,14 @@ Deno.serve(async (req) => {
       .eq("id", payout.id);
 
     console.error(`[sv-trigger-payout] no stripe account for user=${payout.recipient_user_id}`);
-    return new Response(
-      JSON.stringify({ error: "no_stripe_account" }),
-      { status: 422, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "no_stripe_account" }), {
+      status: 422,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   // Mark as processing
-  await supabase
-    .from("sv_payout_queue")
-    .update({ status: "processing" })
-    .eq("id", payout.id);
+  await supabase.from("sv_payout_queue").update({ status: "processing" }).eq("id", payout.id);
 
   // Execute Stripe Transfer
   let transferId: string | null = null;
@@ -178,20 +178,31 @@ Deno.serve(async (req) => {
     }
 
     if (Object.keys(campaignUpdate).length > 0) {
-      await supabase
-        .from("campaign_requests")
-        .update(campaignUpdate)
-        .eq("id", campaign_id);
+      await supabase.from("campaign_requests").update(campaignUpdate).eq("id", campaign_id);
     }
 
     // Notify recipient
-    await supabase.from("notifications").insert({
-      user_id: payout.recipient_user_id,
-      type: "payout_transferred",
-      payload: { campaign_id, payout_type, amount_cents: payout.amount_cents, transfer_id: transferId },
-    }).throwOnError().then((result) => result, () => null);
+    await supabase
+      .from("notifications")
+      .insert({
+        user_id: payout.recipient_user_id,
+        type: "payout_transferred",
+        payload: {
+          campaign_id,
+          payout_type,
+          amount_cents: payout.amount_cents,
+          transfer_id: transferId,
+        },
+      })
+      .throwOnError()
+      .then(
+        (result) => result,
+        () => null,
+      );
 
-    console.log(`[sv-trigger-payout] campaign=${campaign_id} type=${payout_type} transfer=${transferId} amount=${payout.amount_cents}`);
+    console.log(
+      `[sv-trigger-payout] campaign=${campaign_id} type=${payout_type} transfer=${transferId} amount=${payout.amount_cents}`,
+    );
   } else {
     const retryCount = (payout.retry_count ?? 0) + 1;
     await supabase
@@ -204,11 +215,13 @@ Deno.serve(async (req) => {
       })
       .eq("id", payout.id);
 
-    console.error(`[sv-trigger-payout] FAILED campaign=${campaign_id} type=${payout_type} error=${errorMessage} retry=${retryCount}`);
+    console.error(
+      `[sv-trigger-payout] FAILED campaign=${campaign_id} type=${payout_type} error=${errorMessage} retry=${retryCount}`,
+    );
   }
 
   return new Response(
     JSON.stringify({ ok: !!transferId, transfer_id: transferId, error: errorMessage }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
 });

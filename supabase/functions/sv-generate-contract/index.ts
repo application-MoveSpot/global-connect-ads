@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 interface GenerateContractRequest {
   campaign_id: string;
@@ -44,11 +44,13 @@ Deno.serve(async (req) => {
   // Load campaign with all parties
   const { data: campaign, error: campErr } = await supabase
     .from("campaign_requests")
-    .select(`
+    .select(
+      `
       id, user_id, vehicle_id, start_date, end_date,
       paid_amount_cents, owner_amount_cents, pose_fee_cents, depose_fee_cents,
       pose_installer_user_id, depose_installer_user_id
-    `)
+    `,
+    )
     .eq("id", campaign_id)
     .single();
 
@@ -87,10 +89,10 @@ Deno.serve(async (req) => {
       type === "advertiser_campaign"
         ? `Montant total payé : ${((campaign.paid_amount_cents ?? 0) / 100).toFixed(2)} EUR`
         : type === "owner_hosting"
-        ? `Rémunération propriétaire : ${((campaign.owner_amount_cents ?? 0) / 100).toFixed(2)} EUR`
-        : type === "installer_pose"
-        ? `Rémunération pose : ${((campaign.pose_fee_cents ?? 0) / 100).toFixed(2)} EUR`
-        : `Rémunération dépose : ${((campaign.depose_fee_cents ?? 0) / 100).toFixed(2)} EUR`,
+          ? `Rémunération propriétaire : ${((campaign.owner_amount_cents ?? 0) / 100).toFixed(2)} EUR`
+          : type === "installer_pose"
+            ? `Rémunération pose : ${((campaign.pose_fee_cents ?? 0) / 100).toFixed(2)} EUR`
+            : `Rémunération dépose : ${((campaign.depose_fee_cents ?? 0) / 100).toFixed(2)} EUR`,
       ``,
       `## Conditions générales`,
       `Ce contrat est soumis aux CGU de la plateforme MoveSpot en vigueur.`,
@@ -130,19 +132,27 @@ Deno.serve(async (req) => {
     });
 
     // Notify party
-    await supabase.from("notifications").insert({
-      user_id: def.userId,
-      type: "contract_ready",
-      payload: { campaign_id, contract_type: def.type },
-    }).throwOnError().then((result) => result, () => null);
+    await supabase
+      .from("notifications")
+      .insert({
+        user_id: def.userId,
+        type: "contract_ready",
+        payload: { campaign_id, contract_type: def.type },
+      })
+      .throwOnError()
+      .then(
+        (result) => result,
+        () => null,
+      );
 
     created.push(`${def.type}:${def.userId}`);
   }
 
-  console.log(`[sv-generate-contract] campaign=${campaign_id} created=${created.join(",") || "none"}`);
-
-  return new Response(
-    JSON.stringify({ ok: true, created }),
-    { headers: { "Content-Type": "application/json" } }
+  console.log(
+    `[sv-generate-contract] campaign=${campaign_id} created=${created.join(",") || "none"}`,
   );
+
+  return new Response(JSON.stringify({ ok: true, created }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });

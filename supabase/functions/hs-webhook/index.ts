@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 interface HsEvent {
   subscriptionType: string;
@@ -57,7 +57,10 @@ Deno.serve(async (req) => {
         .update({ sync_status: "deleted", updated_at: new Date().toISOString() })
         .eq("object_type", "contact")
         .eq("hubspot_id", hsId)
-        .then((result) => result, () => null);
+        .then(
+          (result) => result,
+          () => null,
+        );
       processed.push(`contact.deleted:${hsId}`);
       continue;
     }
@@ -78,7 +81,10 @@ Deno.serve(async (req) => {
             .from("campaign_requests")
             .update({ pm_status: pmStatus, updated_at: new Date().toISOString() })
             .eq("id", syncLog.supabase_id)
-            .then((result) => result, () => null);
+            .then(
+              (result) => result,
+              () => null,
+            );
           processed.push(`deal.stage:${hsId}→${event.propertyValue}→pm_status=${pmStatus}`);
         } else {
           processed.push(`deal.stage:${hsId}→${event.propertyValue} (no Supabase mapping)`);
@@ -95,8 +101,7 @@ Deno.serve(async (req) => {
 
   console.log(`[hs-webhook] events=${events.length} processed: ${processed.join(" | ") || "none"}`);
 
-  return new Response(
-    JSON.stringify({ ok: true, processed }),
-    { headers: { "Content-Type": "application/json" } }
-  );
+  return new Response(JSON.stringify({ ok: true, processed }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });
