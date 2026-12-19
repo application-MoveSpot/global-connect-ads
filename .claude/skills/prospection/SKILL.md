@@ -34,7 +34,7 @@ Invoquer avec `/prospection` ou sur toute question de prospection, démarchage, 
 | Zone | Guadeloupe (priorité), grandes agglomérations métro (Paris, Lyon, Marseille) |
 | Comportement | Cherche revenu complémentaire, utilise déjà des apps (Uber, Heetch, Bolt) |
 | Signal d'achat | Annonce "cherche passagers" sur Facebook, inscription à une coopérative taxi |
-| Canaux | Facebook groupes locaux, WhatsApp groupes chauffeurs, fédérations taxi |
+| Canaux | Offre publiée dans les groupes locaux (accord de l'administrateur), messages aux professionnels qui affichent publiquement leur activité, fédérations taxi |
 
 ### Segment 2 : Annonceurs PME locaux
 
@@ -74,22 +74,39 @@ Invoquer avec `/prospection` ou sur toute question de prospection, démarchage, 
 
 | Source | Segment | Méthode |
 |---|---|---|
-| Facebook "Taxis Guadeloupe" / "VTC 971" | Propriétaires | Scraping manuel membres, DM ciblé |
-| Pages Facebook food trucks | Propriétaires | Liste "food trucks Guadeloupe" |
-| CCI Guadeloupe — annuaire | Annonceurs PME | Filtrer par secteur, extraire email/tel |
-| Kompass.com / Societe.com | Annonceurs PME | Filtrer 971, CA > 200k€, secteurs cibles |
+| Facebook "Taxis Guadeloupe" / "VTC 971" | Propriétaires | Publier l'offre dans le groupe avec l'accord de l'administrateur ; répondre aux membres qui se manifestent. Jamais de liste ni d'extraction des membres |
+| Pages Facebook food trucks | Propriétaires | Message professionnel via la page de l'activité (coordonnées affichées publiquement) |
+| CCI Guadeloupe — annuaire | Annonceurs PME | Filtrer par secteur ; ne retenir que les coordonnées professionnelles publiées |
+| Kompass.com / Societe.com | Annonceurs PME | Filtrer 971, CA > 200k€, secteurs cibles ; coordonnées professionnelles publiées uniquement |
 | Instagram #Guadeloupe + secteur | Annonceurs | Profils avec site web mentionné |
 | Pages événements Facebook (971) | Événementiel | Contacter organisateurs 30 j avant |
-| FNTV / FNDT (fédérations taxi) | Partenaires | Email fédération + liste membres |
+| FNTV / FNDT (fédérations taxi) | Partenaires | Email à la fédération ; lui demander de relayer l'offre à ses membres (jamais de liste de membres) |
 
 ### Métropole
 
 | Source | Segment | Méthode |
 |---|---|---|
 | LinkedIn Sales Navigator | Annonceurs B2B | Filtre : secteur + ville + taille |
-| Google Maps "taxi [ville]" | Propriétaires | Extraire contacts, appel direct |
-| Societe.com API / export | Annonceurs PME | SIRET + email dirigeant |
+| Google Maps "taxi [ville]" | Propriétaires | Appel ou message à la ligne professionnelle affichée sur la fiche |
+| Societe.com API / export | Annonceurs PME | SIRET + coordonnées professionnelles publiées (pas d'adresse ni de téléphone personnels) |
 | Eventbrite / BilletWeb | Événementiel | Événements > 500 pers. à venir |
+
+---
+
+## Conformité RGPD de la prospection (obligatoire)
+
+Source unique : page `/confidentialite`. Cadre : prospection de **professionnels** (taxi, VTC, food truck,
+PME, organisateurs) pour une offre en lien avec leur activité.
+
+1. **Pas de particuliers** : un contact qui n'affiche aucune activité professionnelle n'est pas démarché (sauf consentement préalable).
+2. **Collecte limitée** : uniquement les coordonnées professionnelles que la personne a rendues publiques pour être contactée (page pro, annonce, fiche d'entreprise, annuaire). Données retenues : nom, activité, zone, canal professionnel, source, statut, dates. Rien d'autre.
+3. **Interdit** : extraire ou copier la liste des membres d'un groupe (Facebook, WhatsApp) ; tout scraping automatisé (outil, extension, bot) ; ajouter quelqu'un à un groupe sans son accord ; acheter ou louer un fichier non vérifié ; collecter une donnée privée (adresse ou téléphone personnels, famille, santé, religion, opinions).
+4. **Groupes** : publier l'offre avec l'accord de l'administrateur et dans le respect des règles du groupe ; ne contacter que les membres qui répondent ou qui affichent publiquement une activité professionnelle.
+5. **Information dès le premier message** : qui écrit (MoveSpot EI), pourquoi, d'où vient le contact (source), comment s'opposer (répondre STOP), lien `move-spot.com/confidentialite`. Chaque modèle de première touche ci-dessous contient cette mention.
+6. **Opposition** : « STOP », « non », « ne me contactez plus » → arrêt immédiat de la séquence, inscription dans la liste d'opposition (identifiant + date, rien de plus), plus jamais recontacté, aucune relance à M+3.
+7. **Droits** : toute demande d'accès, de rectification ou d'effacement est transmise au fondateur et traitée (`/confidentialite`) ; ne jamais la refuser ni la contourner.
+8. **Conservation** : données prospects 3 ans à compter du dernier contact (`/confidentialite`), puis suppression. La liste d'opposition est conservée pour que l'opposition reste respectée.
+9. **CRM** : champs minimaux seulement, aucune capture d'écran de profil privé ; toute sortie masque l'e-mail (3 premiers caractères + `***@` + domaine).
 
 ---
 
@@ -104,17 +121,21 @@ Vous êtes [taxi/VTC] sur [zone] — est-ce que vous seriez
 intéressé par un complément de revenu entre vos courses ?
 MoveSpot permet de gagner jusqu'à 49 €/jour avec un vinyle
 publicitaire sur votre véhicule. Essai gratuit 14 jours.
-Je vous envoie plus d'info si ça vous intéresse ?"
+Je vous envoie plus d'info si ça vous intéresse ?
+
+Je vous écris car votre activité est affichée publiquement
+([source : page, annonce]). Pas intéressé ? Répondez STOP et je
+ne vous écris plus. Vos données : move-spot.com/confidentialite"
 
 TOUCHE 2 (J2) — Si pas de réponse : relance courte
 "Bonjour [Prénom], juste pour savoir si mon message
 vous est bien parvenu. Pas d'obligation, juste une info
 qui pourrait vous intéresser. Bonne journée !"
 
-TOUCHE 3 (J5) — Preuve sociale
-"[Prénom], un collègue de [zone/coopérative similaire]
-a ajouté son véhicule la semaine dernière. Il touche déjà
-ses premiers reversements. Je vous partage comment ?"
+TOUCHE 3 (J5) — Argument produit factuel (aucun témoignage : MoveSpot n'en a pas encore)
+"[Prénom], une question qu'on me pose souvent : l'essai est
+gratuit 14 jours, sans engagement, et la pose est faite par
+un poseur professionnel. Je vous envoie le détail ?"
 
 TOUCHE 4 (J10) — Levée d'objection principale
 "[Prénom], si vous hésitez parce que ça semble compliqué :
@@ -145,6 +166,10 @@ ciblage GPS au km².
 
 Seriez-vous disponible 15 min cette semaine pour en parler ?
 
+Vous recevez ce message car [Entreprise] est référencée
+publiquement ([source]). Pour ne plus en recevoir, répondez
+STOP. Vos données : move-spot.com/confidentialite
+
 [Signature]"
 
 TOUCHE 2 (J3) — Relance avec chiffre concret
@@ -154,12 +179,11 @@ un ordre d'idée : une zone de 10 km² coûte
 18 €/jour et génère en moyenne [X] impressions.
 Dispo pour un appel rapide ?"
 
-TOUCHE 3 (J7) — Cas client similaire (si disponible)
-Objet : "[Secteur similaire] — résultat campagne MoveSpot"
-"[Prénom], une [pharmacie/agence immo/resto] similaire à
-la vôtre a lancé une campagne sur [zone] le mois dernier.
-Résultat : [X impressions / Y clics / Z€ de budget].
-Je vous partage le détail ?"
+TOUCHE 3 (J7) — Argument produit factuel (aucun cas client : MoveSpot n'en a pas encore)
+Objet : "Ciblage GPS au km² — dès 1,80 €/km²/jour"
+"[Prénom], pour donner un ordre d'idée : le ciblage GPS
+démarre à 1,80 €/km²/jour, avec un suivi de votre zone.
+Je vous le montre en 15 min ?"
 
 TOUCHE 4 (J12) — Objection prix
 Objet : "Moins cher que Google Ads local ?"
@@ -193,7 +217,11 @@ sur MoveSpot vous rapporte une commission récurrente
 tant que la campagne est active.
 Votre rôle : présenter l'opportunité à vos membres.
 Le nôtre : tout le reste (installation, campagnes, paiements).
-15 min cette semaine ?"
+15 min cette semaine ?
+
+Vous recevez ce message suite à notre connexion professionnelle.
+Pour ne plus en recevoir, répondez STOP. Vos données :
+move-spot.com/confidentialite"
 
 TOUCHE 3 (J12) — Proposition de démo
 Objet : "Démo MoveSpot pour [Coopérative] — 20 min"
@@ -255,7 +283,8 @@ dans les prochains mois ?"
 | **Engagé** | A répondu positivement | Qualifier + proposer démo |
 | **Qualifié** | BANT validé | Envoyer offre / lien inscription |
 | **Converti** | Inscrit et activé | Passer à /accueil + /ops |
-| **Perdu** | 5 touches sans réponse | Archiver, relance à M+3 |
+| **Perdu** | 5 touches sans réponse | Archiver ; relance unique à M+3, uniquement s'il n'y a eu aucune opposition |
+| **Opposition** | A dit STOP / non | Arrêt immédiat, liste d'opposition, ne plus jamais recontacter |
 | **Nurturing** | Intéressé mais pas maintenant | Séquence mensuelle douce |
 
 ---
@@ -312,6 +341,9 @@ Je reste disponible si vous avez des questions.
 - [ ] L'objection principale du segment est anticipée
 - [ ] Le statut CRM est mis à jour après chaque interaction
 - [ ] Zéro témoignage inventé dans les séquences de contact
+- [ ] Contact professionnel, source publique indiquée ; aucune liste de membres extraite
+- [ ] Mention d'information + STOP dans le premier message
+- [ ] Toute opposition respectée et inscrite en liste d'opposition
 - [ ] Aucune mention de fêtes religieuses dans les exemples de campagne
 - [ ] Spécificités Guadeloupe intégrées si contexte 971
 
