@@ -41,7 +41,16 @@ const EMPLACEMENT_LABELS: Record<string, string> = {
   capot: "Capot avant",
 };
 
-const Email = ({ fullName, spotName, company, startDate, endDate, spaceUrl, adFormat, emplacementSupport }: Props) => (
+const Email = ({
+  fullName,
+  spotName,
+  company,
+  startDate,
+  endDate,
+  spaceUrl,
+  adFormat,
+  emplacementSupport,
+}: Props) => (
   <Html lang="fr" dir="ltr">
     <Head />
     <Preview>Une nouvelle campagne attend son covering</Preview>

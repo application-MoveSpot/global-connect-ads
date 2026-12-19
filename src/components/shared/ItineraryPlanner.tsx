@@ -40,9 +40,7 @@ export function ItineraryPlanner({ onChange, multiplier = 1, className, initialW
     initialWaypoints && initialWaypoints.length > 0 ? initialWaypoints : [""],
   );
   const [coords, setCoords] = useState<([number, number] | null)[]>(
-    initialWaypoints && initialWaypoints.length > 0
-      ? initialWaypoints.map(() => null)
-      : [null],
+    initialWaypoints && initialWaypoints.length > 0 ? initialWaypoints.map(() => null) : [null],
   );
   const [zones, setZones] = useState<string[]>([]);
   const [pois, setPois] = useState<string[]>([]);

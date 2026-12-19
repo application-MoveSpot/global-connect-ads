@@ -162,9 +162,7 @@ export function IncidentReportDialog({ vehicleId, vehicleName, campaignRequestId
 
           {/* Type d'incident */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium">
-              {t("incident.type_label")}
-            </label>
+            <label className="mb-1.5 block text-sm font-medium">{t("incident.type_label")}</label>
             <div className="space-y-1.5">
               {INCIDENT_TYPES.map((it) => (
                 <label
@@ -230,9 +228,7 @@ export function IncidentReportDialog({ vehicleId, vehicleName, campaignRequestId
           {/* Photos */}
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              {isVinyl
-                ? t("incident.photos_vinyl_label")
-                : t("incident.photo_label")}
+              {isVinyl ? t("incident.photos_vinyl_label") : t("incident.photo_label")}
               {isVinyl && (
                 <span className="ml-1.5 text-xs text-muted-foreground font-normal">
                   {photos.length}/2 {t("incident.photos_min_required")}
@@ -278,9 +274,7 @@ export function IncidentReportDialog({ vehicleId, vehicleName, campaignRequestId
                 ) : (
                   <>
                     <Camera className="h-4 w-4" />
-                    {photos.length === 0
-                      ? t("incident.photo_cta")
-                      : t("incident.photo_add_more")}
+                    {photos.length === 0 ? t("incident.photo_cta") : t("incident.photo_add_more")}
                   </>
                 )}
               </button>

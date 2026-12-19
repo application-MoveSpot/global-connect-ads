@@ -126,9 +126,7 @@ export type InstallationPhotoResult = {
 
 export const validateInstallationPhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: z.infer<typeof ValidateInstallationInput>) =>
-    ValidateInstallationInput.parse(d),
-  )
+  .validator((d: z.infer<typeof ValidateInstallationInput>) => ValidateInstallationInput.parse(d))
   .handler(async ({ data, context }): Promise<InstallationPhotoResult> => {
     assertRateLimit(`validate-photos:${context.userId}`, { maxRequests: 20, windowMs: 60_000 });
     const views = ["front", "left", "right", "rear"] as const;

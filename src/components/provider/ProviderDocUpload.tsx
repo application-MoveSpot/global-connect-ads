@@ -18,7 +18,15 @@ type Props = {
   onChange: (v: DocUploadState) => void;
 };
 
-export function ProviderDocUpload({ label, hint, required, docType, userId, value, onChange }: Props) {
+export function ProviderDocUpload({
+  label,
+  hint,
+  required,
+  docType,
+  userId,
+  value,
+  onChange,
+}: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);

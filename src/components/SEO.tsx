@@ -15,8 +15,8 @@
 
 import { hreflangLinks } from "@/lib/seo";
 
-export const BASE_URL   = "https://move-spot.com";
-export const DEFAULT_OG  = `${BASE_URL}/og-image.png`;
+export const BASE_URL = "https://move-spot.com";
+export const DEFAULT_OG = `${BASE_URL}/og-image.png`;
 export const TWITTER_HANDLE = "@movespot_pub";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -51,45 +51,42 @@ export function buildSeoHead(config: SeoConfig) {
     title,
     description: rawDesc,
     path,
-    ogImage   = DEFAULT_OG,
-    ogType    = "website",
-    noIndex   = false,
+    ogImage = DEFAULT_OG,
+    ogType = "website",
+    noIndex = false,
     jsonLd,
     noHreflang = false,
   } = config;
 
   // Enforce 155-char description limit
   const description = rawDesc.length > 155 ? `${rawDesc.slice(0, 152)}…` : rawDesc;
-  const canonical   = `${BASE_URL}${path}`;
+  const canonical = `${BASE_URL}${path}`;
 
   const meta = [
     { title },
-    { name: "description",        content: description },
+    { name: "description", content: description },
     ...(noIndex ? [{ name: "robots", content: "noindex,nofollow" }] : []),
 
     // ── Open Graph ──────────────────────────────────────────────────────────
-    { property: "og:title",        content: title },
-    { property: "og:description",  content: description },
-    { property: "og:url",          content: canonical },
-    { property: "og:type",         content: ogType },
-    { property: "og:image",        content: ogImage },
-    { property: "og:image:width",  content: "1200" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: canonical },
+    { property: "og:type", content: ogType },
+    { property: "og:image", content: ogImage },
+    { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
-    { property: "og:image:alt",    content: title },
+    { property: "og:image:alt", content: title },
 
     // ── Twitter Cards ───────────────────────────────────────────────────────
-    { name: "twitter:card",        content: "summary_large_image" },
-    { name: "twitter:site",        content: TWITTER_HANDLE },
-    { name: "twitter:title",       content: title },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:site", content: TWITTER_HANDLE },
+    { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { name: "twitter:image",       content: ogImage },
-    { name: "twitter:image:alt",   content: title },
+    { name: "twitter:image", content: ogImage },
+    { name: "twitter:image:alt", content: title },
   ];
 
-  const links = [
-    { rel: "canonical", href: canonical },
-    ...(noHreflang ? [] : hreflangLinks(path)),
-  ];
+  const links = [{ rel: "canonical", href: canonical }, ...(noHreflang ? [] : hreflangLinks(path))];
 
   const scripts = jsonLd
     ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((ld) => ({

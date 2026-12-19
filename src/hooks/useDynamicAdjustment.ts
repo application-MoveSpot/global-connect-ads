@@ -22,16 +22,16 @@ export interface CalendarAlert {
 }
 
 export const ALERT_STYLES: Record<AlertType, { icon: string; className: string }> = {
-  conflict:    { icon: "⚠️", className: "border-red-400 bg-red-50 dark:bg-red-950/30" },
+  conflict: { icon: "⚠️", className: "border-red-400 bg-red-50 dark:bg-red-950/30" },
   opportunity: { icon: "✨", className: "border-green-400 bg-green-50 dark:bg-green-950/30" },
-  extension:   { icon: "📅", className: "border-blue-400 bg-blue-50 dark:bg-blue-950/30" },
-  overlap:     { icon: "🔄", className: "border-amber-400 bg-amber-50 dark:bg-amber-950/30" },
+  extension: { icon: "📅", className: "border-blue-400 bg-blue-50 dark:bg-blue-950/30" },
+  overlap: { icon: "🔄", className: "border-amber-400 bg-amber-50 dark:bg-amber-950/30" },
 };
 
 export const PRIORITY_BADGE: Record<AlertPriority, string> = {
-  high:   "bg-red-100 text-red-700",
+  high: "bg-red-100 text-red-700",
   medium: "bg-amber-100 text-amber-700",
-  low:    "bg-slate-100 text-slate-600",
+  low: "bg-slate-100 text-slate-600",
 };
 
 export interface CalendarCampaignInput {
@@ -58,15 +58,12 @@ export function useDynamicAdjustment(campaigns: CalendarCampaignInput[]) {
     }
     setLoading(true);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke(
-        "ai-campaign-adjustment",
-        {
-          body: {
-            campaigns,
-            analysis_date: new Date().toISOString().slice(0, 10),
-          },
+      const { data, error: fnError } = await supabase.functions.invoke("ai-campaign-adjustment", {
+        body: {
+          campaigns,
+          analysis_date: new Date().toISOString().slice(0, 10),
         },
-      );
+      });
       if (fnError) throw fnError;
       const result = data as { alerts: CalendarAlert[] };
       setAlerts(result.alerts ?? []);

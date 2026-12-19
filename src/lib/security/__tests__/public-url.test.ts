@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { parsePublicHttpsUrl } from "../public-url.ts";
 
 test("an ordinary public HTTPS website is accepted", () => {
-  assert.equal(parsePublicHttpsUrl("https://atelier-covering.fr/contact")?.hostname, "atelier-covering.fr");
+  assert.equal(
+    parsePublicHttpsUrl("https://atelier-covering.fr/contact")?.hostname,
+    "atelier-covering.fr",
+  );
 });
 
 test("addresses that are not public websites are refused", () => {

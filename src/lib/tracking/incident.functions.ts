@@ -16,7 +16,6 @@ export const INCIDENT_TYPES = [
 
 export type IncidentType = (typeof INCIDENT_TYPES)[number]["value"];
 
-
 // ─── Schémas ──────────────────────────────────────────────────────────────────
 
 // base64 JPEG/PNG/WebP, sans le préfixe data:...; max ~1.5 MB encodé
@@ -76,13 +75,19 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
       .eq("id" as never, data.vehicleId)
       .maybeSingle();
 
-    type VehicleRow = { id: string; name: string; owner_id: string | null; driver_id: string | null };
+    type VehicleRow = {
+      id: string;
+      name: string;
+      owner_id: string | null;
+      driver_id: string | null;
+    };
     const veh = vehicle as VehicleRow | null;
 
     const ownedByUser = ownerProfile && veh?.owner_id === (ownerProfile as { id: string }).id;
     const drivenByUser = veh?.driver_id === userId;
 
-    if (!veh || (!ownedByUser && !drivenByUser)) throw new Error("Véhicule introuvable ou non autorisé.");
+    if (!veh || (!ownedByUser && !drivenByUser))
+      throw new Error("Véhicule introuvable ou non autorisé.");
 
     // La campagne citée doit porter sur ce véhicule : un signalement ne peut pas
     // mettre en pause la campagne de quelqu'un d'autre.
@@ -151,7 +156,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
             .maybeSingle();
           if (provCheck) installerId = firstQuote.provider_id;
         }
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
     }
 
     const newStatus = isVinyl ? "reported_by_owner" : "open";
@@ -188,7 +195,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
           .from("campaign_requests" as never)
           .update({ status: "incident_verification" } as never)
           .eq("id" as never, data.campaignRequestId);
-      } catch { /* best-effort campaign pause */ }
+      } catch {
+        /* best-effort campaign pause */
+      }
     }
 
     // Notifications (best-effort)
@@ -214,7 +223,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
           url: "/provider/",
         }).catch(() => {});
       }
-    } catch { /* best-effort */ }
+    } catch {
+      /* best-effort */
+    }
 
     // Emails (best-effort)
     try {
@@ -223,7 +234,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
       try {
         const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
         reporterEmail = authUser?.user?.email ?? undefined;
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
       await sendAppEmail({
         templateName: "admin-incident-alert",
         recipientEmail: "",
@@ -268,7 +281,9 @@ export const submitIncidentReport = createServerFn({ method: "POST" })
           },
         }).catch(() => {});
       }
-    } catch { /* best-effort */ }
+    } catch {
+      /* best-effort */
+    }
 
     return { ok: true, id: reportId };
   });
@@ -368,7 +383,11 @@ export const adminListIncidentReports = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
 
     // Résoudre les emails depuis auth.users (best-effort)
-    const userIds = [...new Set(((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string))];
+    const userIds = [
+      ...new Set(
+        ((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string),
+      ),
+    ];
     let emailMap: Record<string, string> = {};
     try {
       const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
@@ -453,7 +472,8 @@ export const adminListIncidentReports = createServerFn({ method: "GET" })
           photo_path: row.photo_path as string | null,
           owner_report_photos: (row.owner_report_photos as string[] | null) ?? [],
           installer_id: (row.installer_id as string | null) ?? null,
-          installer_confirmation_photos: (row.installer_confirmation_photos as string[] | null) ?? [],
+          installer_confirmation_photos:
+            (row.installer_confirmation_photos as string[] | null) ?? [],
           installer_diagnosis: (row.installer_diagnosis as string | null) ?? null,
           installer_notes: (row.installer_notes as string | null) ?? null,
           installer_confirmed_at: (row.installer_confirmed_at as string | null) ?? null,
@@ -528,7 +548,9 @@ export const adminUpdateIncidentReport = createServerFn({ method: "POST" })
             }).catch(() => {});
           }
         }
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
     }
 
     return { ok: true };
@@ -538,9 +560,9 @@ export const adminUpdateIncidentReport = createServerFn({ method: "POST" })
 
 export const INSTALLER_DIAGNOSIS_TYPES = [
   { value: "installation_defect", labelKey: "incident.diagnosis_installation_defect" },
-  { value: "material_defect",     labelKey: "incident.diagnosis_material_defect" },
-  { value: "owner_misuse",        labelKey: "incident.diagnosis_owner_misuse" },
-  { value: "external_damage",     labelKey: "incident.diagnosis_external_damage" },
+  { value: "material_defect", labelKey: "incident.diagnosis_material_defect" },
+  { value: "owner_misuse", labelKey: "incident.diagnosis_owner_misuse" },
+  { value: "external_damage", labelKey: "incident.diagnosis_external_damage" },
 ] as const;
 
 export type InstallerDiagnosisType = (typeof INSTALLER_DIAGNOSIS_TYPES)[number]["value"];
@@ -580,14 +602,20 @@ export const listInstallerPendingIncidents = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
 
     // Résoudre les emails des propriétaires (best-effort)
-    const userIds = [...new Set(((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string))];
+    const userIds = [
+      ...new Set(
+        ((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string),
+      ),
+    ];
     let emailMap: Record<string, string> = {};
     try {
       const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
       for (const u of authUsers?.users ?? []) {
         if (userIds.includes(u.id)) emailMap[u.id] = u.email ?? "";
       }
-    } catch { /* best-effort */ }
+    } catch {
+      /* best-effort */
+    }
 
     const now = Date.now();
     return {
@@ -627,7 +655,10 @@ export const submitInstallerConfirmation = createServerFn({ method: "POST" })
     SubmitInstallerConfirmationInput.parse(d),
   )
   .handler(async ({ data, context }) => {
-    assertRateLimit(`installer-confirmation:${context.userId}`, { maxRequests: 20, windowMs: 60_000 });
+    assertRateLimit(`installer-confirmation:${context.userId}`, {
+      maxRequests: 20,
+      windowMs: 60_000,
+    });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
 
@@ -694,7 +725,9 @@ export const submitInstallerConfirmation = createServerFn({ method: "POST" })
           createdAt: new Date().toLocaleString("fr-FR"),
         },
       });
-    } catch { /* best-effort */ }
+    } catch {
+      /* best-effort */
+    }
 
     return { ok: true };
   });
@@ -703,26 +736,29 @@ export const submitInstallerConfirmation = createServerFn({ method: "POST" })
 
 type SupabaseAdmin = typeof import("@/integrations/supabase/client.server").supabaseAdmin;
 
-async function applyIncidentCharge(
-  admin: SupabaseAdmin,
-  incidentId: string,
-): Promise<void> {
+async function applyIncidentCharge(admin: SupabaseAdmin, incidentId: string): Promise<void> {
   // Récupère l'incident et son lien campagne
-  const { data: incident } = await admin.from("incident_reports")
+  const { data: incident } = await admin
+    .from("incident_reports")
     .select("campaign_request_id, installer_diagnosis")
     .eq("id", incidentId)
     .maybeSingle()
-    .overrideTypes<{ campaign_request_id: string | null; installer_diagnosis: string | null } | null, { merge: false }>();
+    .overrideTypes<
+      { campaign_request_id: string | null; installer_diagnosis: string | null } | null,
+      { merge: false }
+    >();
 
   if (!incident?.campaign_request_id) return;
 
-  const { data: campaign } = await admin.from("campaign_requests")
+  const { data: campaign } = await admin
+    .from("campaign_requests")
     .select(
       "id, vehicle_id, ad_format, owner_amount_cents, payout_status, incident_charge_cents, pose_location_type",
     )
     .eq("id", incident.campaign_request_id)
     .maybeSingle()
-    .overrideTypes<{
+    .overrideTypes<
+      {
         id: string;
         vehicle_id: string | null;
         ad_format: string | null;
@@ -730,7 +766,9 @@ async function applyIncidentCharge(
         payout_status: string | null;
         incident_charge_cents: number;
         pose_location_type: string | null;
-      } | null, { merge: false }>();
+      } | null,
+      { merge: false }
+    >();
 
   if (!campaign) return;
   if ((campaign.incident_charge_cents ?? 0) > 0) return; // déjà traité
@@ -749,13 +787,15 @@ async function applyIncidentCharge(
   const campaignUpdate: Record<string, unknown> = { incident_charge_cents: chargeCents };
   if (canDeduct) campaignUpdate.owner_amount_cents = netOwner;
 
-  await admin.from("campaign_requests")
+  await admin
+    .from("campaign_requests")
     .update(campaignUpdate as never)
     .eq("id", campaign.id);
 
   // Bloque les nouveaux attributions de campagne si le propriétaire ne peut pas couvrir
   if (isBlocked && campaign.vehicle_id) {
-    await admin.from("vehicles")
+    await admin
+      .from("vehicles")
       .update({ incident_payment_blocked: true } as never)
       .eq("id", campaign.vehicle_id);
   }

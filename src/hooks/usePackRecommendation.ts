@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type PackRecommendationId =
-  | "starter"
-  | "standard"
-  | "boost"
-  | "weekend"
-  | "evenement"
-  | "lancement";
+  "starter" | "standard" | "boost" | "weekend" | "evenement" | "lancement";
 
 export type PackRecommendation = {
   recommendedId: PackRecommendationId | null;
@@ -15,10 +10,12 @@ export type PackRecommendation = {
   loading: boolean;
 };
 
-function computeRecommendation(brief: {
-  budget_max?: number | null;
-  zones?: string | null;
-} | null): { id: PackRecommendationId; tagline: string } {
+function computeRecommendation(
+  brief: {
+    budget_max?: number | null;
+    zones?: string | null;
+  } | null,
+): { id: PackRecommendationId; tagline: string } {
   if (!brief) {
     return { id: "standard", tagline: "Notre pack le plus populaire pour démarrer." };
   }

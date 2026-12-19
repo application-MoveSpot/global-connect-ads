@@ -123,9 +123,7 @@ function CreativeMissionCard({ mission }: { mission: CreativeMission }) {
       {/* Livrables disponibles */}
       {mission.status === "delivered" && mission.deliverable_urls.length > 0 && (
         <div className="border-t border-border pt-3 mt-1 space-y-3">
-          <p className="text-sm font-medium">
-            Fichiers livrés ({mission.deliverable_urls.length})
-          </p>
+          <p className="text-sm font-medium">Fichiers livrés ({mission.deliverable_urls.length})</p>
           {mission.deliverable_notes && (
             <p className="text-xs text-muted-foreground italic">« {mission.deliverable_notes} »</p>
           )}
@@ -142,7 +140,8 @@ function CreativeMissionCard({ mission }: { mission: CreativeMission }) {
           ) : (
             <ul className="space-y-1.5">
               {signedUrls.map((url, i) => {
-                const filename = mission.deliverable_urls[i]?.split("/").pop() ?? `Fichier ${i + 1}`;
+                const filename =
+                  mission.deliverable_urls[i]?.split("/").pop() ?? `Fichier ${i + 1}`;
                 return (
                   <li key={i}>
                     <a
@@ -206,7 +205,10 @@ function CreativeMissionCard({ mission }: { mission: CreativeMission }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setRevisionOpen(false); setRevisionNote(""); }}
+                  onClick={() => {
+                    setRevisionOpen(false);
+                    setRevisionNote("");
+                  }}
                   className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary"
                 >
                   Annuler

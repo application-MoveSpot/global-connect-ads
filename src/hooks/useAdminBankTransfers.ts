@@ -25,7 +25,7 @@ export function useAdminBankTransfers(statusFilter: BankTransferStatus = "all") 
       let q = supabase
         .from("bank_transfer_requests")
         .select(
-          "id, user_id, amount_cents, currency, reference, status, stripe_account_id, stripe_transfer_id, failure_reason, admin_notes, created_at, updated_at"
+          "id, user_id, amount_cents, currency, reference, status, stripe_account_id, stripe_transfer_id, failure_reason, admin_notes, created_at, updated_at",
         )
         .order("created_at", { ascending: false })
         .limit(100);

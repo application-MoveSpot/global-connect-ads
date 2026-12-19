@@ -70,14 +70,12 @@ export function AdminStripeSetupPanel() {
             Idempotent — aucun doublon si les lookup_keys existent déjà.
           </p>
         </div>
-        <Button
-          size="sm"
-          onClick={handleSetup}
-          disabled={loading}
-          className="shrink-0"
-        >
+        <Button size="sm" onClick={handleSetup} disabled={loading} className="shrink-0">
           {loading ? (
-            <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />En cours…</>
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+              En cours…
+            </>
           ) : (
             "Lancer le setup"
           )}
@@ -108,12 +106,8 @@ export function AdminStripeSetupPanel() {
                 {r.status === "déjà existant" && (
                   <span className="text-muted-foreground"> · déjà existant</span>
                 )}
-                {r.status === "erreur" && (
-                  <span className="text-destructive"> · {r.error}</span>
-                )}
-                {r.priceId && (
-                  <span className="text-muted-foreground font-mono"> {r.priceId}</span>
-                )}
+                {r.status === "erreur" && <span className="text-destructive"> · {r.error}</span>}
+                {r.priceId && <span className="text-muted-foreground font-mono"> {r.priceId}</span>}
               </span>
             </div>
           ))}

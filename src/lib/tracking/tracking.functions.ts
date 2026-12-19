@@ -248,11 +248,7 @@ export const pushPositionBatch = createServerFn({ method: "POST" })
       const { flags: baseFlags } = detectGpsAnomalies(anomalyPoints);
       // Augmente out_of_zone via les métriques PostGIS agrégées (per-point in_zone absent)
       const flags = [...baseFlags];
-      if (
-        metrics &&
-        metrics.points_total >= 10 &&
-        !flags.includes("out_of_zone")
-      ) {
+      if (metrics && metrics.points_total >= 10 && !flags.includes("out_of_zone")) {
         const outPct = (metrics.points_total - metrics.points_in_zone) / metrics.points_total;
         if (outPct >= OUT_OF_ZONE_THRESHOLD_PCT) flags.push("out_of_zone");
       }

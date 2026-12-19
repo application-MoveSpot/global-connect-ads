@@ -2,12 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export type WalletTransactionKind =
-  | "topup"
-  | "campaign_payment"
-  | "refund"
-  | "debit"
-  | "credit"
-  | (string & {});
+  "topup" | "campaign_payment" | "refund" | "debit" | "credit" | (string & {});
 
 export interface WalletTransaction {
   id: string;
@@ -37,7 +32,7 @@ export function useWalletTransactions() {
       const { data, error } = await supabase
         .from("wallet_transactions")
         .select(
-          "id, amount_cents, kind, description, created_at, wallet_id, campaign_request_id, stripe_payment_intent_id, stripe_checkout_session_id, currency"
+          "id, amount_cents, kind, description, created_at, wallet_id, campaign_request_id, stripe_payment_intent_id, stripe_checkout_session_id, currency",
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })

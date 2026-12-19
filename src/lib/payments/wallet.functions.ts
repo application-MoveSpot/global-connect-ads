@@ -28,7 +28,9 @@ export const getMyWallet = createServerFn({ method: "GET" })
 
 // ----- Read transactions with filter + pagination -----
 const TxQuerySchema = z.object({
-  kind: z.enum(["all", "topup", "campaign_debit", "refund", "admin_adjustment", "referral_credit"]).default("all"),
+  kind: z
+    .enum(["all", "topup", "campaign_debit", "refund", "admin_adjustment", "referral_credit"])
+    .default("all"),
   page: z.number().int().min(0).default(0),
   pageSize: z.number().int().min(1).max(500).default(25),
 });

@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
-import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { useDynamicCampaignPrice } from '@/hooks/useDynamicCampaignPrice';
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useDynamicCampaignPrice } from "@/hooks/useDynamicCampaignPrice";
 
 /** Shape returned by the process_campaign_wallet_payment RPC (JSONB). */
 type WalletPaymentResult =
@@ -14,8 +14,8 @@ export function BriefCreationForm() {
 
   const [basePrice] = useState(500);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   // Ne déclenche la requête que si région + dates sont renseignées
@@ -32,11 +32,13 @@ export function BriefCreationForm() {
     try {
       setIsProcessingPayment(true);
 
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Utilisateur non connecté');
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Utilisateur non connecté");
 
       const { data: paymentResult, error: paymentError } = await supabase.rpc(
-        'process_campaign_wallet_payment',
+        "process_campaign_wallet_payment",
         {
           p_advertiser_id: user.id,
           p_amount: dynamicPrice,
@@ -49,15 +51,17 @@ export function BriefCreationForm() {
       if (paymentError) throw paymentError;
 
       const result = paymentResult as unknown as WalletPaymentResult | null;
-      if (!result) throw new Error('Réponse vide du serveur pendant le paiement.');
+      if (!result) throw new Error("Réponse vide du serveur pendant le paiement.");
 
       if (result.success) {
-        toast.success(`Campagne créée — ${dynamicPrice.toFixed(2)} € débités de votre portefeuille.`);
-        navigate({ to: '/annonceur/campagnes' });
+        toast.success(
+          `Campagne créée — ${dynamicPrice.toFixed(2)} € débités de votre portefeuille.`,
+        );
+        navigate({ to: "/annonceur/campagnes" });
       } else {
-        toast.error('Solde insuffisant. Veuillez recharger votre portefeuille.');
+        toast.error("Solde insuffisant. Veuillez recharger votre portefeuille.");
         navigate({
-          to: '/annonceur/wallet/topup',
+          to: "/annonceur/wallet/topup",
           search: { amount: dynamicPrice - result.current_balance },
         });
       }
@@ -113,7 +117,8 @@ export function BriefCreationForm() {
         <div>
           <h3 className="text-lg font-bold">Estimation Budgétaire</h3>
           <p className="text-xs text-gray-400 mt-1">
-            Le tarif est ajusté de manière programmatique selon l'affluence de la zone et la disponibilité de la flotte.
+            Le tarif est ajusté de manière programmatique selon l'affluence de la zone et la
+            disponibilité de la flotte.
           </p>
         </div>
 
@@ -139,8 +144,12 @@ export function BriefCreationForm() {
 
           {!isLoading && dynamicPrice != null && (
             <div className="text-center">
-              <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider">Montant Estimé</span>
-              <p className="text-4xl font-black text-white mt-1 tabular-nums">{dynamicPrice.toFixed(2)} €</p>
+              <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider">
+                Montant Estimé
+              </span>
+              <p className="text-4xl font-black text-white mt-1 tabular-nums">
+                {dynamicPrice.toFixed(2)} €
+              </p>
               <p className="text-[10px] text-emerald-400 mt-2 flex items-center justify-center gap-1">
                 <span>⚡</span> Indexé en temps réel via MoveSpot Yield
               </p>

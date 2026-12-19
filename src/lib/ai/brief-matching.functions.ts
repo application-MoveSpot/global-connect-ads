@@ -22,7 +22,10 @@ function ewktToTurfPolygon(ewkt: unknown): ReturnType<typeof turfPolygon> | null
       return [parseFloat(parts[0] ?? ""), parseFloat(parts[1] ?? "")] as [number, number];
     });
     if (coords.length < 3 || coords.some(([lng, lat]) => isNaN(lng) || isNaN(lat))) return null;
-    if (coords[0]?.[0] !== coords[coords.length - 1]?.[0] || coords[0]?.[1] !== coords[coords.length - 1]?.[1])
+    if (
+      coords[0]?.[0] !== coords[coords.length - 1]?.[0] ||
+      coords[0]?.[1] !== coords[coords.length - 1]?.[1]
+    )
       coords.push(coords[0]!);
     return turfPolygon([coords]);
   } catch {

@@ -27,29 +27,29 @@ const today = new Date().toISOString().slice(0, 10);
 /** @type {Entry[]} */
 const staticEntries = [
   // ── Core ──────────────────────────────────────────────────────────────────
-  { path: "/",                    changefreq: "daily",   priority: "1.0", lastmod: today },
+  { path: "/", changefreq: "daily", priority: "1.0", lastmod: today },
   // ── Annonceurs ────────────────────────────────────────────────────────────
-  { path: "/pourquoi-movespot",   changefreq: "monthly", priority: "0.9", lastmod: today },
-  { path: "/comment-ca-marche",   changefreq: "monthly", priority: "0.9", lastmod: today },
-  { path: "/tarifs",              changefreq: "monthly", priority: "0.9", lastmod: today },
+  { path: "/pourquoi-movespot", changefreq: "monthly", priority: "0.9", lastmod: today },
+  { path: "/comment-ca-marche", changefreq: "monthly", priority: "0.9", lastmod: today },
+  { path: "/tarifs", changefreq: "monthly", priority: "0.9", lastmod: today },
   { path: "/annonceurs-entreprise", changefreq: "monthly", priority: "0.8", lastmod: today },
-  { path: "/commencer",           changefreq: "monthly", priority: "0.8", lastmod: today },
-  { path: "/campagnes",           changefreq: "weekly",  priority: "0.7", lastmod: today },
+  { path: "/commencer", changefreq: "monthly", priority: "0.8", lastmod: today },
+  { path: "/campagnes", changefreq: "weekly", priority: "0.7", lastmod: today },
   // ── Propriétaires ─────────────────────────────────────────────────────────
-  { path: "/devenir-partenaire",  changefreq: "monthly", priority: "0.8", lastmod: today },
-  { path: "/driver/inscription",  changefreq: "monthly", priority: "0.6", lastmod: today },
+  { path: "/devenir-partenaire", changefreq: "monthly", priority: "0.8", lastmod: today },
+  { path: "/driver/inscription", changefreq: "monthly", priority: "0.6", lastmod: today },
   // ── Prestataires (répertoire public) ──────────────────────────────────────
-  { path: "/providers",           changefreq: "weekly",  priority: "0.7", lastmod: today },
+  { path: "/providers", changefreq: "weekly", priority: "0.7", lastmod: today },
   // ── Contact & support ─────────────────────────────────────────────────────
-  { path: "/contact",             changefreq: "yearly",  priority: "0.5", lastmod: today },
-  { path: "/securite",            changefreq: "yearly",  priority: "0.4", lastmod: today },
-  { path: "/remboursement",       changefreq: "yearly",  priority: "0.3", lastmod: today },
+  { path: "/contact", changefreq: "yearly", priority: "0.5", lastmod: today },
+  { path: "/securite", changefreq: "yearly", priority: "0.4", lastmod: today },
+  { path: "/remboursement", changefreq: "yearly", priority: "0.3", lastmod: today },
   // ── Légal ─────────────────────────────────────────────────────────────────
-  { path: "/mentions-legales",    changefreq: "yearly",  priority: "0.3", lastmod: today },
-  { path: "/cgu",                 changefreq: "yearly",  priority: "0.3", lastmod: today },
-  { path: "/cgv",                 changefreq: "yearly",  priority: "0.3", lastmod: today },
-  { path: "/confidentialite",     changefreq: "yearly",  priority: "0.3", lastmod: today },
-  { path: "/cookies",             changefreq: "yearly",  priority: "0.3", lastmod: today },
+  { path: "/mentions-legales", changefreq: "yearly", priority: "0.3", lastmod: today },
+  { path: "/cgu", changefreq: "yearly", priority: "0.3", lastmod: today },
+  { path: "/cgv", changefreq: "yearly", priority: "0.3", lastmod: today },
+  { path: "/confidentialite", changefreq: "yearly", priority: "0.3", lastmod: today },
+  { path: "/cookies", changefreq: "yearly", priority: "0.3", lastmod: today },
 ];
 
 function buildXml(entries) {
@@ -57,9 +57,9 @@ function buildXml(entries) {
     [
       "  <url>",
       `    <loc>${BASE_URL}${e.path}</loc>`,
-      e.lastmod    ? `    <lastmod>${e.lastmod}</lastmod>`       : null,
+      e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
       e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-      e.priority   ? `    <priority>${e.priority}</priority>`   : null,
+      e.priority ? `    <priority>${e.priority}</priority>` : null,
       "  </url>",
     ]
       .filter(Boolean)

@@ -27,13 +27,22 @@ const STATUS_FILTERS: { value: BankTransferStatus; label: string }[] = [
 ];
 
 const STATUS_STYLES: Record<string, { icon: React.ReactNode; cls: string }> = {
-  pending:    { icon: <Clock className="h-3.5 w-3.5" />, cls: "text-muted-foreground" },
-  processing: { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, cls: "text-blue-600 dark:text-blue-400" },
-  completed:  { icon: <CheckCircle2 className="h-3.5 w-3.5" />, cls: "text-emerald-600 dark:text-emerald-400" },
-  failed:     { icon: <XCircle className="h-3.5 w-3.5" />, cls: "text-destructive" },
-  submitted:  { icon: <Clock className="h-3.5 w-3.5" />, cls: "text-muted-foreground" },
-  approved:   { icon: <CheckCircle2 className="h-3.5 w-3.5" />, cls: "text-emerald-600 dark:text-emerald-400" },
-  rejected:   { icon: <XCircle className="h-3.5 w-3.5" />, cls: "text-destructive" },
+  pending: { icon: <Clock className="h-3.5 w-3.5" />, cls: "text-muted-foreground" },
+  processing: {
+    icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
+    cls: "text-blue-600 dark:text-blue-400",
+  },
+  completed: {
+    icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    cls: "text-emerald-600 dark:text-emerald-400",
+  },
+  failed: { icon: <XCircle className="h-3.5 w-3.5" />, cls: "text-destructive" },
+  submitted: { icon: <Clock className="h-3.5 w-3.5" />, cls: "text-muted-foreground" },
+  approved: {
+    icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    cls: "text-emerald-600 dark:text-emerald-400",
+  },
+  rejected: { icon: <XCircle className="h-3.5 w-3.5" />, cls: "text-destructive" },
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -78,8 +87,12 @@ function TransferRow({
       >
         <td className="py-2 pr-3 tabular-nums text-xs">{formatDate(row.created_at)}</td>
         <td className="py-2 pr-3 text-xs font-semibold tabular-nums">{fmt(row.amount_cents)}</td>
-        <td className="py-2 pr-3 text-xs font-mono text-muted-foreground">{short(row.user_id, 8)}</td>
-        <td className="py-2 pr-3 text-xs font-mono text-muted-foreground">{short(row.stripe_account_id, 14)}</td>
+        <td className="py-2 pr-3 text-xs font-mono text-muted-foreground">
+          {short(row.user_id, 8)}
+        </td>
+        <td className="py-2 pr-3 text-xs font-mono text-muted-foreground">
+          {short(row.stripe_account_id, 14)}
+        </td>
         <td className="py-2 pr-3">
           <StatusBadge status={row.status} />
         </td>
@@ -189,15 +202,11 @@ export function AdminBankTransfersPanel() {
         <div>
           <h3 className="font-semibold text-sm">Virements Stripe Connect</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Automatique chaque nuit à 2h15 UTC · <code className="font-mono">process-bank-transfers</code>
+            Automatique chaque nuit à 2h15 UTC ·{" "}
+            <code className="font-mono">process-bank-transfers</code>
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-        >
+        <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
           Actualiser
         </Button>
@@ -278,7 +287,8 @@ export function AdminBankTransfersPanel() {
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        Cliquez sur une ligne pour voir les détails · Les lignes en échec peuvent être relancées manuellement.
+        Cliquez sur une ligne pour voir les détails · Les lignes en échec peuvent être relancées
+        manuellement.
       </p>
     </div>
   );

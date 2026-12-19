@@ -57,10 +57,7 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
     // Vérification assurance — bloque seulement sur erreur DB, pas sur count=0
     // (count=0 = aucun véhicule/poseur vérifié pour l'instant, ce n'est pas une raison de bloquer)
     if (data.approve) {
-      const [
-        { error: driversError },
-        { error: installersError },
-      ] = await Promise.all([
+      const [{ error: driversError }, { error: installersError }] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
@@ -72,8 +69,10 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
           .eq("rcpro_verified", true)
           .eq("certification_status", "certified"),
       ]);
-      if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
-      if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
+      if (driversError)
+        throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
+      if (installersError)
+        throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
     }
 
     const adminNotes = data.approve
@@ -270,10 +269,7 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
 
     // Vérification assurance — bloque seulement sur erreur DB, pas sur count=0
     if (data.approve) {
-      const [
-        { error: driversError },
-        { error: installersError },
-      ] = await Promise.all([
+      const [{ error: driversError }, { error: installersError }] = await Promise.all([
         supabaseAdmin
           .from("vehicles")
           .select("id", { count: "exact", head: true })
@@ -285,8 +281,10 @@ export const adminApproveBrief = createServerFn({ method: "POST" })
           .eq("rcpro_verified", true)
           .eq("certification_status", "certified"),
       ]);
-      if (driversError) throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
-      if (installersError) throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
+      if (driversError)
+        throw new Error(`Erreur DB vérification assurance : ${driversError.message}`);
+      if (installersError)
+        throw new Error(`Erreur DB vérification RC Pro : ${installersError.message}`);
     }
 
     const { data: brief, error } = await supabaseAdmin
@@ -541,7 +539,9 @@ export const adminListInstallations = createServerFn({ method: "GET" })
       .select(
         "id, spot_name, company, email, start_date, end_date, status, payment_status, installation_photos, installation_status, installation_notes, installation_reviewed_at, pose_fee_cents, pose_payout_status, pose_stripe_transfer_id, pose_installer_user_id, installation_impossible_reason, installation_impossible_photos, installation_impossible_at, created_at",
       )
-      .or("installation_photos.not.is.null,installation_status.eq.impossible,installation_status.eq.pending_approval")
+      .or(
+        "installation_photos.not.is.null,installation_status.eq.impossible,installation_status.eq.pending_approval",
+      )
       .order("created_at", { ascending: false })
       .limit(200);
     return { installations: data ?? [] };
@@ -1228,18 +1228,23 @@ export const adminCreditReferral = createServerFn({ method: "POST" })
     const { data: rewardRow } = await (supabaseAdmin as any)
       .from("advertiser_referral_rewards")
       .select("referrer_id, referrer:referrer_id(user_id)")
-      .eq("referee_id", (
-        await (supabaseAdmin as any)
-          .from("advertiser_profiles")
-          .select("id")
-          .eq("user_id", data.refereeUserId)
-          .maybeSingle()
-      ).data?.id)
+      .eq(
+        "referee_id",
+        (
+          await (supabaseAdmin as any)
+            .from("advertiser_profiles")
+            .select("id")
+            .eq("user_id", data.refereeUserId)
+            .maybeSingle()
+        ).data?.id,
+      )
       .eq("status", "pending")
       .maybeSingle();
 
     if (rewardRow?.referrer?.user_id === context.userId) {
-      throw new Error("Interdit : vous ne pouvez pas déclencher le crédit d'un parrainage dont vous êtes le parrain");
+      throw new Error(
+        "Interdit : vous ne pouvez pas déclencher le crédit d'un parrainage dont vous êtes le parrain",
+      );
     }
 
     const { error } = await (supabaseAdmin as any).rpc("credit_advertiser_referral", {
@@ -1333,12 +1338,8 @@ export const getAdminRegionStats = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [{ data: advertisers }, { data: campaigns }] = await Promise.all([
-      (supabaseAdmin as any)
-        .from("advertiser_profiles")
-        .select("target_region"),
-      (supabaseAdmin as any)
-        .from("campaign_requests")
-        .select("target_region, total_price"),
+      (supabaseAdmin as any).from("advertiser_profiles").select("target_region"),
+      (supabaseAdmin as any).from("campaign_requests").select("target_region, total_price"),
     ]);
 
     const REGIONS = ["europe", "moyen_orient", "afrique", "asie", "amerique"];
@@ -1350,7 +1351,8 @@ export const getAdminRegionStats = createServerFn({ method: "POST" })
         (c: { target_region: string | null }) => c.target_region === region,
       );
       const gmv_cents = camps.reduce(
-        (s: number, c: { total_price: number | null }) => s + Math.round((c.total_price ?? 0) * 100),
+        (s: number, c: { total_price: number | null }) =>
+          s + Math.round((c.total_price ?? 0) * 100),
         0,
       );
       return { region, advertiser_count: ads.length, campaign_count: camps.length, gmv_cents };
@@ -1868,9 +1870,7 @@ export const adminListSignupLog = createServerFn({ method: "GET" })
 
 export const adminMarkSignupReviewed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
-  .validator((d: unknown) =>
-    z.object({ id: z.string().uuid(), reviewed: z.boolean() }).parse(d),
-  )
+  .validator((d: unknown) => z.object({ id: z.string().uuid(), reviewed: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any)

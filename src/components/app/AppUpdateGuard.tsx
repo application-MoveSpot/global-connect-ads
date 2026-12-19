@@ -47,7 +47,11 @@ export function AppUpdateGuard() {
     void getOrRefreshSession().then(async (session) => {
       if (!session) return;
       let raw: string | null = null;
-      try { raw = localStorage.getItem(PENDING_CONSENT_KEY); } catch { return; }
+      try {
+        raw = localStorage.getItem(PENDING_CONSENT_KEY);
+      } catch {
+        return;
+      }
       if (!raw) return;
       try {
         const payload = JSON.parse(raw) as {
@@ -58,12 +62,18 @@ export function AppUpdateGuard() {
         };
         await supabase
           .from("user_consents" as never)
-          .upsert(
-            { user_id: session.user.id, ...payload } as never,
-            { onConflict: "user_id" as never, ignoreDuplicates: false },
-          );
-      } catch { /* non-blocking */ } finally {
-        try { localStorage.removeItem(PENDING_CONSENT_KEY); } catch { /* ignore */ }
+          .upsert({ user_id: session.user.id, ...payload } as never, {
+            onConflict: "user_id" as never,
+            ignoreDuplicates: false,
+          });
+      } catch {
+        /* non-blocking */
+      } finally {
+        try {
+          localStorage.removeItem(PENDING_CONSENT_KEY);
+        } catch {
+          /* ignore */
+        }
       }
     });
 

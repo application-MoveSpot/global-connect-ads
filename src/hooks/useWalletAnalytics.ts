@@ -59,7 +59,13 @@ export function useWalletAnalytics(
         );
 
         if (totalDebitCents === 0) {
-          setState({ burnRateEurPerDay: 0, daysRemaining: null, recommendedTopupEur: isIndividual ? 79 : 100, topupReason: "", loading: false });
+          setState({
+            burnRateEurPerDay: 0,
+            daysRemaining: null,
+            recommendedTopupEur: isIndividual ? 79 : 100,
+            topupReason: "",
+            loading: false,
+          });
           return;
         }
 
@@ -77,7 +83,13 @@ export function useWalletAnalytics(
             : `Votre solde couvre vos campagnes jusqu'à fin du mois.`;
 
         if (!cancelled)
-          setState({ burnRateEurPerDay, daysRemaining, recommendedTopupEur, topupReason, loading: false });
+          setState({
+            burnRateEurPerDay,
+            daysRemaining,
+            recommendedTopupEur,
+            topupReason,
+            loading: false,
+          });
       } catch {
         if (!cancelled) setState((s) => ({ ...s, loading: false }));
       }

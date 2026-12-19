@@ -347,7 +347,10 @@ export function BookingForm({ spot, onClose }: Props) {
       newEnd.setDate(newEnd.getDate() + draft.durationDays - 1);
       const newEndISO = toISO(newEnd);
       setEndDate(newEndISO);
-      setCalRange({ from: new Date(toISO(defaultStart) + "T00:00:00"), to: new Date(newEndISO + "T00:00:00") });
+      setCalRange({
+        from: new Date(toISO(defaultStart) + "T00:00:00"),
+        to: new Date(newEndISO + "T00:00:00"),
+      });
       if (draft.waypoints.length > 0) {
         setAiWaypoints(draft.waypoints);
         itineraryKey.current += 1;
@@ -498,7 +501,8 @@ export function BookingForm({ spot, onClose }: Props) {
           route_zones: itinerary.zones.slice(0, 50),
           route_waypoints: itinerary.waypoints.slice(0, 50),
           route_pois: itinerary.pois.slice(0, 50),
-          estimated_impressions_per_day: itinerary.impressionsPerDay || suggestedImpressions || null,
+          estimated_impressions_per_day:
+            itinerary.impressionsPerDay || suggestedImpressions || null,
           creative_files: uploadedPaths,
           installation_notes: null,
           pose_location_type: poseLocationType ?? null,
@@ -689,7 +693,9 @@ export function BookingForm({ spot, onClose }: Props) {
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 mb-5">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-lg">✨</span>
-                <span className="font-semibold text-foreground">Préparer ma campagne avec l'IA</span>
+                <span className="font-semibold text-foreground">
+                  Préparer ma campagne avec l'IA
+                </span>
               </div>
               <p className="text-sm text-muted-foreground mb-3">
                 Décrivez votre marque en quelques mots — l'IA pré-remplira le message, les horaires,
@@ -706,9 +712,7 @@ export function BookingForm({ spot, onClose }: Props) {
               <div className="flex justify-between items-center mt-1 mb-3">
                 <span className="text-xs text-muted-foreground">{briefText.length}/600</span>
               </div>
-              {aiError && (
-                <p className="text-xs text-destructive mb-3">{aiError}</p>
-              )}
+              {aiError && <p className="text-xs text-destructive mb-3">{aiError}</p>}
               <button
                 type="button"
                 disabled={aiLoading || briefText.trim().length < 5}
@@ -718,7 +722,14 @@ export function BookingForm({ spot, onClose }: Props) {
                 {aiLoading ? (
                   <>
                     <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
                     Génération en cours…
@@ -950,8 +961,8 @@ export function BookingForm({ spot, onClose }: Props) {
                   <div className="rounded-md bg-primary/10 text-primary px-3 py-2 text-xs space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-3">
                       <span>
-                        <strong>{daysCount}</strong> {t("booking.days_label", { count: daysCount })} ·{" "}
-                        <strong>{hoursPerDay.toFixed(1)}h</strong>
+                        <strong>{daysCount}</strong> {t("booking.days_label", { count: daysCount })}{" "}
+                        · <strong>{hoursPerDay.toFixed(1)}h</strong>
                         {t("booking.per_day_label")}
                       </span>
                       <span className="opacity-80">·</span>

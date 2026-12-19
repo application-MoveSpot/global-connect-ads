@@ -17,14 +17,10 @@ export function EmptyState({ icon, title, description, action, className }: Empt
         className,
       )}
     >
-      {icon && (
-        <div className="rounded-full bg-muted p-4 text-muted-foreground">{icon}</div>
-      )}
+      {icon && <div className="rounded-full bg-muted p-4 text-muted-foreground">{icon}</div>}
       <div className="space-y-1">
         <p className="font-semibold text-sm">{title}</p>
-        {description && (
-          <p className="text-xs text-muted-foreground max-w-sm">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground max-w-sm">{description}</p>}
       </div>
       {action && <div>{action}</div>}
     </div>

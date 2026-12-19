@@ -39,16 +39,13 @@ export function useMessageTranslation(): UseMessageTranslationResult {
 
       setTranslating((prev) => new Set(prev).add(key));
       try {
-        const { data, error: fnError } = await supabase.functions.invoke(
-          "ai-translate-message",
-          {
-            body: {
-              message_id: messageId,
-              message_text: messageText,
-              target_lang: lang,
-            },
+        const { data, error: fnError } = await supabase.functions.invoke("ai-translate-message", {
+          body: {
+            message_id: messageId,
+            message_text: messageText,
+            target_lang: lang,
           },
-        );
+        });
         if (fnError) throw fnError;
 
         const result = data as { translation: string; detected_lang: string; cached: boolean };

@@ -59,7 +59,8 @@ export const verifyWebsite = createServerFn({ method: "POST" })
     if (!url) {
       return {
         ok: false,
-        error: "Adresse non acceptée. Indiquez le site public de votre entreprise (https://votre-entreprise.fr).",
+        error:
+          "Adresse non acceptée. Indiquez le site public de votre entreprise (https://votre-entreprise.fr).",
       };
     }
     const host = url.hostname.toLowerCase();
@@ -91,7 +92,10 @@ export const verifyWebsite = createServerFn({ method: "POST" })
         const next = location ? parsePublicHttpsUrl(new URL(location, current).toString()) : null;
         if (!next || hop === MAX_REDIRECTS) {
           clearTimeout(t);
-          return { ok: false, error: "Le site redirige vers une adresse non acceptée. Vérifiez l'URL." };
+          return {
+            ok: false,
+            error: "Le site redirige vers une adresse non acceptée. Vérifiez l'URL.",
+          };
         }
         current = next;
       }

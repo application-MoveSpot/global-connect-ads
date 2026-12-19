@@ -26,12 +26,18 @@ function checkoutHarness() {
       validate = validator;
       return builder;
     },
-    handler: (handler: (args: { data: Input; context: Context }) => Promise<Result>) =>
-      (data: Input, context: Context) => handler({ data: validate(data), context }),
+    handler:
+      (handler: (args: { data: Input; context: Context }) => Promise<Result>) =>
+      (data: Input, context: Context) =>
+        handler({ data: validate(data), context }),
   };
   const dependencies: Record<string, unknown> = {
     "@tanstack/react-start": { createServerFn: () => builder },
-    "@tanstack/react-start/server": { setResponseStatus: (code: number) => { status = code; } },
+    "@tanstack/react-start/server": {
+      setResponseStatus: (code: number) => {
+        status = code;
+      },
+    },
     "@/integrations/supabase/auth-middleware": { requireSupabaseAuth: {} },
     "@/lib/security/safe-return-url": { safeReturnUrl: (url: string) => url },
     "@/lib/sentry.server": { captureServerException: () => {} },
@@ -39,7 +45,10 @@ function checkoutHarness() {
     "@/integrations/supabase/client.server": {
       supabaseAdmin: {
         from: () => ({
-          insert: async (row: Record<string, unknown>) => { intents.push(row); return { error: null }; },
+          insert: async (row: Record<string, unknown>) => {
+            intents.push(row);
+            return { error: null };
+          },
         }),
       },
     },
@@ -59,7 +68,13 @@ function checkoutHarness() {
     { env: { CINETPAY_API_KEY: "isolated-test", CINETPAY_SITE_ID: "test-site" } },
     async (_url: string, options: { body: string }) => {
       payments.push(JSON.parse(options.body) as Record<string, unknown>);
-      return { ok: true, json: async () => ({ code: "201", data: { payment_url: "https://checkout.example/payment" } }) };
+      return {
+        ok: true,
+        json: async () => ({
+          code: "201",
+          data: { payment_url: "https://checkout.example/payment" },
+        }),
+      };
     },
   );
   const checkout = exported["createCinetPayTopupCheckout"];
@@ -72,14 +87,18 @@ function checkoutHarness() {
   const context: Context = {
     userId: "00000000-0000-4000-8000-000000000001",
     supabase: {
-      from: () => { databaseCalls++; return query; },
+      from: () => {
+        databaseCalls++;
+        return query;
+      },
       auth: { getUser: async () => ({ data: { user: { email: "test@example.com" } } }) },
     },
   };
   return {
     run: (amountXof: unknown) =>
       (checkout as (data: Input, context: Context) => Promise<Result>)(
-        { amountXof, returnUrl: "https://move-spot.com/advertiser/portefeuille" }, context,
+        { amountXof, returnUrl: "https://move-spot.com/advertiser/portefeuille" },
+        context,
       ),
     status: () => status,
     databaseCalls: () => databaseCalls,
@@ -106,12 +125,28 @@ describe("CinetPay top-up server amount policy", () => {
       assert.equal(harness.intents[0]?.["amount_xof"], amount);
       const metadata = JSON.parse(String(payment["metadata"])) as Record<string, unknown>;
       assert.equal(metadata["amount_xof"], amount);
-      assert.equal(metadata["amount_eur_cents"], Math.round(amount / 655.957 * 100));
+      assert.equal(metadata["amount_eur_cents"], Math.round((amount / 655.957) * 100));
     }
   });
 
   it("rejects unauthorized and malformed amounts with HTTP 400 before database or payment calls", async () => {
-    for (const amount of [1, 100, 499, 501, 32800, 5000000, 0, -500, 500.1, "500", null, undefined, NaN, Infinity, {}]) {
+    for (const amount of [
+      1,
+      100,
+      499,
+      501,
+      32800,
+      5000000,
+      0,
+      -500,
+      500.1,
+      "500",
+      null,
+      undefined,
+      NaN,
+      Infinity,
+      {},
+    ]) {
       const harness = checkoutHarness();
       const result = await harness.run(amount);
       assert.ok("error" in result);

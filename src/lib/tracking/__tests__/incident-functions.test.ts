@@ -11,7 +11,11 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-function setup(role: boolean | null = true, emailFails = false, extraRows: Record<string, unknown> = {}) {
+function setup(
+  role: boolean | null = true,
+  emailFails = false,
+  extraRows: Record<string, unknown> = {},
+) {
   const queries: string[] = [];
   const roles: unknown[] = [];
   const emails: Array<Record<string, unknown>> = [];
@@ -32,7 +36,10 @@ function setup(role: boolean | null = true, emailFails = false, extraRows: Recor
       for (const key of ["select", "eq", "insert", "update", "limit"]) {
         chain[key] = () => chain;
       }
-      chain.order = () => { if (!Array.isArray(result.data)) result.data = []; return chain; };
+      chain.order = () => {
+        if (!Array.isArray(result.data)) result.data = [];
+        return chain;
+      };
       chain.in = (col: string, values: unknown[]) => {
         if (Array.isArray(result.data)) {
           result.data = result.data.filter((row) =>
@@ -45,33 +52,52 @@ function setup(role: boolean | null = true, emailFails = false, extraRows: Recor
       chain.then = (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve);
       return chain;
     },
-    auth: { admin: { getUserById: async () => ({ data: { user: { email: "reporter@example.test" } } }), listUsers: async () => ({ data: { users: [] } }) } },
+    auth: {
+      admin: {
+        getUserById: async () => ({ data: { user: { email: "reporter@example.test" } } }),
+        listUsers: async () => ({ data: { users: [] } }),
+      },
+    },
   };
   const exports: Record<string, (input: unknown) => Promise<unknown>> = {};
   const mockRequire = (name: string) => {
-    if (name === "@tanstack/react-start") return {
-      createServerFn: () => {
-        const builder = { middleware: () => builder, validator: () => builder, inputValidator: () => builder, handler: (fn: unknown) => fn };
-        return builder;
-      },
-    };
+    if (name === "@tanstack/react-start")
+      return {
+        createServerFn: () => {
+          const builder = {
+            middleware: () => builder,
+            validator: () => builder,
+            inputValidator: () => builder,
+            handler: (fn: unknown) => fn,
+          };
+          return builder;
+        },
+      };
     if (name === "@/lib/security/image-sniff") return { sniffImageMime, imageExtension };
     if (name.endsWith("auth-middleware")) return { requireSupabaseAuth: {} };
     if (name.endsWith("rateLimit.server")) return { assertRateLimit: () => {} };
     if (name.endsWith("client.server")) return { supabaseAdmin: admin };
     if (name.endsWith("push-send.server")) return { sendWebPushToUser: async () => {} };
-    if (name.endsWith("send.server")) return { sendAppEmail: async (params: Record<string, unknown>) => {
-      emails.push(params);
-      if (emailFails) throw new Error("Email unavailable");
-      return { sent: true };
-    } };
+    if (name.endsWith("send.server"))
+      return {
+        sendAppEmail: async (params: Record<string, unknown>) => {
+          emails.push(params);
+          if (emailFails) throw new Error("Email unavailable");
+          return { sent: true };
+        },
+      };
     return require(name);
   };
   new Function("require", "exports", compiled)(mockRequire, exports);
-  const context = { userId, supabase: { rpc: async (name: string, args: unknown) => {
-    roles.push({ name, args });
-    return { data: role };
-  } } };
+  const context = {
+    userId,
+    supabase: {
+      rpc: async (name: string, args: unknown) => {
+        roles.push({ name, args });
+        return { data: role };
+      },
+    },
+  };
   return { exports, context, queries, roles, emails, vehicleId };
 }
 
@@ -79,18 +105,31 @@ describe("incident administrator permissions", () => {
   for (const fn of ["adminListIncidentReports", "adminUpdateIncidentReport"]) {
     it(`${fn} refuses non-admins before privileged access`, async () => {
       const s = setup(false);
-      await assert.rejects(s.exports[fn]({ context: s.context, data: { id: "incident-id", status: "closed" } }), /Accès refusé/);
+      await assert.rejects(
+        s.exports[fn]({ context: s.context, data: { id: "incident-id", status: "closed" } }),
+        /Accès refusé/,
+      );
       assert.deepEqual(s.queries, []);
-      assert.deepEqual(s.roles, [{ name: "has_role", args: { _user_id: "reporter-user", _role: "admin" } }]);
+      assert.deepEqual(s.roles, [
+        { name: "has_role", args: { _user_id: "reporter-user", _role: "admin" } },
+      ]);
     });
     it(`${fn} permits admins using has_role`, async () => {
       const s = setup();
       if (fn === "adminListIncidentReports") {
         assert.deepEqual(await s.exports[fn]({ context: s.context, data: {} }), { reports: [] });
       } else {
-        assert.deepEqual(await s.exports[fn]({ context: s.context, data: { id: "incident-id", status: "closed" } }), { ok: true });
+        assert.deepEqual(
+          await s.exports[fn]({
+            context: s.context,
+            data: { id: "incident-id", status: "closed" },
+          }),
+          { ok: true },
+        );
       }
-      assert.deepEqual(s.roles, [{ name: "has_role", args: { _user_id: "reporter-user", _role: "admin" } }]);
+      assert.deepEqual(s.roles, [
+        { name: "has_role", args: { _user_id: "reporter-user", _role: "admin" } },
+      ]);
       assert.deepEqual(s.queries, ["incident_reports"]);
     });
   }
@@ -98,17 +137,30 @@ describe("incident administrator permissions", () => {
 
 describe("incident email notifications", () => {
   for (const emailFails of [false, true]) {
-    it(emailFails ? "preserves the saved report when email fails" : "sends one event-keyed admin alert", async () => {
-      const s = setup(true, emailFails);
-      const result = await s.exports.submitIncidentReport({ context: s.context, data: {
-        vehicleId: s.vehicleId, incidentType: "autre", description: "Signalement technique",
-      } });
-      assert.deepEqual(result, { ok: true, id: "incident-id" });
-      assert.equal(s.emails.length, 1);
-      assert.equal(s.emails[0].templateName, "admin-incident-alert");
-      assert.equal(s.emails[0].idempotencyKey, "incident-alert-incident-id");
-      assert.equal((s.emails[0].templateData as Record<string, unknown>).reporterEmail, "reporter@example.test");
-    });
+    it(
+      emailFails
+        ? "preserves the saved report when email fails"
+        : "sends one event-keyed admin alert",
+      async () => {
+        const s = setup(true, emailFails);
+        const result = await s.exports.submitIncidentReport({
+          context: s.context,
+          data: {
+            vehicleId: s.vehicleId,
+            incidentType: "autre",
+            description: "Signalement technique",
+          },
+        });
+        assert.deepEqual(result, { ok: true, id: "incident-id" });
+        assert.equal(s.emails.length, 1);
+        assert.equal(s.emails[0].templateName, "admin-incident-alert");
+        assert.equal(s.emails[0].idempotencyKey, "incident-alert-incident-id");
+        assert.equal(
+          (s.emails[0].templateData as Record<string, unknown>).reporterEmail,
+          "reporter@example.test",
+        );
+      },
+    );
   }
 });
 
@@ -194,9 +246,15 @@ describe("vinyl incident owner photos", () => {
       from(table: string) {
         const result: { data: unknown; error: null } = { data: rows[table], error: null };
         const chain: Record<string, unknown> = {};
-        chain.insert = (payload: Record<string, unknown>) => { inserts.push(payload); return chain; };
+        chain.insert = (payload: Record<string, unknown>) => {
+          inserts.push(payload);
+          return chain;
+        };
         for (const key of ["select", "eq", "update", "limit"]) chain[key] = () => chain;
-        chain.order = () => { if (!Array.isArray(result.data)) result.data = []; return chain; };
+        chain.order = () => {
+          if (!Array.isArray(result.data)) result.data = [];
+          return chain;
+        };
         chain.in = () => chain;
         chain.single = chain.maybeSingle = async () => result;
         chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve);
@@ -213,7 +271,17 @@ describe("vinyl incident owner photos", () => {
     const exports: Record<string, (input: unknown) => Promise<unknown>> = {};
     new Function("require", "exports", compiled)((name: string) => {
       if (name === "@tanstack/react-start") {
-        return { createServerFn: () => { const b = { middleware: () => b, validator: () => b, inputValidator: () => b, handler: (fn: unknown) => fn }; return b; } };
+        return {
+          createServerFn: () => {
+            const b = {
+              middleware: () => b,
+              validator: () => b,
+              inputValidator: () => b,
+              handler: (fn: unknown) => fn,
+            };
+            return b;
+          },
+        };
       }
       if (name === "@/lib/security/image-sniff") return { sniffImageMime, imageExtension };
       if (name.endsWith("auth-middleware")) return { requireSupabaseAuth: {} };
@@ -240,8 +308,15 @@ describe("vinyl incident owner photos", () => {
     assert.deepEqual(result, { ok: true, id: "vinyl-incident-id" });
     assert.equal(inserts.length, 1, "exactly one INSERT should be performed");
     const payload = inserts[0]!;
-    assert.equal(payload["status"], "reported_by_owner", "vinyl incident status must be reported_by_owner");
-    assert.ok(Array.isArray(payload["owner_report_photos"]), "owner_report_photos must be an array");
+    assert.equal(
+      payload["status"],
+      "reported_by_owner",
+      "vinyl incident status must be reported_by_owner",
+    );
+    assert.ok(
+      Array.isArray(payload["owner_report_photos"]),
+      "owner_report_photos must be an array",
+    );
     assert.equal(
       (payload["owner_report_photos"] as string[]).length,
       2,

@@ -26,11 +26,17 @@ function compressImage(file: File): Promise<CapturedPhoto> {
       const MAX = 900;
       let { width, height } = img;
       if (width > MAX || height > MAX) {
-        if (width > height) { height = Math.round((height * MAX) / width); width = MAX; }
-        else { width = Math.round((width * MAX) / height); height = MAX; }
+        if (width > height) {
+          height = Math.round((height * MAX) / width);
+          width = MAX;
+        } else {
+          width = Math.round((width * MAX) / height);
+          height = MAX;
+        }
       }
       const canvas = document.createElement("canvas");
-      canvas.width = width; canvas.height = height;
+      canvas.width = width;
+      canvas.height = height;
       canvas.getContext("2d")!.drawImage(img, 0, 0, width, height);
       const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
       resolve({ dataUrl, b64: dataUrl.split(",")[1]!, mime: "image/jpeg" });
@@ -72,7 +78,10 @@ export function ProviderVinylIncidents({ onConfirmed }: { onConfirmed?: () => vo
           <VinylIncidentCard
             key={inc.id}
             incident={inc}
-            onConfirmed={() => { refetch(); onConfirmed?.(); }}
+            onConfirmed={() => {
+              refetch();
+              onConfirmed?.();
+            }}
           />
         ))}
       </div>
@@ -100,18 +109,22 @@ function VinylIncidentCard({
         isOverdue
           ? "border-red-500/60 bg-red-50/30 dark:bg-red-950/20"
           : isWarning
-          ? "border-amber-500/60 bg-amber-50/30 dark:bg-amber-950/20"
-          : "border-border"
+            ? "border-amber-500/60 bg-amber-50/30 dark:bg-amber-950/20"
+            : "border-border"
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
-          <div className="font-semibold text-sm">{incident.vehicle_name ?? incident.vehicle_id.slice(0, 8)}</div>
+          <div className="font-semibold text-sm">
+            {incident.vehicle_name ?? incident.vehicle_id.slice(0, 8)}
+          </div>
           <div className="text-xs text-muted-foreground mt-0.5">
             {new Date(incident.created_at).toLocaleString("fr-FR")}
           </div>
           {incident.description && (
-            <div className="text-xs mt-1 italic text-muted-foreground">"{incident.description}"</div>
+            <div className="text-xs mt-1 italic text-muted-foreground">
+              "{incident.description}"
+            </div>
           )}
         </div>
         <DeadlineBadge hours={incident.hours_elapsed} />
@@ -154,11 +167,13 @@ function DeadlineBadge({ hours }: { hours: number }) {
     );
   }
   return (
-    <span className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2.5 py-1 ${
-      hours >= 24
-        ? "bg-amber-500/20 text-amber-700 dark:text-amber-400"
-        : "bg-secondary text-muted-foreground"
-    }`}>
+    <span
+      className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2.5 py-1 ${
+        hours >= 24
+          ? "bg-amber-500/20 text-amber-700 dark:text-amber-400"
+          : "bg-secondary text-muted-foreground"
+      }`}
+    >
       <Clock className="h-3 w-3" />
       {remaining}h {t("provider.vinyl_incidents.remaining")}
     </span>
@@ -183,7 +198,9 @@ function PhotoStrip({
   const loadSignedUrls = async () => {
     if (isUrls || urls.length) return;
     const resolved = await Promise.all(
-      paths.map((p) => getUrl({ data: { path: p } }).then((r: { signedUrl: string | null }) => r.signedUrl ?? "")),
+      paths.map((p) =>
+        getUrl({ data: { path: p } }).then((r: { signedUrl: string | null }) => r.signedUrl ?? ""),
+      ),
     );
     setUrls(resolved.filter(Boolean));
   };
@@ -191,7 +208,9 @@ function PhotoStrip({
   if (paths.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
-        {label}<br />{t("provider.vinyl_incidents.no_photos")}
+        {label}
+        <br />
+        {t("provider.vinyl_incidents.no_photos")}
       </div>
     );
   }
@@ -201,17 +220,16 @@ function PhotoStrip({
       <div className={`text-xs font-semibold uppercase tracking-wide mb-1.5 ${labelClass}`}>
         {label}
       </div>
-      <div
-        className="flex flex-col gap-1.5 cursor-pointer"
-        onClick={loadSignedUrls}
-      >
+      <div className="flex flex-col gap-1.5 cursor-pointer" onClick={loadSignedUrls}>
         {(urls.length ? urls : paths).map((src, i) => (
           <img
             key={i}
             src={src}
             alt={`${label} ${i + 1}`}
             className="w-full aspect-video object-cover rounded-lg border border-border"
-            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
           />
         ))}
         {!urls.length && !isUrls && (
@@ -258,8 +276,14 @@ function ConfirmationForm({
   };
 
   const handleSubmit = async () => {
-    if (photos.length < 2) { toast.error(t("incident.err_vinyl_min_photos")); return; }
-    if (!diagnosis) { toast.error(t("provider.vinyl_incidents.err_diagnosis_required")); return; }
+    if (photos.length < 2) {
+      toast.error(t("incident.err_vinyl_min_photos"));
+      return;
+    }
+    if (!diagnosis) {
+      toast.error(t("provider.vinyl_incidents.err_diagnosis_required"));
+      return;
+    }
     setSending(true);
     try {
       await submitFn({
@@ -267,7 +291,8 @@ function ConfirmationForm({
           incidentId,
           photos: photos.map((p) => p.b64),
           photosMimeType: "image/jpeg",
-          diagnosis: diagnosis as "installation_defect" | "material_defect" | "owner_misuse" | "external_damage",
+          diagnosis: diagnosis as
+            "installation_defect" | "material_defect" | "owner_misuse" | "external_damage",
           notes: notes.trim() || undefined,
         },
       });
@@ -296,7 +321,11 @@ function ConfirmationForm({
           <div className="flex flex-wrap gap-1.5 mb-2">
             {photos.map((p, i) => (
               <div key={i} className="relative">
-                <img src={p.dataUrl} alt={`Photo ${i + 1}`} className="h-16 w-16 rounded-lg object-cover border border-border" />
+                <img
+                  src={p.dataUrl}
+                  alt={`Photo ${i + 1}`}
+                  className="h-16 w-16 rounded-lg object-cover border border-border"
+                />
                 <button
                   type="button"
                   onClick={() => setPhotos((prev) => prev.filter((_, idx) => idx !== i))}
@@ -319,7 +348,13 @@ function ConfirmationForm({
                 : "border-border text-muted-foreground hover:border-primary/50"
             }`}
           >
-            {compressing ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Camera className="h-4 w-4" /> {t("incident.photo_cta")}</>}
+            {compressing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <Camera className="h-4 w-4" /> {t("incident.photo_cta")}
+              </>
+            )}
           </button>
         )}
         <input
@@ -355,7 +390,9 @@ function ConfirmationForm({
                 onChange={() => setDiagnosis(d.value)}
                 className="sr-only"
               />
-              <span className={`h-3.5 w-3.5 rounded-full border-2 flex-shrink-0 ${diagnosis === d.value ? "border-primary bg-primary" : "border-muted-foreground"}`} />
+              <span
+                className={`h-3.5 w-3.5 rounded-full border-2 flex-shrink-0 ${diagnosis === d.value ? "border-primary bg-primary" : "border-muted-foreground"}`}
+              />
               {t(d.labelKey)}
             </label>
           ))}

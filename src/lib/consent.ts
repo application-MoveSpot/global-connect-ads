@@ -49,5 +49,7 @@ export function clearConsent(): void {
   try {
     localStorage.removeItem(CONSENT_KEY);
     window.dispatchEvent(new CustomEvent("ms-consent-change", { detail: null }));
-  } catch { /* unavailable in private mode or blocked storage */ }
+  } catch {
+    /* unavailable in private mode or blocked storage */
+  }
 }

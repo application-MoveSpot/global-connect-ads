@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 function getOccupancyMultiplier(rate: number) {
-  if (rate >= 85) return 1.30;
+  if (rate >= 85) return 1.3;
   if (rate >= 60) return 1.15;
-  if (rate < 25)  return 0.85;
-  return 1.00;
+  if (rate < 25) return 0.85;
+  return 1.0;
 }
 
 interface SliderProps {
@@ -42,9 +42,9 @@ function Slider({ label, value, min, max, step, format, onChange }: SliderProps)
 }
 
 export function AdminPricingSimulator() {
-  const [basePrice, setBasePrice]               = useState(500);
-  const [occupancyRate, setOccupancyRate]       = useState(50);
-  const [zoneMultiplier, setZoneMultiplier]     = useState(1.0);
+  const [basePrice, setBasePrice] = useState(500);
+  const [occupancyRate, setOccupancyRate] = useState(50);
+  const [zoneMultiplier, setZoneMultiplier] = useState(1.0);
   const [seasonalMultiplier, setSeasonalMultiplier] = useState(1.0);
 
   const occupancyMultiplier = getOccupancyMultiplier(occupancyRate);
@@ -53,9 +53,12 @@ export function AdminPricingSimulator() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-gray-900">Simulateur de Tarification Dynamique (Yield)</h3>
+        <h3 className="text-lg font-bold text-gray-900">
+          Simulateur de Tarification Dynamique (Yield)
+        </h3>
         <p className="text-xs text-gray-500 mt-1">
-          Ajustez les curseurs pour tester l'impact des coefficients sur le prix final d'une campagne.
+          Ajustez les curseurs pour tester l'impact des coefficients sur le prix final d'une
+          campagne.
         </p>
       </div>
 
@@ -100,7 +103,9 @@ export function AdminPricingSimulator() {
 
       <div className="p-4 bg-purple-50 rounded-lg border border-purple-100 flex justify-between items-center">
         <div>
-          <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider">Prix Final Estimé</span>
+          <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider">
+            Prix Final Estimé
+          </span>
           <p className="text-3xl font-black text-purple-900 mt-1 tabular-nums">
             {simulatedPrice.toFixed(2)} €
           </p>
@@ -108,7 +113,9 @@ export function AdminPricingSimulator() {
         <div className="text-right text-xs text-purple-700 space-y-0.5 tabular-nums">
           <p>Zone : ×{zoneMultiplier.toFixed(2)}</p>
           <p>Saison : ×{seasonalMultiplier.toFixed(2)}</p>
-          <p>Yield (flotte {occupancyRate} %) : ×{occupancyMultiplier.toFixed(2)}</p>
+          <p>
+            Yield (flotte {occupancyRate} %) : ×{occupancyMultiplier.toFixed(2)}
+          </p>
         </div>
       </div>
     </div>

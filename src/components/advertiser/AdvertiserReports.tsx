@@ -7,13 +7,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -70,7 +64,9 @@ export function AdvertiserReports() {
     queryFn: async () => {
       const { data, error } = await db
         .from("campaign_monthly_stats")
-        .select("id, campaign_id, report_period, total_kilometers, active_vehicles_count, estimated_impressions, pdf_storage_url, created_at")
+        .select(
+          "id, campaign_id, report_period, total_kilometers, active_vehicles_count, estimated_impressions, pdf_storage_url, created_at",
+        )
         .order("report_period", { ascending: false })
         .limit(24);
       if (error) return [];
@@ -142,7 +138,7 @@ export function AdvertiserReports() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold text-sm">{fmtPeriod(r.report_period)}</p>
-                      </div>
+                    </div>
                     <Badge variant="secondary" className="text-[10px] border shrink-0">
                       {r.report_period}
                     </Badge>
@@ -153,11 +149,15 @@ export function AdvertiserReports() {
                       <p className="text-[10px] text-muted-foreground">km</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-primary">{fmtNum(r.active_vehicles_count)}</p>
+                      <p className="text-sm font-bold text-primary">
+                        {fmtNum(r.active_vehicles_count)}
+                      </p>
                       <p className="text-[10px] text-muted-foreground">véhicules</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-primary">{fmtNum(r.estimated_impressions)}</p>
+                      <p className="text-sm font-bold text-primary">
+                        {fmtNum(r.estimated_impressions)}
+                      </p>
                       <p className="text-[10px] text-muted-foreground">impressions</p>
                     </div>
                   </div>

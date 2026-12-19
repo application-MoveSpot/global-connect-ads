@@ -60,7 +60,7 @@ export function CoveringZoneEditor({ vehicleId, rawPhotos, onClose }: Props) {
     if (!rect?.width || !rect.height || loading || saving) return;
     const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    setPoints((current) => current.map((point, i) => i === index ? { x, y } : point));
+    setPoints((current) => current.map((point, i) => (i === index ? { x, y } : point)));
     setSaved(false);
   };
 
@@ -195,17 +195,31 @@ export function CoveringZoneEditor({ vehicleId, rawPhotos, onClose }: Props) {
                   }}
                   onPointerUp={(event) => {
                     draggingRef.current = null;
-                    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    if (event.currentTarget.hasPointerCapture(event.pointerId))
+                      event.currentTarget.releasePointerCapture(event.pointerId);
                   }}
-                  onPointerCancel={() => { draggingRef.current = null; }}
-                  onLostPointerCapture={() => { draggingRef.current = null; }}
+                  onPointerCancel={() => {
+                    draggingRef.current = null;
+                  }}
+                  onLostPointerCapture={() => {
+                    draggingRef.current = null;
+                  }}
                   onKeyDown={(event) => {
-                    const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+                    const direction = {
+                      ArrowLeft: [-1, 0],
+                      ArrowRight: [1, 0],
+                      ArrowUp: [0, -1],
+                      ArrowDown: [0, 1],
+                    }[event.key];
                     const rect = imgRef.current?.getBoundingClientRect();
                     if (!direction || !rect) return;
                     event.preventDefault();
                     const step = event.shiftKey ? 5 : 1;
-                    moveCorner(i, rect.left + p.x * rect.width + (direction[0] ?? 0) * step, rect.top + p.y * rect.height + (direction[1] ?? 0) * step);
+                    moveCorner(
+                      i,
+                      rect.left + p.x * rect.width + (direction[0] ?? 0) * step,
+                      rect.top + p.y * rect.height + (direction[1] ?? 0) * step,
+                    );
                   }}
                   style={{
                     left: `${p.x * 100}%`,

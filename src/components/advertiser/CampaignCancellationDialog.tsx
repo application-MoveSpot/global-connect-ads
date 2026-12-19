@@ -99,8 +99,8 @@ export function CampaignCancellationDialog({ campaign, open, onClose, onDone }: 
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Cette pénalité couvre le coût d'installation du vinyle avancé par MoveSpot.
-                Elle diminue chaque jour de campagne effectué.
+                Cette pénalité couvre le coût d'installation du vinyle avancé par MoveSpot. Elle
+                diminue chaque jour de campagne effectué.
               </p>
             </div>
           )}
@@ -126,7 +126,11 @@ export function CampaignCancellationDialog({ campaign, open, onClose, onDone }: 
             <Button variant="outline" onClick={onClose} disabled={loading}>
               Plus tard
             </Button>
-            <Button onClick={handlePayPenalty} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+            <Button
+              onClick={handlePayPenalty}
+              disabled={loading}
+              className="bg-orange-500 hover:bg-orange-600 text-white gap-2"
+            >
               <CreditCard className="h-4 w-4" />
               {loading ? "Redirection…" : `Payer ${(pendingPaymentCents / 100).toFixed(2)} €`}
             </Button>

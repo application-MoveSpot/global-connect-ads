@@ -1,4 +1,4 @@
-import { useOwnerAnalytics } from '@/hooks/useOwnerAnalytics';
+import { useOwnerAnalytics } from "@/hooks/useOwnerAnalytics";
 
 export function OwnerFinancialDashboard() {
   const { data: stats, isLoading } = useOwnerAnalytics();
@@ -35,7 +35,9 @@ export function OwnerFinancialDashboard() {
 
       {/* Revenus projetés */}
       <div className="bg-gradient-to-br from-purple-900 to-indigo-950 p-6 rounded-xl text-white shadow-md">
-        <span className="text-xs font-semibold text-purple-300 uppercase">Revenus Projetés (Yield Inc.)</span>
+        <span className="text-xs font-semibold text-purple-300 uppercase">
+          Revenus Projetés (Yield Inc.)
+        </span>
         <p className="text-3xl font-black text-white mt-2 tabular-nums">
           {stats?.projected_revenue.toFixed(2)} €
         </p>

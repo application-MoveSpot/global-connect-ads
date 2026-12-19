@@ -1,5 +1,14 @@
 import * as React from "react";
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from "@react-email/components";
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+  Text,
+} from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 import { h1Style, textStyle, mutedText, buttonStyle } from "./_base";
 

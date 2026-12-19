@@ -3,20 +3,17 @@
  * Utilise Turf.js (déjà installé) pour les calculs côté client.
  */
 
-import * as turf from '@turf/turf';
-import type { AvailableInstaller, DispatchMissionPayload, DispatchMissionResponse } from './types';
-import { supabase } from '@/integrations/supabase/client';
+import * as turf from "@turf/turf";
+import type { AvailableInstaller, DispatchMissionPayload, DispatchMissionResponse } from "./types";
+import { supabase } from "@/integrations/supabase/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Calcul de distance haversine (km) entre deux points
 // ─────────────────────────────────────────────────────────────────────────────
-export function distanceKm(
-  lat1: number, lng1: number,
-  lat2: number, lng2: number
-): number {
+export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const from = turf.point([lng1, lat1]);
-  const to   = turf.point([lng2, lat2]);
-  return turf.distance(from, to, { units: 'kilometers' });
+  const to = turf.point([lng2, lat2]);
+  return turf.distance(from, to, { units: "kilometers" });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -27,7 +24,7 @@ export function isWithinRadius(
   centerLng: number,
   pointLat: number,
   pointLng: number,
-  radiusKm: number
+  radiusKm: number,
 ): boolean {
   return distanceKm(centerLat, centerLng, pointLat, pointLng) <= radiusKm;
 }
@@ -38,10 +35,10 @@ export function isWithinRadius(
 export function createDispatchCircle(
   lat: number,
   lng: number,
-  radiusKm: number
+  radiusKm: number,
 ): GeoJSON.Feature<GeoJSON.Polygon> {
   return turf.circle([lng, lat], radiusKm, {
-    units: 'kilometers',
+    units: "kilometers",
     steps: 64,
   });
 }
@@ -71,11 +68,11 @@ export function rankInstallers(installers: AvailableInstaller[]): AvailableInsta
 // Appel Edge Function dispatch-missions
 // ─────────────────────────────────────────────────────────────────────────────
 export async function dispatchMission(
-  payload: DispatchMissionPayload
+  payload: DispatchMissionPayload,
 ): Promise<DispatchMissionResponse> {
   const { data, error } = await supabase.functions.invoke<DispatchMissionResponse>(
-    'dispatch-missions',
-    { body: payload }
+    "dispatch-missions",
+    { body: payload },
   );
 
   if (error) throw new Error(error.message);
@@ -87,14 +84,16 @@ export async function dispatchMission(
 // Utilise le server function getMapboxToken() pour éviter d'exposer le token
 // dans le bundle client via import.meta.env.VITE_MAPBOX_TOKEN.
 // ─────────────────────────────────────────────────────────────────────────────
-export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
+export async function geocodeAddress(
+  address: string,
+): Promise<{ lat: number; lng: number } | null> {
   const { getMapboxToken } = await import("@/lib/geo/mapbox.functions");
   const { token } = await getMapboxToken();
   if (!token) return null;
 
   const encoded = encodeURIComponent(address);
   const res = await fetch(
-    `https://api.mapbox.com/geocoding/v5/mapbox.places/${encoded}.json?access_token=${token}&language=fr&country=fr&limit=1`
+    `https://api.mapbox.com/geocoding/v5/mapbox.places/${encoded}.json?access_token=${token}&language=fr&country=fr&limit=1`,
   );
   if (!res.ok) return null;
 

@@ -117,9 +117,7 @@ export function AdvertiserBilling() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <FileText className="h-5 w-5 text-primary" />
-        <h3 className="font-semibold text-foreground">
-          Mes factures ({invoices.length})
-        </h3>
+        <h3 className="font-semibold text-foreground">Mes factures ({invoices.length})</h3>
       </div>
 
       {/* Mobile : cards */}
@@ -135,7 +133,9 @@ export function AdvertiserBilling() {
               </div>
               <Badge
                 variant={inv.status === "paid" ? "default" : "secondary"}
-                className={inv.status === "paid" ? "bg-emerald-100 text-emerald-700 border-emerald-200" : ""}
+                className={
+                  inv.status === "paid" ? "bg-emerald-100 text-emerald-700 border-emerald-200" : ""
+                }
               >
                 {inv.status === "paid" ? "Payée" : inv.status}
               </Badge>
@@ -229,7 +229,9 @@ export function AdvertiserBilling() {
                     {downloading === inv.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Download className={`h-4 w-4 ${!inv.pdf_url ? "text-muted-foreground/50" : ""}`} />
+                      <Download
+                        className={`h-4 w-4 ${!inv.pdf_url ? "text-muted-foreground/50" : ""}`}
+                      />
                     )}
                   </Button>
                 </TableCell>
@@ -240,8 +242,8 @@ export function AdvertiserBilling() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Les factures PDF sont générées automatiquement à l&apos;activation de chaque campagne.
-        Le lien de téléchargement expire après 5 minutes.
+        Les factures PDF sont générées automatiquement à l&apos;activation de chaque campagne. Le
+        lien de téléchargement expire après 5 minutes.
       </p>
     </div>
   );

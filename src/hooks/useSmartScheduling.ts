@@ -20,16 +20,16 @@ export interface SmartSchedulingResult {
 // Tailwind classes for calendar slot coloring by tier
 export const TIER_COLORS: Record<SchedulingTier, string> = {
   optimal: "bg-green-100 border-green-400 text-green-800",
-  good:    "bg-blue-100 border-blue-400 text-blue-800",
+  good: "bg-blue-100 border-blue-400 text-blue-800",
   average: "bg-amber-100 border-amber-400 text-amber-800",
-  avoid:   "bg-red-100 border-red-400 text-red-700",
+  avoid: "bg-red-100 border-red-400 text-red-700",
 };
 
 export const TIER_LABELS: Record<SchedulingTier, string> = {
   optimal: "Optimal",
-  good:    "Favorable",
+  good: "Favorable",
   average: "Acceptable",
-  avoid:   "Déconseillé",
+  avoid: "Déconseillé",
 };
 
 interface CampaignHistoryEntry {
@@ -52,26 +52,19 @@ export function useSmartScheduling({ sector, budgetHint }: UseSmartSchedulingOpt
   const [error, setError] = useState<string | null>(null);
 
   const analyze = useCallback(
-    async (
-      rangeStart: Date,
-      rangeEnd: Date,
-      campaignHistory: CampaignHistoryEntry[] = [],
-    ) => {
+    async (rangeStart: Date, rangeEnd: Date, campaignHistory: CampaignHistoryEntry[] = []) => {
       setLoading(true);
       setError(null);
       try {
-        const { data, error: fnError } = await supabase.functions.invoke(
-          "ai-smart-scheduling",
-          {
-            body: {
-              range_start: rangeStart.toISOString().slice(0, 10),
-              range_end: rangeEnd.toISOString().slice(0, 10),
-              sector,
-              campaign_history: campaignHistory,
-              budget_hint: budgetHint,
-            },
+        const { data, error: fnError } = await supabase.functions.invoke("ai-smart-scheduling", {
+          body: {
+            range_start: rangeStart.toISOString().slice(0, 10),
+            range_end: rangeEnd.toISOString().slice(0, 10),
+            sector,
+            campaign_history: campaignHistory,
+            budget_hint: budgetHint,
           },
-        );
+        });
         if (fnError) throw fnError;
         setResult(data as SmartSchedulingResult);
       } catch (e) {

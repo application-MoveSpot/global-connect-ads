@@ -61,11 +61,7 @@ export const SCREEN_VEHICLE_TYPES: VehicleKey[] = ["camion_led", "sac_a_dos_lcd"
 
 // ─── Emplacement exact du support publicitaire ────────────────────────────────
 export type EmplacementSupport =
-  | "flancs_complets"
-  | "portiere_gauche"
-  | "portiere_droite"
-  | "hayon_vitre_arriere"
-  | "capot";
+  "flancs_complets" | "portiere_gauche" | "portiere_droite" | "hayon_vitre_arriere" | "capot";
 
 export const EMPLACEMENTS_SUPPORT: { v: EmplacementSupport; l: string }[] = [
   { v: "flancs_complets", l: "Flancs latéraux (gauche + droite)" },

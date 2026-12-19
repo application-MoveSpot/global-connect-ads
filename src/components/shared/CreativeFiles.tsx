@@ -30,21 +30,23 @@ export function CreativeFiles({ paths }: Props) {
         }
       }
       setFiles(
-        paths.map((path) => {
-          const name = path.split("/").pop() ?? path;
-          const ext = name.split(".").pop()?.toLowerCase() ?? "";
-          const signedUrl = signedMap.get(path);
-          const fallbackUrl = signedUrl
-            ? signedUrl
-            : supabase.storage.from("campaign-creatives").getPublicUrl(path).data.publicUrl;
-          return {
-            path,
-            url: fallbackUrl,
-            name,
-            isImage: ["jpg", "jpeg", "png", "webp", "gif"].includes(ext),
-            isVideo: ["mp4", "mov", "webm"].includes(ext),
-          };
-        }).filter((f) => Boolean(f.url)),
+        paths
+          .map((path) => {
+            const name = path.split("/").pop() ?? path;
+            const ext = name.split(".").pop()?.toLowerCase() ?? "";
+            const signedUrl = signedMap.get(path);
+            const fallbackUrl = signedUrl
+              ? signedUrl
+              : supabase.storage.from("campaign-creatives").getPublicUrl(path).data.publicUrl;
+            return {
+              path,
+              url: fallbackUrl,
+              name,
+              isImage: ["jpg", "jpeg", "png", "webp", "gif"].includes(ext),
+              isVideo: ["mp4", "mov", "webm"].includes(ext),
+            };
+          })
+          .filter((f) => Boolean(f.url)),
       );
     };
     void refresh();

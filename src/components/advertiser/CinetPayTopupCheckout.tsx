@@ -12,7 +12,12 @@ type Props = {
   className?: string;
 };
 
-export function CinetPayTopupCheckout({ amountEuros, returnUrl, campaignBriefId, className }: Props) {
+export function CinetPayTopupCheckout({
+  amountEuros,
+  returnUrl,
+  campaignBriefId,
+  className,
+}: Props) {
   const { t } = useTranslation();
   const initCheckout = useServerFn(createCinetPayTopupCheckout);
   const [loading, setLoading] = useState(false);

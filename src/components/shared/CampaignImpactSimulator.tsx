@@ -173,9 +173,7 @@ function CpmBadge({ cpm, t }: { cpm: number; t: (k: string) => string }) {
     >
       <Zap className="w-3 h-3" />
       {t("sim.cpm_label")} : {display} €
-      <span className="opacity-60">
-        · {isGood ? t("sim.cpm_excellent") : t("sim.cpm_good")}
-      </span>
+      <span className="opacity-60">· {isGood ? t("sim.cpm_excellent") : t("sim.cpm_good")}</span>
     </div>
   );
 }

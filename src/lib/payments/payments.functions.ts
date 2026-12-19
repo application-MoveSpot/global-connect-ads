@@ -233,7 +233,8 @@ export const createConnectOnboardingLink = createServerFn({ method: "POST" })
         .from("owner_profiles")
         .update({ stripe_account_id: accountId, stripe_connect_account_id: accountId } as never)
         .eq("id", profile.id);
-      if (saveErr) console.error("[createConnectOnboardingLink] stripe_account_id save failed:", saveErr);
+      if (saveErr)
+        console.error("[createConnectOnboardingLink] stripe_account_id save failed:", saveErr);
     }
 
     const link = await stripe.accountLinks.create({
@@ -557,9 +558,7 @@ const ProviderSubscriptionInput = z.object({
 
 export const createProviderSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: z.input<typeof ProviderSubscriptionInput>) =>
-    ProviderSubscriptionInput.parse(d),
-  )
+  .validator((d: z.input<typeof ProviderSubscriptionInput>) => ProviderSubscriptionInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -669,9 +668,7 @@ const PartnerSubscriptionInput = z.object({
 
 export const createPartnerSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: z.input<typeof PartnerSubscriptionInput>) =>
-    PartnerSubscriptionInput.parse(d),
-  )
+  .validator((d: z.input<typeof PartnerSubscriptionInput>) => PartnerSubscriptionInput.parse(d))
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
     const { userId, supabase } = context;
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
@@ -777,10 +774,10 @@ export const verifyCampaignSubscriptionSession = createServerFn({ method: "POST"
       });
 
       if (session.metadata?.userId !== userId && session.metadata?.user_id !== userId) {
-        throw new Response(
-          JSON.stringify({ error: "Cette session ne vous appartient pas" }),
-          { status: 403, headers: { "Content-Type": "application/json" } },
-        );
+        throw new Response(JSON.stringify({ error: "Cette session ne vous appartient pas" }), {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
       const subscription =
@@ -950,8 +947,7 @@ const CancelCampaignInput = z.object({
 });
 
 type CancelCampaignResult =
-  | { ok: true; penaltyCents: number; requiresPayment: boolean }
-  | { error: string };
+  { ok: true; penaltyCents: number; requiresPayment: boolean } | { error: string };
 
 export const cancelCampaignServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -975,19 +971,18 @@ export const cancelCampaignServer = createServerFn({ method: "POST" })
     }
 
     // Guard engagement period server-side
-    const {
-      computeEarlyTerminationPenaltyCents,
-      computeAmortizationDays,
-    } = await import("@/lib/payments/setup-fee");
+    const { computeEarlyTerminationPenaltyCents, computeAmortizationDays } =
+      await import("@/lib/payments/setup-fee");
 
     const dailyRateCents = Math.round(((campaign.spot_price as number | null) ?? 0) * 100);
     const startDate = campaign.start_date ? new Date(campaign.start_date as string) : new Date();
     const daysElapsed = Math.floor((Date.now() - startDate.getTime()) / 86_400_000);
     const costs = {
       installer: campaign.installer_total_cost_cents as number | null,
-      creative: (campaign.creative_ownership as string | null) === "movespot"
-        ? (campaign.creative_cost_cents as number | null)
-        : null,
+      creative:
+        (campaign.creative_ownership as string | null) === "movespot"
+          ? (campaign.creative_cost_cents as number | null)
+          : null,
     };
     const amortDays = computeAmortizationDays(costs, dailyRateCents);
 

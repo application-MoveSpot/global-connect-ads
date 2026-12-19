@@ -141,10 +141,14 @@ export function ProviderSubscriptionCard({
           </div>
 
           <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-3xl font-bold">{fmtAmount(activePlan.amountEur)}</span>
+            <span className="font-display text-3xl font-bold">
+              {fmtAmount(activePlan.amountEur)}
+            </span>
             <span className="text-sm text-muted-foreground">{t("subscription.price_suffix")}</span>
           </div>
-          <p className="text-xs text-muted-foreground">{PROVIDER_TRIAL_DAYS} jours d'essai gratuit — sans engagement</p>
+          <p className="text-xs text-muted-foreground">
+            {PROVIDER_TRIAL_DAYS} jours d'essai gratuit — sans engagement
+          </p>
           <ul className="text-sm text-muted-foreground space-y-1">
             <li>{t("provider_sub.feature1")}</li>
             <li>{t("provider_sub.feature2")}</li>

@@ -199,7 +199,10 @@ describe("Sécurité — absence de clés secrètes Stripe en dur", () => {
 
   const FILES_TO_CHECK = [
     { label: "setup-fee.ts", rel: "../setup-fee.ts" },
-    { label: "campaign-settlement.server.ts", rel: "../../campaigns/campaign-settlement.server.ts" },
+    {
+      label: "campaign-settlement.server.ts",
+      rel: "../../campaigns/campaign-settlement.server.ts",
+    },
     { label: "incident.functions.ts", rel: "../../tracking/incident.functions.ts" },
   ];
 

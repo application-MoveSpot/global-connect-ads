@@ -64,7 +64,10 @@ async function fetchDocAsBase64(
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BYTES) { await reader.cancel(); throw new Error("Fichier trop volumineux"); }
+      if (size > MAX_BYTES) {
+        await reader.cancel();
+        throw new Error("Fichier trop volumineux");
+      }
       chunks.push(value);
     }
   } finally {
@@ -97,13 +100,18 @@ async function verifyDocViaAI(
     headers,
     body: JSON.stringify({
       model: "google/gemini-2.5-flash",
-      messages: [{
-        role: "user",
-        content: [
-          { type: "text", text: DOC_PROMPTS[docKey] },
-          { type: "image_url", image_url: { url: `data:${downloaded.mimeType};base64,${downloaded.base64}` } },
-        ],
-      }],
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: DOC_PROMPTS[docKey] },
+            {
+              type: "image_url",
+              image_url: { url: `data:${downloaded.mimeType};base64,${downloaded.base64}` },
+            },
+          ],
+        },
+      ],
       response_format: { type: "json_object" },
       temperature: 0,
     }),
@@ -180,7 +188,10 @@ export const verifyProviderDocs = createServerFn({ method: "POST" })
         } catch (err) {
           captureServerException(err, { category: "ai", userId });
           // En cas d'erreur technique on laisse passer (bénéfice du doute)
-          report[key] = { ok: true, reason: "Vérification technique échouée — à revoir manuellement." };
+          report[key] = {
+            ok: true,
+            reason: "Vérification technique échouée — à revoir manuellement.",
+          };
         }
       }),
     );

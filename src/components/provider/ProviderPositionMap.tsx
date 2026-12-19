@@ -70,7 +70,8 @@ export function ProviderPositionMap({ positions }: { positions: ProviderPosition
 
         // Most recent position = marker
         const last = sorted[sorted.length - 1];
-        const name = last.provider_profiles?.company || last.provider_profiles?.full_name || "Prestataire";
+        const name =
+          last.provider_profiles?.company || last.provider_profiles?.full_name || "Prestataire";
         const time = new Date(last.recorded_at).toLocaleTimeString("fr-FR", {
           hour: "2-digit",
           minute: "2-digit",
@@ -85,7 +86,9 @@ export function ProviderPositionMap({ positions }: { positions: ProviderPosition
 
         L.marker([last.lat, last.lng], { icon })
           .addTo(map!)
-          .bindPopup(`<strong>${htmlEscape(name)}</strong><br/>Dernière position : ${htmlEscape(time)}`);
+          .bindPopup(
+            `<strong>${htmlEscape(name)}</strong><br/>Dernière position : ${htmlEscape(time)}`,
+          );
       }
 
       if (positions.length > 0) {

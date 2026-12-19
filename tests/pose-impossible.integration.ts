@@ -62,7 +62,7 @@ async function signIn(email: string, password: string): Promise<string> {
     throw new Error(`sign-in failed for ${email}: ${res.status} ${body}`);
   }
 
-  const json = await res.json() as { access_token: string };
+  const json = (await res.json()) as { access_token: string };
   return json.access_token;
 }
 
@@ -102,7 +102,10 @@ async function dbQuery(sql: string): Promise<unknown[]> {
 }
 
 // Use the Supabase REST API to read a row (service-role not needed for read of public tables)
-async function getMission(missionId: string, adminToken: string): Promise<Record<string, unknown> | null> {
+async function getMission(
+  missionId: string,
+  adminToken: string,
+): Promise<Record<string, unknown> | null> {
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/installation_missions?id=eq.${missionId}&select=id,status,pose_impossible_reason,pose_impossible_reported_at`,
     {
@@ -191,8 +194,16 @@ async function testHappyPath(poseurToken: string) {
 
   assert("HTTP 200", status === 200, `got ${status} — ${JSON.stringify(body)}`);
   assert("ok === true", b?.ok === true, `body.ok = ${b?.ok}`);
-  assert("status = failed_technical_impossible", b?.status === "failed_technical_impossible", `body.status = ${b?.status}`);
-  assert("reported_at present", typeof b?.reported_at === "string", `body.reported_at = ${b?.reported_at}`);
+  assert(
+    "status = failed_technical_impossible",
+    b?.status === "failed_technical_impossible",
+    `body.status = ${b?.status}`,
+  );
+  assert(
+    "reported_at present",
+    typeof b?.reported_at === "string",
+    `body.reported_at = ${b?.reported_at}`,
+  );
 
   // Verify DB state via poseur token (RLS should allow self-read)
   const mission = await getMission(MISSION_TODAY, poseurToken);
@@ -201,8 +212,17 @@ async function testHappyPath(poseurToken: string) {
     mission?.status === "failed_technical_impossible",
     `DB status = ${mission?.status}`,
   );
-  assert("DB pose_impossible_reason set", typeof mission?.pose_impossible_reason === "string" && (mission.pose_impossible_reason as string).length > 5, `reason = ${mission?.pose_impossible_reason}`);
-  assert("DB pose_impossible_reported_at set", !!mission?.pose_impossible_reported_at, `reported_at = ${mission?.pose_impossible_reported_at}`);
+  assert(
+    "DB pose_impossible_reason set",
+    typeof mission?.pose_impossible_reason === "string" &&
+      (mission.pose_impossible_reason as string).length > 5,
+    `reason = ${mission?.pose_impossible_reason}`,
+  );
+  assert(
+    "DB pose_impossible_reported_at set",
+    !!mission?.pose_impossible_reported_at,
+    `reported_at = ${mission?.pose_impossible_reported_at}`,
+  );
 
   // pm_status of campaign should be 'incident'
   const pmStatus = await getCampaignPmStatus(CAMPAIGN_TODAY, poseurToken);
@@ -228,11 +248,7 @@ async function testSecurity(otherToken: string, poseurToken: string) {
     ],
   };
   const { status: s1, body: b1 } = await callEdgeFn(otherToken, wrongUserPayload);
-  assert(
-    "Wrong user → 403 or 404",
-    s1 === 403 || s1 === 404,
-    `got ${s1} — ${JSON.stringify(b1)}`,
-  );
+  assert("Wrong user → 403 or 404", s1 === 403 || s1 === 404, `got ${s1} — ${JSON.stringify(b1)}`);
 
   // 2b. Correct user but only 1 photo (need >= 2)
   const tooFewPhotosPayload = {
@@ -241,11 +257,7 @@ async function testSecurity(otherToken: string, poseurToken: string) {
     photo_paths: [{ path: "ci/only-one.jpg", url: null }],
   };
   const { status: s2, body: b2 } = await callEdgeFn(poseurToken, tooFewPhotosPayload);
-  assert(
-    "< 2 photos → 422",
-    s2 === 422,
-    `got ${s2} — ${JSON.stringify(b2)}`,
-  );
+  assert("< 2 photos → 422", s2 === 422, `got ${s2} — ${JSON.stringify(b2)}`);
 
   // 2c. No photos at all
   const noPhotosPayload = {
@@ -254,11 +266,7 @@ async function testSecurity(otherToken: string, poseurToken: string) {
     photo_paths: [],
   };
   const { status: s3, body: b3 } = await callEdgeFn(poseurToken, noPhotosPayload);
-  assert(
-    "0 photos → 422",
-    s3 === 422,
-    `got ${s3} — ${JSON.stringify(b3)}`,
-  );
+  assert("0 photos → 422", s3 === 422, `got ${s3} — ${JSON.stringify(b3)}`);
 }
 
 // ─── Scenario 3 : 24h time-lock ───────────────────────────────────────────────
@@ -351,9 +359,11 @@ async function main() {
   console.log(`Results: ${passed} passed, ${failed} failed (${results.length} total)`);
   if (failed > 0) {
     console.log("\nFailed assertions:");
-    results.filter((r) => !r.passed).forEach((r) => {
-      console.log(`  ❌ ${r.name}: ${r.detail}`);
-    });
+    results
+      .filter((r) => !r.passed)
+      .forEach((r) => {
+        console.log(`  ❌ ${r.name}: ${r.detail}`);
+      });
     process.exit(1);
   } else {
     console.log("All tests passed ✅");

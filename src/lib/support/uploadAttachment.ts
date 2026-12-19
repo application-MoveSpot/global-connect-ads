@@ -1,10 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export async function uploadSupportAttachment(file: File, roomId: string) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Non authentifié");
 
-  const ext      = file.name.split(".").pop();
+  const ext = file.name.split(".").pop();
   const filePath = `${roomId}/${crypto.randomUUID()}.${ext}`;
 
   // 1. Upload vers le bucket privé
@@ -14,17 +16,15 @@ export async function uploadSupportAttachment(file: File, roomId: string) {
   if (uploadError) throw uploadError;
 
   // 2. Insérer le message avec le chemin Storage (pas d'URL signée ici — générée à l'affichage)
-  const { error: messageError } = await supabase
-    .from("support_messages")
-    .insert({
-      room_id:         roomId,
-      sender_id:       user.id,
-      sender_type:     "advertiser",
-      content:         `Fichier partagé : ${file.name}`,
-      attachment_url:  uploadData.path,
-      attachment_name: file.name,
-      attachment_type: file.type,
-    });
+  const { error: messageError } = await supabase.from("support_messages").insert({
+    room_id: roomId,
+    sender_id: user.id,
+    sender_type: "advertiser",
+    content: `Fichier partagé : ${file.name}`,
+    attachment_url: uploadData.path,
+    attachment_name: file.name,
+    attachment_type: file.type,
+  });
   if (messageError) throw messageError;
 }
 

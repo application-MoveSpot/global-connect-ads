@@ -85,9 +85,7 @@ function ResultDetail({ log }: { log: CronLog }) {
 
   if (log.job_name === "retry-failed-cron-jobs") {
     return (
-      <span className="text-xs text-muted-foreground">
-        {log.result.retried ?? 0} relancé(s)
-      </span>
+      <span className="text-xs text-muted-foreground">{log.result.retried ?? 0} relancé(s)</span>
     );
   }
 
@@ -109,9 +107,9 @@ function RetryBadge({ log }: { log: CronLog }) {
 }
 
 const JOB_LABELS: Record<string, string> = {
-  "expire-campaigns-nightly":      "Clôture campagnes",
-  "retry-failed-cron-jobs":        "Relance auto",
-  "check-stripe-onboarding-weekly":"Rappels Stripe",
+  "expire-campaigns-nightly": "Clôture campagnes",
+  "retry-failed-cron-jobs": "Relance auto",
+  "check-stripe-onboarding-weekly": "Rappels Stripe",
 };
 
 export function AdminCronJobPanel() {
@@ -120,9 +118,7 @@ export function AdminCronJobPanel() {
 
   const triggerMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc(
-        "process_expired_campaigns_payouts" as never
-      );
+      const { data, error } = await supabase.rpc("process_expired_campaigns_payouts" as never);
       if (error) throw error;
       return data as {
         success: boolean;
@@ -132,7 +128,7 @@ export function AdminCronJobPanel() {
     },
     onSuccess: (result) => {
       toast.success(
-        `Clôture terminée — ${result.processed_campaigns_count} campagne(s), ${result.generated_transfers_count} virement(s)`
+        `Clôture terminée — ${result.processed_campaigns_count} campagne(s), ${result.generated_transfers_count} virement(s)`,
       );
       queryClient.invalidateQueries({ queryKey: ["admin-cron-logs"] });
     },
@@ -142,11 +138,11 @@ export function AdminCronJobPanel() {
   });
 
   const lastExpire = logs.find(
-    (l) => l.job_name === "expire-campaigns-nightly" && l.parent_log_id === null
+    (l) => l.job_name === "expire-campaigns-nightly" && l.parent_log_id === null,
   );
   const lastStripe = logs.find((l) => l.job_name === "check-stripe-onboarding-weekly");
   const failedCount = logs.filter(
-    (l) => l.status === "failed" && l.retry_count < l.max_retries
+    (l) => l.status === "failed" && l.retry_count < l.max_retries,
   ).length;
 
   return (
@@ -160,12 +156,7 @@ export function AdminCronJobPanel() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
             Actualiser
           </Button>
@@ -273,9 +264,7 @@ export function AdminCronJobPanel() {
                 }`}
               >
                 <td className="py-2 pr-4 tabular-nums whitespace-nowrap">
-                  {log.parent_log_id && (
-                    <span className="mr-1 text-muted-foreground">↳</span>
-                  )}
+                  {log.parent_log_id && <span className="mr-1 text-muted-foreground">↳</span>}
                   {formatDate(log.executed_at)}
                 </td>
                 <td className="py-2 pr-4 font-mono text-muted-foreground">

@@ -13,16 +13,34 @@ function formatDate(iso: string) {
 }
 
 const STATUS_STYLES: Record<string, { icon: React.ReactNode; label: string; cls: string }> = {
-  pending:    { icon: <Clock className="h-3.5 w-3.5" />,                              label: "En attente",  cls: "text-muted-foreground bg-muted" },
-  processing: { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,               label: "En cours",    cls: "text-blue-700 bg-blue-100 dark:text-blue-300 dark:bg-blue-900/40" },
-  completed:  { icon: <CheckCircle2 className="h-3.5 w-3.5" />,                       label: "Viré",        cls: "text-emerald-700 bg-emerald-100 dark:text-emerald-300 dark:bg-emerald-900/40" },
-  failed:     { icon: <XCircle className="h-3.5 w-3.5" />,                            label: "Échoué",      cls: "text-destructive bg-destructive/10" },
+  pending: {
+    icon: <Clock className="h-3.5 w-3.5" />,
+    label: "En attente",
+    cls: "text-muted-foreground bg-muted",
+  },
+  processing: {
+    icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
+    label: "En cours",
+    cls: "text-blue-700 bg-blue-100 dark:text-blue-300 dark:bg-blue-900/40",
+  },
+  completed: {
+    icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    label: "Viré",
+    cls: "text-emerald-700 bg-emerald-100 dark:text-emerald-300 dark:bg-emerald-900/40",
+  },
+  failed: {
+    icon: <XCircle className="h-3.5 w-3.5" />,
+    label: "Échoué",
+    cls: "text-destructive bg-destructive/10",
+  },
 };
 
 function StatusBadge({ status }: { status: string }) {
   const s = STATUS_STYLES[status] ?? STATUS_STYLES.pending;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${s.cls}`}>
+    <span
+      className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${s.cls}`}
+    >
       {s.icon}
       {s.label}
     </span>
@@ -94,7 +112,9 @@ function ReceiptModal({ row, onClose }: { row: OwnerBankTransferRow; onClose: ()
         </div>
 
         <div className="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-4 text-center">
-          <p className="text-3xl font-bold font-display text-emerald-600">{fmt(row.amount_cents)}</p>
+          <p className="text-3xl font-bold font-display text-emerald-600">
+            {fmt(row.amount_cents)}
+          </p>
           <div className="mt-2">
             <StatusBadge status={row.status} />
           </div>
@@ -123,12 +143,7 @@ function ReceiptModal({ row, onClose }: { row: OwnerBankTransferRow; onClose: ()
           )}
         </dl>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full gap-2"
-          onClick={printReceipt}
-        >
+        <Button variant="outline" size="sm" className="w-full gap-2" onClick={printReceipt}>
           <Printer className="h-3.5 w-3.5" />
           Imprimer / Sauvegarder en PDF
         </Button>
@@ -166,9 +181,7 @@ export function OwnerBankTransfersList() {
 
   return (
     <>
-      {selected && (
-        <ReceiptModal row={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <ReceiptModal row={selected} onClose={() => setSelected(null)} />}
 
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">

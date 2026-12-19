@@ -637,7 +637,9 @@ export function ZoneSelector({
     setMode(newMode);
     try {
       sessionStorage.setItem("ms_zone_mode", newMode);
-    } catch { /* unavailable in private mode or blocked storage */ }
+    } catch {
+      /* unavailable in private mode or blocked storage */
+    }
   };
 
   const clearAdvanced = () => {
@@ -708,7 +710,9 @@ export function ZoneSelector({
                   setFromAddr(e.target.value);
                   try {
                     sessionStorage.setItem("ms_zone_from", e.target.value);
-                  } catch { /* unavailable in private mode or blocked storage */ }
+                  } catch {
+                    /* unavailable in private mode or blocked storage */
+                  }
                 }}
                 placeholder={t("zone.from_placeholder")}
                 className="w-full rounded-lg border border-border bg-card pl-8 pr-4 py-2.5 text-sm"
@@ -726,7 +730,9 @@ export function ZoneSelector({
                   setToAddr(e.target.value);
                   try {
                     sessionStorage.setItem("ms_zone_to", e.target.value);
-                  } catch { /* unavailable in private mode or blocked storage */ }
+                  } catch {
+                    /* unavailable in private mode or blocked storage */
+                  }
                 }}
                 placeholder={t("zone.to_placeholder")}
                 className="w-full rounded-lg border border-border bg-card pl-8 pr-4 py-2.5 text-sm"

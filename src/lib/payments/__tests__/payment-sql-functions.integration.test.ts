@@ -16,8 +16,7 @@ import assert from "node:assert/strict";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 // ─── Configuration ────────────────────────────────────────────────────────────
-const SUPABASE_URL =
-  process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";
+const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 const skip = !SUPABASE_URL || !SERVICE_KEY;
 
@@ -31,16 +30,16 @@ const FX = {
   advertiserA: "ffffffff-0000-0001-0001-000000000001",
   advertiserB: "ffffffff-0000-0001-0001-000000000002",
   // Propriétaires (owner_profiles.user_id = vehicles.owner_id)
-  ownerUserA:  "ffffffff-0000-0001-0002-000000000001",
-  ownerUserB:  "ffffffff-0000-0001-0002-000000000002",
+  ownerUserA: "ffffffff-0000-0001-0002-000000000001",
+  ownerUserB: "ffffffff-0000-0001-0002-000000000002",
   // owner_profiles.id (PK)
-  ownerProfA:  "ffffffff-0000-0001-0005-000000000001",
-  ownerProfB:  "ffffffff-0000-0001-0005-000000000002",
+  ownerProfA: "ffffffff-0000-0001-0005-000000000001",
+  ownerProfB: "ffffffff-0000-0001-0005-000000000002",
   // Véhicules
-  vehicleA:    "ffffffff-0000-0001-0003-000000000001",
-  vehicleB:    "ffffffff-0000-0001-0003-000000000002",
+  vehicleA: "ffffffff-0000-0001-0003-000000000001",
+  vehicleB: "ffffffff-0000-0001-0003-000000000002",
   // Région (UUID libre, pas de FK)
-  region:      "ffffffff-0000-0001-0004-000000000001",
+  region: "ffffffff-0000-0001-0004-000000000001",
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -81,10 +80,10 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
   it("débit nominal — solde débité et campagne créée", async () => {
     const { data, error } = await db.rpc("process_campaign_wallet_payment", {
       p_advertiser_id: FX.advertiserA,
-      p_amount:        100.0,
-      p_region_id:     FX.region,
-      p_start_date:    "2027-01-01",
-      p_end_date:      "2027-01-31",
+      p_amount: 100.0,
+      p_region_id: FX.region,
+      p_start_date: "2027-01-01",
+      p_end_date: "2027-01-31",
     });
 
     assert.ifError(error);
@@ -97,11 +96,7 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
       .select("balance")
       .eq("advertiser_id", FX.advertiserA)
       .single();
-    assert.strictEqual(
-      Number(wallet!.balance),
-      100.0,
-      "Le solde doit passer de 200 à 100"
-    );
+    assert.strictEqual(Number(wallet!.balance), 100.0, "Le solde doit passer de 200 à 100");
 
     // Vérifier que la campagne est bien enregistrée
     const { data: campaign } = await db
@@ -117,17 +112,17 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
     const balanceBefore = 30.0;
     const { data, error } = await db.rpc("process_campaign_wallet_payment", {
       p_advertiser_id: FX.advertiserB,
-      p_amount:        50.0, // > 30 solde
-      p_region_id:     FX.region,
-      p_start_date:    "2027-02-01",
-      p_end_date:      "2027-02-28",
+      p_amount: 50.0, // > 30 solde
+      p_region_id: FX.region,
+      p_start_date: "2027-02-01",
+      p_end_date: "2027-02-28",
     });
 
     assert.ifError(error);
     assert.strictEqual(data.success, false);
     assert.ok(
       data.error?.includes("insuffisant") || data.error?.includes("Solde"),
-      `Message d'erreur attendu, reçu : ${data.error}`
+      `Message d'erreur attendu, reçu : ${data.error}`,
     );
 
     // Le solde ne doit PAS avoir changé
@@ -139,7 +134,7 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
     assert.strictEqual(
       Number(wallet!.balance),
       balanceBefore,
-      "Le solde doit rester inchangé après un refus"
+      "Le solde doit rester inchangé après un refus",
     );
 
     // Aucune campagne ne doit avoir été créée pour cet annonceur
@@ -161,30 +156,30 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
     const [res1, res2] = await Promise.all([
       db.rpc("process_campaign_wallet_payment", {
         p_advertiser_id: FX.advertiserA,
-        p_amount:        50.0,
-        p_region_id:     FX.region,
-        p_start_date:    "2027-03-01",
-        p_end_date:      "2027-03-31",
+        p_amount: 50.0,
+        p_region_id: FX.region,
+        p_start_date: "2027-03-01",
+        p_end_date: "2027-03-31",
       }),
       db.rpc("process_campaign_wallet_payment", {
         p_advertiser_id: FX.advertiserA,
-        p_amount:        50.0,
-        p_region_id:     FX.region,
-        p_start_date:    "2027-04-01",
-        p_end_date:      "2027-04-30",
+        p_amount: 50.0,
+        p_region_id: FX.region,
+        p_start_date: "2027-04-01",
+        p_end_date: "2027-04-30",
       }),
     ]);
 
     // L'une des deux doit réussir, l'autre échouer (solde insuffisant)
     const successes = [res1.data, res2.data].filter((d) => d?.success === true);
-    const failures  = [res1.data, res2.data].filter((d) => d?.success === false);
+    const failures = [res1.data, res2.data].filter((d) => d?.success === false);
     assert.ok(
       successes.length <= 1,
-      "Au plus un paiement concurrent doit réussir sur solde insuffisant pour deux"
+      "Au plus un paiement concurrent doit réussir sur solde insuffisant pour deux",
     );
     assert.ok(
       successes.length + failures.length === 2,
-      "Les deux appels doivent retourner un résultat"
+      "Les deux appels doivent retourner un résultat",
     );
 
     // Le solde résultant doit être ≥ 0
@@ -195,7 +190,7 @@ describe("process_campaign_wallet_payment()", { skip }, () => {
       .single();
     assert.ok(
       Number(wallet!.balance) >= 0,
-      `Le solde ne doit pas être négatif, valeur : ${wallet!.balance}`
+      `Le solde ne doit pas être négatif, valeur : ${wallet!.balance}`,
     );
   });
 });
@@ -211,49 +206,49 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
 
     // --- Profils propriétaires ---
     const { error: epA } = await db.from("owner_profiles").insert({
-      id:                        FX.ownerProfA,
-      user_id:                   FX.ownerUserA,
-      full_name:                 "Owner Test A",
+      id: FX.ownerProfA,
+      user_id: FX.ownerUserA,
+      full_name: "Owner Test A",
       stripe_connect_account_id: "acct_test_ownerA",
-      stripe_payouts_enabled:    true,
-      stripe_charges_enabled:    false,
-      stripe_details_submitted:  true,
-      vigilance_statut:          "normal",
+      stripe_payouts_enabled: true,
+      stripe_charges_enabled: false,
+      stripe_details_submitted: true,
+      vigilance_statut: "normal",
       vigilance_gains_cumules_centimes: 0,
     });
     if (epA) throw new Error(`Setup ownerProfA: ${epA.message}`);
 
     const { error: epB } = await db.from("owner_profiles").insert({
-      id:                        FX.ownerProfB,
-      user_id:                   FX.ownerUserB,
-      full_name:                 "Owner Test B",
+      id: FX.ownerProfB,
+      user_id: FX.ownerUserB,
+      full_name: "Owner Test B",
       stripe_connect_account_id: "acct_test_ownerB",
-      stripe_payouts_enabled:    true,
-      stripe_charges_enabled:    false,
-      stripe_details_submitted:  true,
-      vigilance_statut:          "normal",
+      stripe_payouts_enabled: true,
+      stripe_charges_enabled: false,
+      stripe_details_submitted: true,
+      vigilance_statut: "normal",
       vigilance_gains_cumules_centimes: 0,
     });
     if (epB) throw new Error(`Setup ownerProfB: ${epB.message}`);
 
     // --- Véhicules ---
     const { error: evA } = await db.from("vehicles").insert({
-      id:          FX.vehicleA,
-      owner_id:    FX.ownerUserA, // = owner_profiles.user_id
-      type:        "voiture",
-      name:        "Vehicle Test A",
+      id: FX.vehicleA,
+      owner_id: FX.ownerUserA, // = owner_profiles.user_id
+      type: "voiture",
+      name: "Vehicle Test A",
       price_per_day: 10,
-      status:      "approved",
+      status: "approved",
     });
     if (evA) throw new Error(`Setup vehicleA: ${evA.message}`);
 
     const { error: evB } = await db.from("vehicles").insert({
-      id:          FX.vehicleB,
-      owner_id:    FX.ownerUserB,
-      type:        "voiture",
-      name:        "Vehicle Test B",
+      id: FX.vehicleB,
+      owner_id: FX.ownerUserB,
+      type: "voiture",
+      name: "Vehicle Test B",
       price_per_day: 10,
-      status:      "approved",
+      status: "approved",
     });
     if (evB) throw new Error(`Setup vehicleB: ${evB.message}`);
 
@@ -262,11 +257,11 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
       .from("campaigns")
       .insert({
         advertiser_id: FX.advertiserA,
-        region_id:     FX.region,
-        start_date:    "2026-01-01",
-        end_date:      "2026-01-31", // expirée
-        total_cost:    1000.0,
-        status:        "active",
+        region_id: FX.region,
+        start_date: "2026-01-01",
+        end_date: "2026-01-31", // expirée
+        total_cost: 1000.0,
+        status: "active",
       })
       .select("id")
       .single();
@@ -282,37 +277,37 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
     // On crée un 3ᵉ owner sans Stripe
     const ownerNoStripeUser = "ffffffff-0000-0001-0002-000000000003";
     const ownerNoStripeProf = "ffffffff-0000-0001-0005-000000000003";
-    const vehicleNoStripe   = "ffffffff-0000-0001-0003-000000000003";
+    const vehicleNoStripe = "ffffffff-0000-0001-0003-000000000003";
 
     await db.from("owner_profiles").insert({
-      id:                        ownerNoStripeProf,
-      user_id:                   ownerNoStripeUser,
-      full_name:                 "Owner No Stripe",
+      id: ownerNoStripeProf,
+      user_id: ownerNoStripeUser,
+      full_name: "Owner No Stripe",
       stripe_connect_account_id: null,
-      stripe_payouts_enabled:    false,
-      stripe_charges_enabled:    false,
-      stripe_details_submitted:  false,
-      vigilance_statut:          "normal",
+      stripe_payouts_enabled: false,
+      stripe_charges_enabled: false,
+      stripe_details_submitted: false,
+      vigilance_statut: "normal",
       vigilance_gains_cumules_centimes: 0,
     });
     await db.from("vehicles").insert({
-      id:          vehicleNoStripe,
-      owner_id:    ownerNoStripeUser,
-      type:        "voiture",
-      name:        "Vehicle No Stripe",
+      id: vehicleNoStripe,
+      owner_id: ownerNoStripeUser,
+      type: "voiture",
+      name: "Vehicle No Stripe",
       price_per_day: 10,
-      status:      "approved",
+      status: "approved",
     });
 
     const { data: c2, error: ec2 } = await db
       .from("campaigns")
       .insert({
         advertiser_id: FX.advertiserA,
-        region_id:     FX.region,
-        start_date:    "2026-02-01",
-        end_date:      "2026-02-28",
-        total_cost:    500.0,
-        status:        "active",
+        region_id: FX.region,
+        start_date: "2026-02-01",
+        end_date: "2026-02-28",
+        total_cost: 500.0,
+        status: "active",
       })
       .select("id")
       .single();
@@ -321,7 +316,7 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
 
     await db.from("campaign_allocations").insert({
       campaign_id: campaignIdNoStripe,
-      vehicle_id:  vehicleNoStripe,
+      vehicle_id: vehicleNoStripe,
     });
   });
 
@@ -342,7 +337,7 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
     // Les deux campagnes expirées sont traitées
     assert.ok(
       data.processed_campaigns_count >= 2,
-      `Au moins 2 campagnes traitées, reçu : ${data.processed_campaigns_count}`
+      `Au moins 2 campagnes traitées, reçu : ${data.processed_campaigns_count}`,
     );
 
     // Vérifier les montants pour campaignIdWith2Owners
@@ -359,12 +354,9 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
       assert.strictEqual(
         Number(t.amount_cents),
         35000,
-        `Montant incorrect pour ${t.user_id} : ${t.amount_cents} centimes (attendu 35000)`
+        `Montant incorrect pour ${t.user_id} : ${t.amount_cents} centimes (attendu 35000)`,
       );
-      assert.ok(
-        t.stripe_account_id?.startsWith("acct_"),
-        "stripe_account_id doit être renseigné"
-      );
+      assert.ok(t.stripe_account_id?.startsWith("acct_"), "stripe_account_id doit être renseigné");
     }
   });
 
@@ -379,7 +371,7 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
     assert.strictEqual(
       transfers?.length ?? 0,
       0,
-      "Aucun virement ne doit exister pour un propriétaire sans Stripe Connect"
+      "Aucun virement ne doit exister pour un propriétaire sans Stripe Connect",
     );
   });
 
@@ -398,7 +390,7 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
     assert.strictEqual(
       data.processed_campaigns_count,
       0,
-      "Aucune campagne ne doit être retraitée (statut déjà 'completed')"
+      "Aucune campagne ne doit être retraitée (statut déjà 'completed')",
     );
 
     const { data: after } = await db
@@ -408,7 +400,7 @@ describe("process_expired_campaigns_payouts()", { skip }, () => {
     assert.strictEqual(
       after?.length ?? 0,
       countBefore,
-      "Le nombre de virements ne doit pas avoir augmenté"
+      "Le nombre de virements ne doit pas avoir augmenté",
     );
   });
 });
@@ -425,9 +417,9 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     const { data: l1, error: e1 } = await db
       .from("admin_cron_logs")
       .insert({
-        job_name:    "expire-campaigns-nightly",
-        result:      { success: false, error: "simulated failure" },
-        status:      "failed",
+        job_name: "expire-campaigns-nightly",
+        result: { success: false, error: "simulated failure" },
+        status: "failed",
         retry_count: 1,
         max_retries: 3,
         executed_at: new Date(Date.now() - 60_000).toISOString(), // 1 min ago
@@ -441,9 +433,9 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     const { data: l2, error: e2 } = await db
       .from("admin_cron_logs")
       .insert({
-        job_name:    "expire-campaigns-nightly",
-        result:      { success: false, error: "max retries reached" },
-        status:      "failed",
+        job_name: "expire-campaigns-nightly",
+        result: { success: false, error: "max retries reached" },
+        status: "failed",
         retry_count: 3,
         max_retries: 3,
         executed_at: new Date(Date.now() - 120_000).toISOString(),
@@ -477,12 +469,12 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     assert.strictEqual(
       retryEntry!.retry_count,
       2,
-      `retry_count doit être 2 (1+1), reçu : ${retryEntry!.retry_count}`
+      `retry_count doit être 2 (1+1), reçu : ${retryEntry!.retry_count}`,
     );
     assert.strictEqual(
       retryEntry!.parent_log_id,
       failedLogId,
-      "parent_log_id doit pointer vers l'entrée originale"
+      "parent_log_id doit pointer vers l'entrée originale",
     );
   });
 
@@ -506,7 +498,7 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     assert.strictEqual(
       after?.length ?? 0,
       countBefore,
-      "Aucune nouvelle relance ne doit avoir été créée pour un job au plafond"
+      "Aucune nouvelle relance ne doit avoir été créée pour un job au plafond",
     );
   });
 
@@ -515,9 +507,9 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     const { data: unknownLog } = await db
       .from("admin_cron_logs")
       .insert({
-        job_name:    "unknown-job-integration-test",
-        result:      { success: false },
-        status:      "failed",
+        job_name: "unknown-job-integration-test",
+        result: { success: false },
+        status: "failed",
         retry_count: 0,
         max_retries: 3,
         executed_at: new Date(Date.now() - 30_000).toISOString(),
@@ -538,7 +530,7 @@ describe("retry_failed_cron_jobs()", { skip }, () => {
     // La fonction met les jobs inconnus à 'failed' (CONTINUE)
     assert.ok(
       logAfter!.status === "failed" || logAfter!.status === "retrying",
-      `Le job inconnu doit rester 'failed' ou 'retrying', reçu : ${logAfter!.status}`
+      `Le job inconnu doit rester 'failed' ou 'retrying', reçu : ${logAfter!.status}`,
     );
 
     // Cleanup

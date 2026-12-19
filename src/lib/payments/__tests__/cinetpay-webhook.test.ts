@@ -22,7 +22,10 @@ function webhookHarness(tx: Transaction, duplicate = false, known = true) {
   const dependencies: Record<string, unknown> = {
     "@tanstack/react-router": { createFileRoute: () => (options: unknown) => options },
     "@/lib/payments/cinetpay.server": {
-      verifyCinetPayTransaction: async () => { checks++; return tx; },
+      verifyCinetPayTransaction: async () => {
+        checks++;
+        return tx;
+      },
     },
     "@/lib/sentry.server": { captureServerException: (error: unknown) => errors.push(error) },
     "@/integrations/supabase/client.server": {
@@ -35,7 +38,10 @@ function webhookHarness(tx: Transaction, duplicate = false, known = true) {
       },
     },
   };
-  const source = readFileSync(new URL("../../../routes/api/public/cinetpay/webhook.ts", import.meta.url), "utf8");
+  const source = readFileSync(
+    new URL("../../../routes/api/public/cinetpay/webhook.ts", import.meta.url),
+    "utf8",
+  );
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -48,17 +54,24 @@ function webhookHarness(tx: Transaction, duplicate = false, known = true) {
     server: { handlers: { POST: (args: { request: Request }) => Promise<Response> } };
   };
   return {
-    run: () => route.server.handlers.POST({ request: new Request("https://move-spot.com/api/public/cinetpay/webhook", {
-      method: "POST",
-      body: JSON.stringify({ cpm_trans_id: "isolated-transaction", amount_eur_cents: 999999 }),
-      headers: { "Content-Type": "application/json" },
-    }) }),
-    credits, errors, checks: () => checks,
+    run: () =>
+      route.server.handlers.POST({
+        request: new Request("https://move-spot.com/api/public/cinetpay/webhook", {
+          method: "POST",
+          body: JSON.stringify({ cpm_trans_id: "isolated-transaction", amount_eur_cents: 999999 }),
+          headers: { "Content-Type": "application/json" },
+        }),
+      }),
+    credits,
+    errors,
+    checks: () => checks,
   };
 }
 
 const transaction = (amountEurCents: unknown): Transaction => ({
-  status: "ACCEPTED", amount: 5000, currency: "xof",
+  status: "ACCEPTED",
+  amount: 5000,
+  currency: "xof",
   customData: JSON.stringify({ user_id: "test-user", amount_eur_cents: amountEurCents }),
 });
 
@@ -92,7 +105,10 @@ describe("CinetPay verified wallet credit", () => {
 
   it("validates legacy XOF metadata against the verified charge", async () => {
     for (const amount of [5000, 20000]) {
-      const tx = { ...transaction(762), customData: JSON.stringify({ user_id: "test-user", amount_xof: amount }) };
+      const tx = {
+        ...transaction(762),
+        customData: JSON.stringify({ user_id: "test-user", amount_xof: amount }),
+      };
       const harness = webhookHarness(tx);
       assert.equal((await harness.run()).status, amount === 5000 ? 200 : 422);
       assert.equal(harness.credits.length, amount === 5000 ? 1 : 0);
@@ -129,7 +145,10 @@ describe("CinetPay verified wallet credit", () => {
   });
 
   it("refuses to credit an account other than the one that started the top-up", async () => {
-    const tx = { ...transaction(762), customData: JSON.stringify({ user_id: "someone-else", amount_eur_cents: 762 }) };
+    const tx = {
+      ...transaction(762),
+      customData: JSON.stringify({ user_id: "someone-else", amount_eur_cents: 762 }),
+    };
     const harness = webhookHarness(tx);
     assert.equal((await harness.run()).status, 422);
     assert.equal(harness.credits.length, 0);

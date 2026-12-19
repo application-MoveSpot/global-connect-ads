@@ -15,13 +15,15 @@ const BriefPoseurFeeInput = z.object({
 // Strip control characters and known prompt-injection patterns from user-supplied text
 // before including it in an AI prompt (BLA rule — CLAUDE.md §4).
 function sanitizeForPrompt(raw: string): string {
-  return raw
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\x00-\x1F\x7F]/g, " ")
-    .replace(/ignore\s+(previous|all)\s+instructions?/gi, "[contenu filtré]")
-    .replace(/as\s+an?\s+ai/gi, "[contenu filtré]")
-    .trim()
-    .slice(0, 1000);
+  return (
+    raw
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\x00-\x1F\x7F]/g, " ")
+      .replace(/ignore\s+(previous|all)\s+instructions?/gi, "[contenu filtré]")
+      .replace(/as\s+an?\s+ai/gi, "[contenu filtré]")
+      .trim()
+      .slice(0, 1000)
+  );
 }
 
 export type BriefPoseurFeeResult =
@@ -82,7 +84,10 @@ Réponds UNIQUEMENT en JSON strict, un entier en euros :
       if (!raw) return { ok: false, code: "AI_UNAVAILABLE", message: "L'IA n'a pas répondu." };
 
       try {
-        const stripped = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+        const stripped = raw
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/, "")
+          .trim();
         const jsonMatch = stripped.match(/\{[\s\S]*\}/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : stripped) as {
           suggestedFee?: number;

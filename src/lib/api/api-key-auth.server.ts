@@ -8,9 +8,7 @@ async function sha256hex(text: string): Promise<string> {
     .join("");
 }
 
-export async function authenticateApiKey(
-  request: Request,
-): Promise<{ userId: string } | Response> {
+export async function authenticateApiKey(request: Request): Promise<{ userId: string } | Response> {
   const auth = request.headers.get("Authorization");
   if (!auth?.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Missing Authorization header" }), {

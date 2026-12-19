@@ -83,13 +83,16 @@ export async function settleCampaignFromWallet(params: {
   const setupFeeCents = Number((campaign as { setup_fee_cents?: number }).setup_fee_cents ?? 0);
   const setupFeeCharged = Boolean((campaign as { setup_fee_charged?: boolean }).setup_fee_charged);
   if (setupFeeCents > 0 && !setupFeeCharged) {
-    await supabaseAdmin.rpc("apply_wallet_transaction" as never, {
-      p_user_id: (campaign as { user_id?: string }).user_id,
-      p_kind: "campaign_debit",
-      p_amount_cents: -setupFeeCents,
-      p_description: `Forfait mise en service — ${campaign.spot_name}`,
-      p_campaign_request_id: campaign.id,
-    } as never);
+    await supabaseAdmin.rpc(
+      "apply_wallet_transaction" as never,
+      {
+        p_user_id: (campaign as { user_id?: string }).user_id,
+        p_kind: "campaign_debit",
+        p_amount_cents: -setupFeeCents,
+        p_description: `Forfait mise en service — ${campaign.spot_name}`,
+        p_campaign_request_id: campaign.id,
+      } as never,
+    );
     await supabaseAdmin
       .from("campaign_requests")
       .update({ setup_fee_charged: true } as never)

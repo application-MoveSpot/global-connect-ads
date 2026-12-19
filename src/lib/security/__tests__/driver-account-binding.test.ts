@@ -23,15 +23,33 @@ function findPgBin(): string {
 const pgBinEnv = { ...process.env, PATH: `${findPgBin()}:${process.env.PATH ?? ""}` };
 
 function command(binary: string, args: string[], input?: string) {
-  const result = spawnSync(root ? "runuser" : binary,
+  const result = spawnSync(
+    root ? "runuser" : binary,
     root ? ["-u", "nobody", "--", binary, ...args] : args,
-    { encoding: "utf8", env: pgBinEnv, ...(input === undefined ? {} : { input }) });
+    { encoding: "utf8", env: pgBinEnv, ...(input === undefined ? {} : { input }) },
+  );
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
 function sql(input: string) {
-  return command("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-h", dir,
-    "-p", port, "-U", "postgres", "-d", "postgres", "-At"], input).trim();
+  return command(
+    "psql",
+    [
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-h",
+      dir,
+      "-p",
+      port,
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-At",
+    ],
+    input,
+  ).trim();
 }
 const actor = "SET LOCAL ROLE authenticated;";
 const self = "00000000-0000-0000-0000-000000000001";
@@ -45,8 +63,16 @@ function denied(statement: string) {
 
 before(() => {
   command("initdb", ["-D", join(dir, "data"), "-U", "postgres", "-A", "trust", "--no-locale"]);
-  command("pg_ctl", ["-D", join(dir, "data"), "-l", join(dir, "server.log"),
-    "-o", `-k ${dir} -p ${port} -c listen_addresses=''`, "-w", "start"]);
+  command("pg_ctl", [
+    "-D",
+    join(dir, "data"),
+    "-l",
+    join(dir, "server.log"),
+    "-o",
+    `-k ${dir} -p ${port} -c listen_addresses=''`,
+    "-w",
+    "start",
+  ]);
   started = true;
   sql(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE SCHEMA auth;
@@ -57,7 +83,15 @@ before(() => {
     GRANT ALL ON public.drivers TO service_role;
     GRANT USAGE ON SCHEMA auth TO authenticated,service_role;
     INSERT INTO public.drivers VALUES (1,NULL,'Unbound'), (2,'${other}','Bound');`);
-  sql(readFileSync(new URL("../../../../drizzle/migrations/0041_protect_driver_account_binding.sql", import.meta.url), "utf8"));
+  sql(
+    readFileSync(
+      new URL(
+        "../../../../drizzle/migrations/0041_protect_driver_account_binding.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 });
 after(() => {
   if (started) command("pg_ctl", ["-D", join(dir, "data"), "-m", "immediate", "-w", "stop"]);
@@ -65,8 +99,11 @@ after(() => {
 });
 
 test("owners may create unbound driver records", () => {
-  assert.equal(sql(`BEGIN; ${actor} INSERT INTO drivers VALUES (3,NULL,'Driver');
-    SELECT user_id IS NULL FROM drivers WHERE id=3; ROLLBACK;`).includes("t"), true);
+  assert.equal(
+    sql(`BEGIN; ${actor} INSERT INTO drivers VALUES (3,NULL,'Driver');
+    SELECT user_id IS NULL FROM drivers WHERE id=3; ROLLBACK;`).includes("t"),
+    true,
+  );
 });
 test("owners cannot insert driver records linked to themselves or another account", () => {
   for (const id of [self, other]) denied(`INSERT INTO drivers VALUES (3,'${id}','Driver')`);
@@ -77,16 +114,25 @@ test("owners cannot bind, replace or clear a driver account", () => {
     `UPDATE drivers SET user_id='${other}' WHERE id=1`,
     `UPDATE drivers SET user_id='${self}' WHERE id=2`,
     "UPDATE drivers SET user_id=NULL WHERE id=2",
-  ]) denied(statement);
+  ])
+    denied(statement);
 });
 test("ordinary edits preserve existing driver bindings", () => {
-  assert.equal(sql(`BEGIN; ${actor} UPDATE drivers SET full_name='Edited' WHERE id=2;
-    SELECT full_name || ':' || user_id FROM drivers WHERE id=2; ROLLBACK;`).includes(`Edited:${other}`), true);
+  assert.equal(
+    sql(`BEGIN; ${actor} UPDATE drivers SET full_name='Edited' WHERE id=2;
+    SELECT full_name || ':' || user_id FROM drivers WHERE id=2; ROLLBACK;`).includes(
+      `Edited:${other}`,
+    ),
+    true,
+  );
 });
 test("trusted server can bind and unlink a driver", () => {
-  assert.equal(sql(`BEGIN; SET LOCAL ROLE service_role;
+  assert.equal(
+    sql(`BEGIN; SET LOCAL ROLE service_role;
     UPDATE drivers SET user_id='${self}' WHERE id=1;
     SELECT user_id FROM drivers WHERE id=1;
     UPDATE drivers SET user_id=NULL WHERE id=1;
-    SELECT user_id IS NULL FROM drivers WHERE id=1; ROLLBACK;`).includes(self), true);
+    SELECT user_id IS NULL FROM drivers WHERE id=1; ROLLBACK;`).includes(self),
+    true,
+  );
 });
