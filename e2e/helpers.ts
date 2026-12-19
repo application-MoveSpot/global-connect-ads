@@ -23,7 +23,9 @@ export function injectSession(
       try {
         localStorage.setItem(key, JSON.stringify(session));
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     },
     { key: SUPABASE_KEY, email: emails[role] },
   );
@@ -33,7 +35,9 @@ export function isAuthRedirect(url: string) {
   try {
     const { pathname } = new URL(url);
     if (pathname === "/" || pathname === "") return true;
-  } catch {}
+  } catch {
+    // erreur ignorée volontairement
+  }
   return url.includes("login") || url.includes("auth") || url.includes("inscription");
 }
 

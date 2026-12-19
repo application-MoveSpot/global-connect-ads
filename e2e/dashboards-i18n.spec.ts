@@ -82,7 +82,9 @@ function isAuthRedirect(url: string) {
   try {
     const { pathname } = new URL(url);
     if (pathname === "/" || pathname === "") return true;
-  } catch {}
+  } catch {
+    // erreur ignorée volontairement
+  }
   return (
     url.includes("login") ||
     url.includes("auth") ||

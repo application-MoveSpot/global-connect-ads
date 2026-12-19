@@ -388,7 +388,7 @@ export const adminListIncidentReports = createServerFn({ method: "GET" })
         ((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string),
       ),
     ];
-    let emailMap: Record<string, string> = {};
+    const emailMap: Record<string, string> = {};
     try {
       const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
       for (const u of authUsers?.users ?? []) {
@@ -404,7 +404,7 @@ export const adminListIncidentReports = createServerFn({ method: "GET" })
         ((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).vehicle_id as string),
       ),
     ];
-    let providerMap: Record<string, { name: string | null; userId: string | null }> = {};
+    const providerMap: Record<string, { name: string | null; userId: string | null }> = {};
     try {
       if (vehicleIds.length > 0) {
         const { data: quotes } = await supabaseAdmin
@@ -607,7 +607,7 @@ export const listInstallerPendingIncidents = createServerFn({ method: "GET" })
         ((data ?? []) as unknown[]).map((r) => (r as Record<string, unknown>).user_id as string),
       ),
     ];
-    let emailMap: Record<string, string> = {};
+    const emailMap: Record<string, string> = {};
     try {
       const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
       for (const u of authUsers?.users ?? []) {

@@ -158,7 +158,9 @@ Deno.serve(async (req) => {
     let hsBodyText = "";
     try {
       hsBodyText = await (hsRes?.text() ?? "");
-    } catch {}
+    } catch {
+      // erreur ignorée volontairement
+    }
 
     let newContactId = hubspotContactId;
 

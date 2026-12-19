@@ -14,7 +14,9 @@ async function dismissCookieBanner(page: Page) {
   await page.addInitScript(() => {
     try {
       localStorage.setItem("ms_cookie_consent", "accepted");
-    } catch {}
+    } catch {
+      // erreur ignorée volontairement
+    }
   });
 }
 

@@ -29,7 +29,9 @@ function getInitialLanguage(): SupportedLang {
   try {
     const stored = localStorage.getItem("movespot_lang");
     if (stored === "fr" || stored === "en" || stored === "ar") return stored;
-  } catch {}
+  } catch {
+    // erreur ignorée volontairement
+  }
 
   // 2. Browser/OS language — e.g. "fr-FR", "en-US", "ar-SA"
   const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -69,7 +71,9 @@ if (typeof window !== "undefined") {
     if (stored && SUPPORTED_LANGS.includes(stored as SupportedLang) && stored !== "fr") {
       void ensureLang(stored as SupportedLang).then(() => i18n.changeLanguage(stored));
     }
-  } catch {}
+  } catch {
+    // erreur ignorée volontairement
+  }
 
   i18n.on("languageChanged", (lng) => {
     document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
