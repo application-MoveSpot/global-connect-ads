@@ -114,6 +114,24 @@ const prompt = `${SYSTEM_INSTRUCTION}\n\n---\nContenu soumis:\n${sanitized}`;
 | Pas de secrets dans les tests | Pattern split obligatoire |
 | `npx tsc --noEmit` avant tout push | 0 erreurs obligatoire |
 
+### 8. Principes de l'application
+
+| Principe | Violation → BLOQUER | Conduite à tenir |
+|---|---|---|
+| **MoveSpot ne recrute pas** | Offre ou fiche de poste, annonce « Nous recrutons », page « Carrières », grille d'entretien, contrat de travail, paie salariale, tout contenu ou code qui présente MoveSpot comme employeur | Refuser en une phrase. Un changement de politique est une décision du fondateur à instruire avec `/juridique` et `/avocat` |
+| Réseau d'indépendants, pas de salariés | Vocabulaire d'employeur pour les propriétaires, chauffeurs, poseurs (embauche, emploi, salaire, poste, recrutement) | Écrire « inscription », « rejoindre le réseau », « partenaire » : le vocabulaire d'employeur nourrit un dossier de requalification (`/rh`). ⚠️ Réserve, pas blocage, si l'emploi du mot est ambigu |
+| Forme juridique | Toute mention de SAS, de société ou de salariés | Mention officielle uniquement : `MoveSpot EI · SIREN 804 671 444 · Baie-Mahault` |
+
+Vérification rapide sur un diff ou un contenu (résultat attendu : aucune ligne dans les contenus
+destinés au public ; à examiner à la main pour le reste) :
+
+```bash
+grep -rniE "nous recrutons|offre d'emploi|fiche de poste|carri[eè]res|rejoignez l'équipe|CDI|CDD|alternance" src/ public/ --include=*.tsx --include=*.ts --include=*.json --include=*.md --include=*.txt --include=*.xml
+```
+
+Une occurrence n'est pas forcément une violation (par exemple « CDI » dans un texte juridique
+d'explication) : l'examiner avant de bloquer.
+
 ---
 
 ## Checklist de déploiement complète
@@ -132,6 +150,7 @@ Invoquer avant chaque `mcp__Lovable__deploy_project` :
 [ ] 70% propriétaire : setup-fee.ts non modifié sans review
 [ ] Marketing : 0 mention de fête religieuse dans les contenus
 [ ] BLA : 0 concaténation directe userContent dans prompts système
+[ ] Principes : 0 offre d'emploi, 0 "Nous recrutons", 0 mention de salariés ou de SAS
 ```
 
 ---
@@ -165,6 +184,7 @@ Action analysée : [description]
 ✅ Conventions finance   — OK / ⚠️ VÉRIFIER
 ✅ Marketing conformité  — OK / ⛔ VIOLATION
 ✅ BLA / Agentique       — OK / ⛔ BLOQUER
+✅ Principes produit     — OK / ⛔ VIOLATION
 ✅ TypeScript            — OK / ⚠️ À VÉRIFIER
 
 VERDICT : ✅ AUTORISER | ⚠️ AUTORISER AVEC RESERVE | ⛔ BLOQUER
