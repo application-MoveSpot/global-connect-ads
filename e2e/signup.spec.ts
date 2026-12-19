@@ -19,7 +19,9 @@ test.describe("Inscription annonceur — /annonceur/inscription", () => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     });
     await page.goto("/annonceur/inscription", { waitUntil: "domcontentloaded" });
   });
@@ -96,7 +98,9 @@ test.describe("Inscription propriétaire — /proprietaire/inscription", () => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     });
     await page.goto("/proprietaire/inscription", { waitUntil: "domcontentloaded" });
   });
@@ -149,7 +153,9 @@ test.describe("Inscription partenaire — /partenaire/inscription", () => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     });
     await page.goto("/partenaire/inscription", { waitUntil: "domcontentloaded" });
   });
@@ -184,7 +190,9 @@ test.describe("Inscription prestataire — /prestataire/inscription", () => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     });
     await page.goto("/prestataire/inscription", { waitUntil: "domcontentloaded" });
   });

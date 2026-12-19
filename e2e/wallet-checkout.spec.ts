@@ -27,7 +27,9 @@ async function injectTestSession(page: Page) {
     try {
       localStorage.setItem(key, JSON.stringify(fakeSession));
       localStorage.setItem("ms_cookie_consent", "accepted");
-    } catch {}
+    } catch {
+      // erreur ignorée volontairement
+    }
   });
 }
 

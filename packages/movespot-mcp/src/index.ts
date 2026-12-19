@@ -9,7 +9,10 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 const API_KEY = process.env["MOVESPOT_API_KEY"];
-const BASE_URL = (process.env["MOVESPOT_API_URL"] ?? "https://move-spot.com/api/v1").replace(/\/$/, "");
+const BASE_URL = (process.env["MOVESPOT_API_URL"] ?? "https://move-spot.com/api/v1").replace(
+  /\/$/,
+  "",
+);
 
 if (!API_KEY) {
   process.stderr.write("Error: MOVESPOT_API_KEY environment variable is required.\n");
@@ -36,10 +39,7 @@ async function call(method: string, path: string, body?: unknown): Promise<unkno
   return json;
 }
 
-const server = new Server(
-  { name: "movespot", version: "1.0.0" },
-  { capabilities: { tools: {} } },
-);
+const server = new Server({ name: "movespot", version: "1.0.0" }, { capabilities: { tools: {} } });
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
@@ -50,7 +50,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: "list_briefs",
-      description: "List advertising briefs created by the advertiser. Optionally filter by status.",
+      description:
+        "List advertising briefs created by the advertiser. Optionally filter by status.",
       inputSchema: {
         type: "object",
         properties: {

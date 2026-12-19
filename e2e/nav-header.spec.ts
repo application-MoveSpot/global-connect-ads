@@ -24,7 +24,9 @@ test.describe("Navbar — pages publiques", () => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("ms_cookie_consent", "accepted");
-      } catch {}
+      } catch {
+        // erreur ignorée volontairement
+      }
     });
   });
 

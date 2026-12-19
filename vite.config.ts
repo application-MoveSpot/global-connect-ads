@@ -75,10 +75,7 @@ export default defineConfig({
     ],
     build: {
       rollupOptions: {
-        external: [
-          "onnxruntime-web/webgpu",
-          "onnxruntime-web",
-        ],
+        external: ["onnxruntime-web/webgpu", "onnxruntime-web"],
       },
     },
     resolve: {

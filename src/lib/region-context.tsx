@@ -20,14 +20,18 @@ export function RegionProvider({ children }: { children: ReactNode }) {
       if (stored && ["europe", "afrique", "asie", "amerique", "moyen_orient"].includes(stored)) {
         setRegionState(stored);
       }
-    } catch {}
+    } catch {
+      // erreur ignorée volontairement
+    }
   }, []);
 
   function setRegion(r: Region) {
     setRegionState(r);
     try {
       localStorage.setItem("movespot_region", r);
-    } catch {}
+    } catch {
+      // erreur ignorée volontairement
+    }
   }
 
   return <RegionContext.Provider value={{ region, setRegion }}>{children}</RegionContext.Provider>;
