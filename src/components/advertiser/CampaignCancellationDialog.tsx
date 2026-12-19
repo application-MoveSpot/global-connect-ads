@@ -107,8 +107,11 @@ export function CampaignCancellationDialog({ campaign, open, onClose, onDone }: 
 
           {/* Reason */}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium">Motif de résiliation</label>
+            <label htmlFor="cancellation-reason" className="text-sm font-medium">
+              Motif de résiliation
+            </label>
             <Textarea
+              id="cancellation-reason"
               placeholder="Expliquez brièvement la raison de la résiliation…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}

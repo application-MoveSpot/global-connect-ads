@@ -113,8 +113,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>ID campagne *</label>
+          <label htmlFor="admin-missions-1" className={labelCls}>
+            ID campagne *
+          </label>
           <input
+            id="admin-missions-1"
             required
             className={inputCls}
             value={form.campaign_request_id}
@@ -123,8 +126,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Type de mission *</label>
+          <label htmlFor="admin-missions-2" className={labelCls}>
+            Type de mission *
+          </label>
           <select
+            id="admin-missions-2"
             className={inputCls}
             value={form.mission_type}
             onChange={(e) => set("mission_type", e.target.value as "pose" | "depose")}
@@ -134,8 +140,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           </select>
         </div>
         <div>
-          <label className={labelCls}>Latitude *</label>
+          <label htmlFor="admin-missions-3" className={labelCls}>
+            Latitude *
+          </label>
           <input
+            id="admin-missions-3"
             required
             type="number"
             step="any"
@@ -146,8 +155,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Longitude *</label>
+          <label htmlFor="admin-missions-4" className={labelCls}>
+            Longitude *
+          </label>
           <input
+            id="admin-missions-4"
             required
             type="number"
             step="any"
@@ -158,8 +170,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Adresse</label>
+          <label htmlFor="admin-missions-5" className={labelCls}>
+            Adresse
+          </label>
           <input
+            id="admin-missions-5"
             className={inputCls}
             value={form.location_address}
             onChange={(e) => set("location_address", e.target.value)}
@@ -167,8 +182,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Ville</label>
+          <label htmlFor="admin-missions-6" className={labelCls}>
+            Ville
+          </label>
           <input
+            id="admin-missions-6"
             className={inputCls}
             value={form.location_city}
             onChange={(e) => set("location_city", e.target.value)}
@@ -176,8 +194,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Date prévue *</label>
+          <label htmlFor="admin-missions-7" className={labelCls}>
+            Date prévue *
+          </label>
           <input
+            id="admin-missions-7"
             required
             type="date"
             className={inputCls}
@@ -186,8 +207,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Créneau</label>
+          <label htmlFor="admin-missions-8" className={labelCls}>
+            Créneau
+          </label>
           <select
+            id="admin-missions-8"
             className={inputCls}
             value={form.scheduled_time_slot}
             onChange={(e) =>
@@ -201,8 +225,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           </select>
         </div>
         <div>
-          <label className={labelCls}>Honoraires (€) *</label>
+          <label htmlFor="admin-missions-9" className={labelCls}>
+            Honoraires (€) *
+          </label>
           <input
+            id="admin-missions-9"
             required
             type="number"
             step="0.01"
@@ -214,8 +241,11 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Rayon de recherche (km)</label>
+          <label htmlFor="admin-missions-10" className={labelCls}>
+            Rayon de recherche (km)
+          </label>
           <input
+            id="admin-missions-10"
             type="number"
             min="1"
             max="200"

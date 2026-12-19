@@ -160,10 +160,11 @@ function CreateurInscription() {
             </legend>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
+              <label htmlFor="createur-inscription-1" className="block text-sm font-medium mb-1">
                 Nom complet <span className="text-destructive">*</span>
               </label>
               <input
+                id="createur-inscription-1"
                 {...register("full_name")}
                 placeholder="Jean Dupont"
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -174,10 +175,11 @@ function CreateurInscription() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
+              <label htmlFor="createur-inscription-2" className="block text-sm font-medium mb-1">
                 Email professionnel <span className="text-destructive">*</span>
               </label>
               <input
+                id="createur-inscription-2"
                 {...register("email")}
                 type="email"
                 placeholder="jean@exemple.com"
@@ -190,16 +192,22 @@ function CreateurInscription() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1">Téléphone</label>
+                <label htmlFor="createur-inscription-3" className="block text-sm font-medium mb-1">
+                  Téléphone
+                </label>
                 <input
+                  id="createur-inscription-3"
                   {...register("phone")}
                   placeholder="+596 696 00 00 00"
                   className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Entreprise / structure</label>
+                <label htmlFor="createur-inscription-4" className="block text-sm font-medium mb-1">
+                  Entreprise / structure
+                </label>
                 <input
+                  id="createur-inscription-4"
                   {...register("company")}
                   placeholder="Studio Créa"
                   className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -208,10 +216,11 @@ function CreateurInscription() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
+              <label htmlFor="createur-inscription-5" className="block text-sm font-medium mb-1">
                 SIRET <span className="text-muted-foreground font-normal">(optionnel)</span>
               </label>
               <input
+                id="createur-inscription-5"
                 {...register("siret")}
                 placeholder="12345678901234"
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -248,10 +257,11 @@ function CreateurInscription() {
             </legend>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
+              <label htmlFor="createur-inscription-6" className="block text-sm font-medium mb-1">
                 Description de votre activité <span className="text-destructive">*</span>
               </label>
               <textarea
+                id="createur-inscription-6"
                 {...register("description")}
                 rows={3}
                 placeholder="Vidéaste spécialisé en publicité locale, 5 ans d'expérience en Guadeloupe..."
@@ -276,8 +286,11 @@ function CreateurInscription() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Showreel / démo vidéo</label>
+              <label htmlFor="createur-inscription-7" className="block text-sm font-medium mb-1">
+                Showreel / démo vidéo
+              </label>
               <input
+                id="createur-inscription-7"
                 {...register("showreel_url")}
                 placeholder="https://youtube.com/watch?v=..."
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -288,8 +301,11 @@ function CreateurInscription() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Site web</label>
+              <label htmlFor="createur-inscription-8" className="block text-sm font-medium mb-1">
+                Site web
+              </label>
               <input
+                id="createur-inscription-8"
                 {...register("website")}
                 placeholder="https://mon-studio.com"
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"

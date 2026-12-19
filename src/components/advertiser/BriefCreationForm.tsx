@@ -79,8 +79,14 @@ export function BriefCreationForm() {
         <h2 className="text-xl font-bold text-gray-900">Configurer mon Brief de Campagne</h2>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Zone Géographique</label>
+          <label
+            htmlFor="briefcreationform-1"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Zone Géographique
+          </label>
           <select
+            id="briefcreationform-1"
             onChange={(e) => setSelectedRegionId(e.target.value || null)}
             className="w-full p-2.5 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500"
           >
@@ -92,8 +98,14 @@ export function BriefCreationForm() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date de Début</label>
+            <label
+              htmlFor="briefcreationform-2"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Date de Début
+            </label>
             <input
+              id="briefcreationform-2"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
@@ -101,8 +113,14 @@ export function BriefCreationForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date de Fin</label>
+            <label
+              htmlFor="briefcreationform-3"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Date de Fin
+            </label>
             <input
+              id="briefcreationform-3"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
