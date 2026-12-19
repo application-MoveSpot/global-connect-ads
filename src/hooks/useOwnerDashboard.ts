@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchVehiclesPrivate } from "@/lib/fleet/vehicle-private";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { respondToCampaignRequest } from "@/lib/campaigns/campaign-notifications.server";
 import { pushNotification } from "@/hooks/useNotifications";
@@ -88,7 +89,7 @@ export function useOwnerDashboard() {
     setProfile({ ...prof, stripe_requirements_due: null });
     const { data: v, error: vErr } = await supabase
         .from("vehicles")
-        .select("id, name, type, format_publicitaire, price_per_day, status, admin_notes, photos, created_at, condition, km_per_day, surface_m2, zones, description")
+        .select("id, name, type, format_publicitaire, price_per_day, status, photos, created_at, condition, km_per_day, surface_m2, zones, description")
         .eq("owner_id", prof.id)
         .order("created_at", { ascending: false });
     if (vErr) throw new Error(vErr.message);
@@ -105,7 +106,13 @@ export function useOwnerDashboard() {
       if (rErr) throw new Error(rErr.message);
       r = (reqs as OwnerRequest[]) ?? [];
     }
-    setVehicles((v as OwnerVehicle[]) ?? []);
+    const priv = await fetchVehiclesPrivate(supabase, vehicleIds);
+    setVehicles(
+      ((v ?? []) as unknown as OwnerVehicle[]).map((veh) => ({
+        ...veh,
+        admin_notes: priv.get(veh.id)?.admin_notes ?? null,
+      })),
+    );
     setRequests(r);
     setLoading(false);
   }, [navigate]);

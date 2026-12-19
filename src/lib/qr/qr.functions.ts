@@ -19,7 +19,7 @@ export const generateVehicleQrToken = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: vehicle, error } = await supabase
       .from("vehicles")
-      .select("id, owner_id, name, license_plate, type, format_publicitaire")
+      .select("id, owner_id, name, type, format_publicitaire")
       .eq("id", data.vehicleId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -42,6 +42,10 @@ export const generateVehicleQrToken = createServerFn({ method: "POST" })
       if (!driver) throw new Error("Ce chauffeur n'appartient pas à votre flotte.");
     }
 
+    const { fetchVehiclesPrivate } = await import("@/lib/fleet/vehicle-private");
+    const privateFields = await fetchVehiclesPrivate(supabase, [vehicle.id]);
+    const licensePlate = privateFields.get(vehicle.id)?.license_plate ?? null;
+
     const { signQrToken } = await import("@/lib/qr/qr-sign.server");
     const iat = Math.floor(Date.now() / 1000);
     const exp = data.expiresInDays ? iat + data.expiresInDays * 86400 : undefined;
@@ -57,7 +61,7 @@ export const generateVehicleQrToken = createServerFn({ method: "POST" })
       token,
       vehicleId: vehicle.id,
       vehicleName: vehicle.name,
-      licensePlate: (vehicle as any).license_plate as string | null,
+      licensePlate,
       vehicleType: (vehicle as any).type as string,
       vehicleFormat: (vehicle as any).format_publicitaire as string | null,
       ownerUserId: userId,
