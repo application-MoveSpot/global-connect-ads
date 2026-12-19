@@ -74,6 +74,19 @@ export function EmailFooter({ unsubscribeUrl }: { unsubscribeUrl?: string }) {
   );
 }
 
+// ─── Mention légale courte (gabarits sans EmailFooter) ──────────────────────
+
+export function EmailLegalLine() {
+  return (
+    <Text style={{ fontSize: "11px", lineHeight: "1.5", color: "#9ca3af", marginTop: "8px" }}>
+      MoveSpot EI · SIREN 804 671 444 · Baie-Mahault ·{" "}
+      <Link href={`${BASE_URL}/mentions-legales`} style={{ color: "#9ca3af" }}>
+        Mentions légales
+      </Link>
+    </Text>
+  );
+}
+
 // ─── Info card ───────────────────────────────────────────────────────────────
 
 export function InfoCard({ children }: { children: React.ReactNode }) {

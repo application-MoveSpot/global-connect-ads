@@ -11,6 +11,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { EmailLegalLine } from "./_base";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -51,6 +52,7 @@ const Email = ({ fullName, spaceUrl }: Props) => (
           MoveSpot — publicité mobile sur véhicules. Si vous avez déjà finalisé l'onboarding Stripe,
           ignorez cet email.
         </Text>
+        <EmailLegalLine />
       </Container>
     </Body>
   </Html>

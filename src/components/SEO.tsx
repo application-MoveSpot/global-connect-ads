@@ -198,7 +198,7 @@ export const FAQ_POSEURS_JSON_LD = {
       name: "Est-ce que MoveSpot est légal en Guadeloupe ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui. MoveSpot est une société française (SIREN 804 671 444) établie à Baie-Mahault, Guadeloupe. L'activité de publicité sur véhicules est légale en France sous réserve de respecter le code de la route (pas de publicité obstruant la visibilité du conducteur).",
+        text: "Oui. MoveSpot est une entreprise individuelle française (SIREN 804 671 444) établie à Baie-Mahault, Guadeloupe. L'activité de publicité sur véhicules est légale en France sous réserve de respecter le code de la route (pas de publicité obstruant la visibilité du conducteur).",
       },
     },
   ],
