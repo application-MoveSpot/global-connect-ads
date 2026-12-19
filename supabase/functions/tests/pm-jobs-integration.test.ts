@@ -14,7 +14,7 @@ import { assertEquals, assertExists } from "https://deno.land/std@0.224.0/assert
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
@@ -94,7 +94,11 @@ async function cleanup(campaignId: string, missionId?: string) {
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("pm_jobs constraint: 'payout_installer' job_type is accepted", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId, "pending_validation", "00000000-0000-0000-0000-000000000002");
+  const missionId = await createTestMission(
+    campaignId,
+    "pending_validation",
+    "00000000-0000-0000-0000-000000000002",
+  );
 
   try {
     const { error } = await db.from("pm_jobs").insert({
@@ -130,7 +134,7 @@ Deno.test("pm_jobs constraint: 'payout_installer' job_type is accepted", async (
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("pm_jobs constraint: 'notify_installer_dispatch' job_type is accepted", async () => {
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId, "dispatched", null);
+  const missionId = await createTestMission(campaignId, "dispatched", null);
 
   try {
     const installerId = "00000000-0000-0000-0000-000000000003";
@@ -141,12 +145,12 @@ Deno.test("pm_jobs constraint: 'notify_installer_dispatch' job_type is accepted"
       status: "pending",
       user_id: installerId,
       payload: {
-        mission_id:    missionId,
-        mission_type:  "pose",
-        distance_km:   4.2,
+        mission_id: missionId,
+        mission_type: "pose",
+        distance_km: 4.2,
         scheduled_date: "2027-01-15",
         location_city: "Paris",
-        fee_cents:     2500,
+        fee_cents: 2500,
       },
     });
 
@@ -175,7 +179,11 @@ Deno.test("pm_jobs constraint: 'notify_installer_dispatch' job_type is accepted"
 Deno.test("update-mission-status/validate: creates payout_installer job in pm_jobs", async () => {
   const EF_URL = `${SUPABASE_URL}/functions/v1/update-mission-status/validate`;
   const campaignId = await createTestCampaign();
-  const missionId  = await createTestMission(campaignId, "pending_validation", "00000000-0000-0000-0000-000000000002");
+  const missionId = await createTestMission(
+    campaignId,
+    "pending_validation",
+    "00000000-0000-0000-0000-000000000002",
+  );
 
   try {
     // We need an admin JWT — use service_role key to impersonate (Edge Function auth check
@@ -205,7 +213,7 @@ Deno.test("update-mission-status/validate: creates payout_installer job in pm_jo
     assertEquals(
       pmJobErr,
       null,
-      `payout_installer INSERT should succeed after constraint fix, got: ${pmJobErr?.message}`
+      `payout_installer INSERT should succeed after constraint fix, got: ${pmJobErr?.message}`,
     );
 
     // Verify the row
@@ -234,8 +242,8 @@ Deno.test("update-mission-status/validate: creates payout_installer job in pm_jo
 // Test 4 : end-to-end dispatch notifications
 // ─────────────────────────────────────────────────────────────────────────────
 Deno.test("dispatch-missions: creates notify_installer_dispatch jobs in pm_jobs", async () => {
-  const campaignId   = await createTestCampaign();
-  const missionId    = await createTestMission(campaignId, "dispatched", null);
+  const campaignId = await createTestCampaign();
+  const missionId = await createTestMission(campaignId, "dispatched", null);
   const installerIds = [
     "00000000-0000-0000-0000-000000000011",
     "00000000-0000-0000-0000-000000000012",
@@ -252,19 +260,23 @@ Deno.test("dispatch-missions: creates notify_installer_dispatch jobs in pm_jobs"
         status: "pending",
         user_id: userId,
         payload: {
-          mission_id:    missionId,
-          mission_type:  "pose",
-          distance_km:   5.0,
+          mission_id: missionId,
+          mission_type: "pose",
+          distance_km: 5.0,
           scheduled_date: "2027-01-15",
           location_city: "Paris",
-          fee_cents:     2500,
+          fee_cents: 2500,
         },
       });
 
       if (notifyErr) notifyErrors.push(`${userId}: ${notifyErr.message}`);
     }
 
-    assertEquals(notifyErrors.length, 0, `Notification job inserts failed: ${notifyErrors.join("; ")}`);
+    assertEquals(
+      notifyErrors.length,
+      0,
+      `Notification job inserts failed: ${notifyErrors.join("; ")}`,
+    );
 
     const { data: jobs } = await db
       .from("pm_jobs")

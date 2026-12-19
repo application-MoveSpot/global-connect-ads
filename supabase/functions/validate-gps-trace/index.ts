@@ -6,9 +6,9 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL       = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET    = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -37,10 +37,7 @@ const SCORE_INCREMENTS: Record<string, number> = {
 
 // Haversine — distance en mètres entre deux coordonnées GPS.
 // Plus précis que la formule euclidienne sur de petites distances.
-function haversineMeters(
-  lat1: number, lng1: number,
-  lat2: number, lng2: number,
-): number {
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6_371_000; // rayon Terre en mètres
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
@@ -53,8 +50,12 @@ function haversineMeters(
 
 // Vitesse en km/h entre deux points avec timestamps ISO
 function speedKmh(
-  lat1: number, lng1: number, t1: string,
-  lat2: number, lng2: number, t2: string,
+  lat1: number,
+  lng1: number,
+  t1: string,
+  lat2: number,
+  lng2: number,
+  t2: string,
 ): { speed: number; distanceM: number; elapsedS: number } {
   const distanceM = haversineMeters(lat1, lng1, lat2, lng2);
   const elapsedS = (new Date(t2).getTime() - new Date(t1).getTime()) / 1000;
@@ -64,15 +65,10 @@ function speedKmh(
 }
 
 // Détecte si tous les points d'un cluster sont dans un rayon donné
-function isStaticCluster(
-  points: GpsPoint[],
-  radiusM: number,
-): boolean {
+function isStaticCluster(points: GpsPoint[], radiusM: number): boolean {
   if (points.length < STATIC_SPOOFING_MIN_POINTS) return false;
   const ref = points[0];
-  return points.every(
-    (p) => haversineMeters(ref.lat, ref.lng, p.lat, p.lng) <= radiusM,
-  );
+  return points.every((p) => haversineMeters(ref.lat, ref.lng, p.lat, p.lng) <= radiusM);
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -119,8 +115,12 @@ function analyzeTrace(points: GpsPoint[]): FraudAlert[] {
     const a = points[i - 1];
     const b = points[i];
     const { speed, distanceM, elapsedS } = speedKmh(
-      a.lat, a.lng, a.recorded_at,
-      b.lat, b.lng, b.recorded_at,
+      a.lat,
+      a.lng,
+      a.recorded_at,
+      b.lat,
+      b.lng,
+      b.recorded_at,
     );
 
     // Vitesse impossible
@@ -202,7 +202,7 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-  const { vehicle_id, driver_id, campaign_request_id, points } = await req.json() as {
+  const { vehicle_id, driver_id, campaign_request_id, points } = (await req.json()) as {
     vehicle_id: string;
     driver_id?: string;
     campaign_request_id?: string;
@@ -257,8 +257,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  return new Response(
-    JSON.stringify({ clean: false, alerts_count: alerts.length, alerts }),
-    { headers: { "Content-Type": "application/json" } },
-  );
+  return new Response(JSON.stringify({ clean: false, alerts_count: alerts.length, alerts }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });

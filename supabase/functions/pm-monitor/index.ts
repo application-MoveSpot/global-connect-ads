@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
@@ -69,13 +69,11 @@ Deno.serve(async (req) => {
     const rate = coverage ?? 0;
 
     // Upsert snapshot
-    await supabase
-      .from("pm_coverage_snapshots")
-      .upsert({
-        campaign_request_id: c.id,
-        snapshot_date: today,
-        coverage_rate: rate,
-      });
+    await supabase.from("pm_coverage_snapshots").upsert({
+      campaign_request_id: c.id,
+      snapshot_date: today,
+      coverage_rate: rate,
+    });
 
     // Incident si taux < 20% sur une journée en cours de campagne
     if (rate < 20) {
@@ -104,18 +102,19 @@ Deno.serve(async (req) => {
     summary.push(`timed_out jobs: ${timedOut}`);
   }
 
-  console.log(`[pm-monitor] ${today} | ` + (summary.length ? summary.join(" | ") : "nothing to do"));
-
-  return new Response(
-    JSON.stringify({ ok: true, date: today, actions: summary }),
-    { headers: { "Content-Type": "application/json" } }
+  console.log(
+    `[pm-monitor] ${today} | ` + (summary.length ? summary.join(" | ") : "nothing to do"),
   );
+
+  return new Response(JSON.stringify({ ok: true, date: today, actions: summary }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });
 
 async function callLifecycle(
   supabase: SupabaseClient,
   campaignId: string,
-  event: string
+  event: string,
 ): Promise<void> {
   try {
     const url = `${SUPABASE_URL}/functions/v1/pm-lifecycle`;

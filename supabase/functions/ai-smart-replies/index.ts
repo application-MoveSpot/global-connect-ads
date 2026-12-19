@@ -33,7 +33,9 @@ Deno.serve(async (req: Request) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -124,10 +126,9 @@ Retourne UNIQUEMENT un objet JSON: {"suggestions":["réponse 1","réponse 2","r�
       suggestions = parsed.suggestions?.slice(0, 3) ?? [];
     }
 
-    return new Response(
-      JSON.stringify({ suggestions, last_message_id }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ suggestions, last_message_id }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (e) {
     console.error("ai-smart-replies error:", e);
     return new Response(JSON.stringify({ error: String(e) }), {

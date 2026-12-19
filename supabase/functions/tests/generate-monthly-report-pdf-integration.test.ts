@@ -8,7 +8,11 @@
  *  4. Structured log format matches the expected JSON schema
  */
 
-import { assertEquals, assertMatch, assertExists } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import {
+  assertEquals,
+  assertMatch,
+  assertExists,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 // ── Re-export the pure utility under test ────────────────────────────────────
 // The edge function exports getPrevMonthPeriod() — import it here.
@@ -25,20 +29,22 @@ Deno.test("getPrevMonthPeriod: month is strictly in the past", () => {
   const period = getPrevMonthPeriod();
   const [year, month] = period.split("-").map(Number);
 
-  const now       = new Date();
-  const thisYear  = now.getFullYear();
+  const now = new Date();
+  const thisYear = now.getFullYear();
   const thisMonth = now.getMonth() + 1; // 1-based
 
-  const inPast =
-    year < thisYear ||
-    (year === thisYear && month < thisMonth);
+  const inPast = year < thisYear || (year === thisYear && month < thisMonth);
 
-  assertEquals(inPast, true, `${period} should be before current month ${thisYear}-${String(thisMonth).padStart(2, "0")}`);
+  assertEquals(
+    inPast,
+    true,
+    `${period} should be before current month ${thisYear}-${String(thisMonth).padStart(2, "0")}`,
+  );
 });
 
 Deno.test("getPrevMonthPeriod: month value is between 01 and 12", () => {
   const period = getPrevMonthPeriod();
-  const month  = Number(period.split("-")[1]);
+  const month = Number(period.split("-")[1]);
   assertEquals(month >= 1 && month <= 12, true, "month must be in [01-12]");
 });
 
@@ -114,21 +120,21 @@ async function runBatchSimulation(
   }
 
   const succeeded = results.filter((r) => r.ok).length;
-  const failed    = results.filter((r) => !r.ok).length;
+  const failed = results.filter((r) => !r.ok).length;
 
   // Mirrors production structured log
   const logPayload = {
-    event:     "batch_monthly_reports_complete",
+    event: "batch_monthly_reports_complete",
     period,
-    total:     results.length,
+    total: results.length,
     succeeded,
     failed,
-    failures:  results.filter((r) => !r.ok),
+    failures: results.filter((r) => !r.ok),
   };
   console.log(JSON.stringify(logPayload));
 
   return {
-    ok:        true,
+    ok: true,
     period,
     processed: results.length,
     succeeded,
@@ -139,37 +145,33 @@ async function runBatchSimulation(
 
 Deno.test("batch response: contains all required top-level fields", async () => {
   const campaigns = [{ id: "camp-1" }, { id: "camp-2" }, { id: "camp-3" }];
-  const period    = "2026-10";
-  const response  = await runBatchSimulation(campaigns, new Set(), period);
+  const period = "2026-10";
+  const response = await runBatchSimulation(campaigns, new Set(), period);
 
-  assertExists(response.ok,        "ok field must be present");
-  assertExists(response.period,    "period field must be present");
+  assertExists(response.ok, "ok field must be present");
+  assertExists(response.period, "period field must be present");
   assertExists(response.processed, "processed field must be present");
   assertExists(response.succeeded !== undefined, "succeeded field must be present");
-  assertExists(response.failed !== undefined,    "failed field must be present");
-  assertExists(response.results,   "results field must be present");
+  assertExists(response.failed !== undefined, "failed field must be present");
+  assertExists(response.results, "results field must be present");
 });
 
 Deno.test("batch response: counts match results array", async () => {
   const campaigns = [{ id: "camp-1" }, { id: "camp-2" }, { id: "camp-3" }];
-  const failIds   = new Set(["camp-2"]);
-  const period    = "2026-10";
-  const response  = await runBatchSimulation(campaigns, failIds, period);
+  const failIds = new Set(["camp-2"]);
+  const period = "2026-10";
+  const response = await runBatchSimulation(campaigns, failIds, period);
 
   assertEquals(response.processed, 3, "processed should count all campaigns");
   assertEquals(response.succeeded, 2, "succeeded should count non-failing");
-  assertEquals(response.failed,    1, "failed should count erroring campaigns");
+  assertEquals(response.failed, 1, "failed should count erroring campaigns");
   assertEquals(response.results.length, 3, "results array length matches processed");
 });
 
 Deno.test("error isolation: failed campaign does not block others", async () => {
-  const campaigns = [
-    { id: "camp-ok-1" },
-    { id: "camp-fail" },
-    { id: "camp-ok-2" },
-  ];
+  const campaigns = [{ id: "camp-ok-1" }, { id: "camp-fail" }, { id: "camp-ok-2" }];
   const failIds = new Set(["camp-fail"]);
-  const period  = "2026-10";
+  const period = "2026-10";
 
   const response = await runBatchSimulation(campaigns, failIds, period);
 
@@ -179,19 +181,19 @@ Deno.test("error isolation: failed campaign does not block others", async () => 
   // The two successful ones have ok=true
   const ok1 = response.results.find((r) => r.campaign_id === "camp-ok-1");
   const ok2 = response.results.find((r) => r.campaign_id === "camp-ok-2");
-  assertEquals(ok1?.ok, true,  "camp-ok-1 should succeed");
-  assertEquals(ok2?.ok, true,  "camp-ok-2 should succeed");
+  assertEquals(ok1?.ok, true, "camp-ok-1 should succeed");
+  assertEquals(ok2?.ok, true, "camp-ok-2 should succeed");
 
   // The failing one has ok=false and an error string
   const fail = response.results.find((r) => r.campaign_id === "camp-fail");
   assertEquals(fail?.ok, false, "camp-fail should be marked failed");
-  assertExists(fail?.error,     "camp-fail should carry an error message");
+  assertExists(fail?.error, "camp-fail should carry an error message");
 });
 
 Deno.test("error isolation: top-level ok is true even with partial failures", async () => {
   const campaigns = [{ id: "camp-1" }, { id: "camp-2" }];
-  const failIds   = new Set(["camp-1", "camp-2"]); // ALL fail
-  const period    = "2026-10";
+  const failIds = new Set(["camp-1", "camp-2"]); // ALL fail
+  const period = "2026-10";
 
   const response = await runBatchSimulation(campaigns, failIds, period);
 
@@ -214,8 +216,8 @@ Deno.test("structured log: matches expected JSON schema", async () => {
 
   try {
     const campaigns = [{ id: "camp-a" }, { id: "camp-b" }];
-    const failIds   = new Set(["camp-b"]);
-    const period    = "2026-10";
+    const failIds = new Set(["camp-b"]);
+    const period = "2026-10";
     await runBatchSimulation(campaigns, failIds, period);
   } finally {
     console.log = originalLog;
@@ -226,11 +228,11 @@ Deno.test("structured log: matches expected JSON schema", async () => {
   assertExists(logEntry, "structured log entry must be emitted");
 
   const parsed = JSON.parse(logEntry!);
-  assertEquals(parsed.event,     "batch_monthly_reports_complete");
-  assertMatch(parsed.period,     /^\d{4}-\d{2}$/);
-  assertEquals(typeof parsed.total,     "number");
+  assertEquals(parsed.event, "batch_monthly_reports_complete");
+  assertMatch(parsed.period, /^\d{4}-\d{2}$/);
+  assertEquals(typeof parsed.total, "number");
   assertEquals(typeof parsed.succeeded, "number");
-  assertEquals(typeof parsed.failed,    "number");
+  assertEquals(typeof parsed.failed, "number");
   assertExists(parsed.failures, "failures array must be present");
   assertEquals(Array.isArray(parsed.failures), true);
 });
@@ -250,9 +252,9 @@ Deno.test("structured log: failures array contains campaign_id and error", async
   }
 
   const logEntry = capturedLogs.find((l) => l.includes("batch_monthly_reports_complete"))!;
-  const parsed   = JSON.parse(logEntry);
+  const parsed = JSON.parse(logEntry);
 
   assertEquals(parsed.failures.length, 1);
   assertExists(parsed.failures[0].campaign_id, "failure entry must have campaign_id");
-  assertExists(parsed.failures[0].error,       "failure entry must have error");
+  assertExists(parsed.failures[0].error, "failure entry must have error");
 });

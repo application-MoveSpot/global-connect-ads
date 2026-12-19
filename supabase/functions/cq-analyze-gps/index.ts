@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 interface AnalyzeGpsRequest {
   trigger?: string;
@@ -17,9 +17,7 @@ function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number)
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.asin(Math.sqrt(a));
 }
 
@@ -131,40 +129,52 @@ Deno.serve(async (req) => {
         const severity = speedKmh > 500 ? "critical" : speedKmh > 300 ? "high" : "medium";
         const fraudScore = Math.min(100, Math.floor(speedKmh / 10));
 
-        await supabase.from("gps_fraud_alerts").insert({
-          vehicle_id: campaign.vehicle_id,
-          alert_type: "impossible_speed",
-          severity,
-          detected_at: curr.recorded_at,
-          campaign_request_id: campaign.id,
-          point_a: { lat: prev.lat, lng: prev.lng, at: prev.recorded_at },
-          point_b: { lat: curr.lat, lng: curr.lng, at: curr.recorded_at },
-          computed_speed_kmh: Math.round(speedKmh * 10) / 10,
-          distance_m: Math.round(distanceM),
-          elapsed_s: Math.round(elapsedS),
-          fraud_score: fraudScore,
-          resolved: false,
-        }).then((result) => result, () => null); // Ignore unique conflicts
+        await supabase
+          .from("gps_fraud_alerts")
+          .insert({
+            vehicle_id: campaign.vehicle_id,
+            alert_type: "impossible_speed",
+            severity,
+            detected_at: curr.recorded_at,
+            campaign_request_id: campaign.id,
+            point_a: { lat: prev.lat, lng: prev.lng, at: prev.recorded_at },
+            point_b: { lat: curr.lat, lng: curr.lng, at: curr.recorded_at },
+            computed_speed_kmh: Math.round(speedKmh * 10) / 10,
+            distance_m: Math.round(distanceM),
+            elapsed_s: Math.round(elapsedS),
+            fraud_score: fraudScore,
+            resolved: false,
+          })
+          .then(
+            (result) => result,
+            () => null,
+          ); // Ignore unique conflicts
 
         anomaliesFound++;
       }
 
       // Teleportation check: big distance in very short time
       if (distanceM > 50000 && elapsedS < 300) {
-        await supabase.from("gps_fraud_alerts").insert({
-          vehicle_id: campaign.vehicle_id,
-          alert_type: "teleportation",
-          severity: "critical",
-          detected_at: curr.recorded_at,
-          campaign_request_id: campaign.id,
-          point_a: { lat: prev.lat, lng: prev.lng, at: prev.recorded_at },
-          point_b: { lat: curr.lat, lng: curr.lng, at: curr.recorded_at },
-          computed_speed_kmh: Math.round(speedKmh * 10) / 10,
-          distance_m: Math.round(distanceM),
-          elapsed_s: Math.round(elapsedS),
-          fraud_score: 100,
-          resolved: false,
-        }).then((result) => result, () => null);
+        await supabase
+          .from("gps_fraud_alerts")
+          .insert({
+            vehicle_id: campaign.vehicle_id,
+            alert_type: "teleportation",
+            severity: "critical",
+            detected_at: curr.recorded_at,
+            campaign_request_id: campaign.id,
+            point_a: { lat: prev.lat, lng: prev.lng, at: prev.recorded_at },
+            point_b: { lat: curr.lat, lng: curr.lng, at: curr.recorded_at },
+            computed_speed_kmh: Math.round(speedKmh * 10) / 10,
+            distance_m: Math.round(distanceM),
+            elapsed_s: Math.round(elapsedS),
+            fraud_score: 100,
+            resolved: false,
+          })
+          .then(
+            (result) => result,
+            () => null,
+          );
 
         anomaliesFound++;
       }
@@ -185,7 +195,11 @@ Deno.serve(async (req) => {
           job_type: "update_trust",
           campaign_request_id: campaign.id,
           vehicle_id: campaign.vehicle_id,
-          payload: { driver_user_id: vehicle.owner_id, reason: "gps_anomaly", anomalies: anomaliesFound },
+          payload: {
+            driver_user_id: vehicle.owner_id,
+            reason: "gps_anomaly",
+            anomalies: anomaliesFound,
+          },
         });
 
         // Call trust update edge function (best-effort)
@@ -206,7 +220,10 @@ Deno.serve(async (req) => {
   const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const { count: autoResolved } = await supabase
     .from("gps_fraud_alerts")
-    .update({ resolved: true, resolved_at: new Date().toISOString(), notes: "auto_closed_7d" }, { count: "exact" })
+    .update(
+      { resolved: true, resolved_at: new Date().toISOString(), notes: "auto_closed_7d" },
+      { count: "exact" },
+    )
     .eq("resolved", false)
     .eq("severity", "medium")
     .lt("detected_at", sevenDaysAgo)
@@ -216,10 +233,12 @@ Deno.serve(async (req) => {
     summary.push(`auto_resolved=${autoResolved} medium_alerts`);
   }
 
-  console.log(`[cq-analyze-gps] date=${analysisDate} | ` + (summary.length ? summary.join(" | ") : "nothing to report"));
-
-  return new Response(
-    JSON.stringify({ ok: true, date: analysisDate, summary }),
-    { headers: { "Content-Type": "application/json" } }
+  console.log(
+    `[cq-analyze-gps] date=${analysisDate} | ` +
+      (summary.length ? summary.join(" | ") : "nothing to report"),
   );
+
+  return new Response(JSON.stringify({ ok: true, date: analysisDate, summary }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });

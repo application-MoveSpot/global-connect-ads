@@ -1,17 +1,15 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const VAPID_PUBLIC_KEY  = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
+const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
-const VAPID_SUBJECT     = Deno.env.get("VAPID_SUBJECT") ?? "mailto:contact@movespot.fr";
-const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY          = Deno.env.get("SUPABASE_ANON_KEY")!;
+const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:contact@movespot.fr";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 // INTERNAL_PUSH_SECRET prend le dessus sur INTERNAL_FUNCTION_SECRET si défini
-const INTERNAL_SECRET   =
-  Deno.env.get("INTERNAL_PUSH_SECRET") ??
-  Deno.env.get("INTERNAL_FUNCTION_SECRET") ??
-  "";
+const INTERNAL_SECRET =
+  Deno.env.get("INTERNAL_PUSH_SECRET") ?? Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
@@ -31,8 +29,7 @@ function isSafeUrl(url: string | undefined): boolean {
   try {
     const { protocol, hostname } = new URL(url);
     return (
-      protocol === "https:" &&
-      (hostname === "move-spot.com" || hostname.endsWith(".move-spot.com"))
+      protocol === "https:" && (hostname === "move-spot.com" || hostname.endsWith(".move-spot.com"))
     );
   } catch {
     return false;
@@ -42,7 +39,12 @@ function isSafeUrl(url: string | undefined): boolean {
 /** Tronque et retire les caractères de contrôle. */
 function sanitize(s: unknown, max: number): string | undefined {
   if (typeof s !== "string") return undefined;
-  return s.slice(0, max).replace(/[\u0000-\u001F\u007F]/g, "").trim() || undefined;
+  return (
+    s
+      .slice(0, max)
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .trim() || undefined
+  );
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -63,13 +65,16 @@ type AuthResult =
  * 3. Toute autre requête → 401
  */
 async function resolveAuth(req: Request): Promise<AuthResult> {
-  const authHeader  = req.headers.get("Authorization") ?? "";
+  const authHeader = req.headers.get("Authorization") ?? "";
   const internalHdr = req.headers.get("x-internal-secret") ?? "";
-  const bearer      = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
 
   // — Vérification secret interne —
   const validInternal = [SERVICE_ROLE_KEY, INTERNAL_SECRET].filter(Boolean);
-  if (validInternal.length && (validInternal.includes(bearer) || validInternal.includes(internalHdr))) {
+  if (
+    validInternal.length &&
+    (validInternal.includes(bearer) || validInternal.includes(internalHdr))
+  ) {
     return { ok: true, kind: "internal" };
   }
 
@@ -79,7 +84,10 @@ async function resolveAuth(req: Request): Promise<AuthResult> {
   const userClient = createClient(SUPABASE_URL, ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user }, error } = await userClient.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await userClient.auth.getUser();
   if (error || !user) return { ok: false, status: 401 };
 
   return { ok: true, kind: "user", userId: user.id };
@@ -157,7 +165,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {
       headers: {
-        "Access-Control-Allow-Origin":  "*",
+        "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "authorization, x-internal-secret, content-type",
       },
@@ -171,10 +179,13 @@ Deno.serve(async (req) => {
   // ── Résolution identité ──────────────────────────────────────────────────
   const auth = await resolveAuth(req);
   if (!auth.ok) {
-    return new Response(JSON.stringify({ error: auth.status === 401 ? "Unauthorized" : "Forbidden" }), {
-      status: auth.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ error: auth.status === 401 ? "Unauthorized" : "Forbidden" }),
+      {
+        status: auth.status,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 
   let body: Record<string, unknown>;
@@ -203,12 +214,19 @@ Deno.serve(async (req) => {
 
       // Validation/sanitisation
       const title = sanitize(body.title, 150);
-      if (!title) return new Response(JSON.stringify({ error: "title requis" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      if (!title)
+        return new Response(JSON.stringify({ error: "title requis" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
 
       const pushBody = sanitize(body.body, 300);
-      const rawUrl   = typeof body.url === "string" ? body.url : undefined;
+      const rawUrl = typeof body.url === "string" ? body.url : undefined;
       if (rawUrl !== undefined && !isSafeUrl(rawUrl)) {
-        return new Response(JSON.stringify({ error: "url invalide" }), { status: 400, headers: { "Content-Type": "application/json" } });
+        return new Response(JSON.stringify({ error: "url invalide" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
       }
       const url = rawUrl;
 
@@ -227,9 +245,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    const table     = body.table as string | undefined;
-    const type      = body.type  as string | undefined;
-    const record    = (body.record    ?? {}) as Record<string, unknown>;
+    const table = body.table as string | undefined;
+    const type = body.type as string | undefined;
+    const record = (body.record ?? {}) as Record<string, unknown>;
     const oldRecord = (body.old_record ?? {}) as Record<string, unknown>;
 
     if (table === "campaign_requests" && type === "INSERT") {
@@ -256,7 +274,7 @@ Deno.serve(async (req) => {
     }
 
     if (table === "campaign_requests" && type === "UPDATE") {
-      const newStatus  = record.status    as string | undefined;
+      const newStatus = record.status as string | undefined;
       const prevStatus = oldRecord.status as string | undefined;
 
       if (newStatus === "approved" && prevStatus !== "approved") {
@@ -272,7 +290,7 @@ Deno.serve(async (req) => {
         );
       }
 
-      const newInstallStatus  = record.installation_status    as string | undefined;
+      const newInstallStatus = record.installation_status as string | undefined;
       const prevInstallStatus = oldRecord.installation_status as string | undefined;
       if (newInstallStatus === "pending_approval" && prevInstallStatus !== "pending_approval") {
         const adminIds = await getAdminUserIds();
@@ -289,7 +307,7 @@ Deno.serve(async (req) => {
     }
 
     if (table === "brief_proposals" && type === "UPDATE") {
-      const newStatus  = record.status    as string | undefined;
+      const newStatus = record.status as string | undefined;
       const prevStatus = oldRecord.status as string | undefined;
       if (newStatus !== prevStatus && (newStatus === "accepted" || newStatus === "rejected")) {
         const ownerId = record.owner_id as string | undefined;
@@ -310,7 +328,7 @@ Deno.serve(async (req) => {
     }
 
     if (table === "payee_profiles" && type === "UPDATE") {
-      const newCertif  = record.certification_status    as string | undefined;
+      const newCertif = record.certification_status as string | undefined;
       const prevCertif = oldRecord.certification_status as string | undefined;
       if (newCertif !== prevCertif && (newCertif === "certified" || newCertif === "rejected")) {
         const userId = record.user_id as string | undefined;
@@ -328,7 +346,7 @@ Deno.serve(async (req) => {
     }
 
     if (table === "vehicles" && type === "UPDATE") {
-      const newStatus  = record.status    as string | undefined;
+      const newStatus = record.status as string | undefined;
       const prevStatus = oldRecord.status as string | undefined;
       if (newStatus !== prevStatus && (newStatus === "approved" || newStatus === "rejected")) {
         const ownerId = record.owner_id as string | undefined;

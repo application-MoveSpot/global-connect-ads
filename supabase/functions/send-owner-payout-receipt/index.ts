@@ -41,17 +41,17 @@ serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "Paramètres manquants" }), { status: 400 });
     }
 
-    const safeId         = escapeHtml(request_id);
-    const safeRef        = escapeHtml(reference);
+    const safeId = escapeHtml(request_id);
+    const safeRef = escapeHtml(reference);
     const safeTransferId = escapeHtml(stripe_transfer_id);
-    const safeAmt        = fmtEur(Number(amount_cents));
-    const safeDate       = completed_at
+    const safeAmt = fmtEur(Number(amount_cents));
+    const safeDate = completed_at
       ? new Date(completed_at).toLocaleDateString("fr-FR", { dateStyle: "long" })
       : new Date().toLocaleDateString("fr-FR", { dateStyle: "long" });
 
     const data = await resend.emails.send({
-      from:    "MoveSpot Virements <virements@move-spot.com>",
-      to:      [email],
+      from: "MoveSpot Virements <virements@move-spot.com>",
+      to: [email],
       subject: `Virement reçu — ${safeAmt}`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#333;border:1px solid #eee;border-radius:8px;">
@@ -74,11 +74,15 @@ serve(async (req: Request) => {
                 <td style="padding:4px 0;color:#6b7280;">Référence</td>
                 <td style="padding:4px 0;text-align:right;font-family:monospace;font-size:12px;">${safeRef}</td>
               </tr>
-              ${safeTransferId ? `
+              ${
+                safeTransferId
+                  ? `
               <tr>
                 <td style="padding:4px 0;color:#6b7280;">ID Stripe</td>
                 <td style="padding:4px 0;text-align:right;font-family:monospace;font-size:12px;">${safeTransferId}</td>
-              </tr>` : ""}
+              </tr>`
+                  : ""
+              }
             </table>
           </div>
 

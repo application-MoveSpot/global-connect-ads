@@ -12,10 +12,10 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY         = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,9 +24,9 @@ const corsHeaders = {
 };
 
 const MOVESPOT = {
-  name:  "MoveSpot SAS",
+  name: "MoveSpot SAS",
   email: "rapports@movespot.fr",
-  site:  "movespot.fr",
+  site: "movespot.fr",
 };
 
 // ── Résultat d'une génération ─────────────────────────────────────────────────
@@ -41,7 +41,7 @@ interface ReportResult {
 // ── Utilitaire : mois précédent au format "YYYY-MM" ──────────────────────────
 export function getPrevMonthPeriod(): string {
   const now = new Date();
-  const d   = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
@@ -62,8 +62,8 @@ Deno.serve(async (req: Request) => {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   const internalSecret = req.headers.get("x-internal-secret");
-  const authHeader     = req.headers.get("Authorization");
-  const admin          = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const authHeader = req.headers.get("Authorization");
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   if (internalSecret && internalSecret === INTERNAL_SECRET) {
     // appel interne (pg_cron ou autre Edge Function)
@@ -71,12 +71,18 @@ Deno.serve(async (req: Request) => {
     const userClient = createClient(SUPABASE_URL, ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: { user }, error } = await userClient.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await userClient.auth.getUser();
     if (error || !user) return json({ error: "Unauthorized" }, 401);
 
     const { data: roleRow } = await admin
-      .from("user_roles").select("role")
-      .eq("user_id", user.id).eq("role", "admin").maybeSingle();
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
     if (!roleRow) return json({ error: "Forbidden: admin only" }, 403);
   } else {
     return json({ error: "Missing authorization" }, 401);
@@ -92,7 +98,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const isBatch = !body.campaign_id;
-  const period  = body.period ?? getPrevMonthPeriod();
+  const period = body.period ?? getPrevMonthPeriod();
 
   if (!/^\d{4}-\d{2}$/.test(period)) {
     return json({ error: "period must be YYYY-MM format" }, 422);
@@ -114,10 +120,7 @@ Deno.serve(async (req: Request) => {
 });
 
 // ── Batch : génère les rapports pour toutes les campagnes actives ─────────────
-async function runBatch(
-  admin: SupabaseClient,
-  period: string,
-): Promise<Response> {
+async function runBatch(admin: SupabaseClient, period: string): Promise<Response> {
   const { data: campaigns, error: listErr } = await admin
     .from("campaign_requests")
     .select("id")
@@ -140,17 +143,21 @@ async function runBatch(
   }
 
   const succeeded = results.filter((r) => r.ok).length;
-  const failed    = results.filter((r) => !r.ok).length;
+  const failed = results.filter((r) => !r.ok).length;
 
   // Journal structuré lisible dans Supabase Logs
-  console.log(JSON.stringify({
-    event:     "batch_monthly_reports_complete",
-    period,
-    total:     results.length,
-    succeeded,
-    failed,
-    failures:  results.filter((r) => !r.ok).map((r) => ({ campaign_id: r.campaign_id, error: r.error })),
-  }));
+  console.log(
+    JSON.stringify({
+      event: "batch_monthly_reports_complete",
+      period,
+      total: results.length,
+      succeeded,
+      failed,
+      failures: results
+        .filter((r) => !r.ok)
+        .map((r) => ({ campaign_id: r.campaign_id, error: r.error })),
+    }),
+  );
 
   return json({ ok: true, period, processed: results.length, succeeded, failed, results });
 }
@@ -170,13 +177,20 @@ async function generateForCampaign(
     .maybeSingle();
 
   if (existing?.pdf_storage_url) {
-    return { ok: true, stats_id: existing.id as string, pdf_url: existing.pdf_storage_url as string, already_exists: true };
+    return {
+      ok: true,
+      stats_id: existing.id as string,
+      pdf_url: existing.pdf_storage_url as string,
+      already_exists: true,
+    };
   }
 
   // ── Campagne ────────────────────────────────────────────────────────────
   const { data: campaign, error: campaignErr } = await admin
     .from("campaign_requests")
-    .select("id, spot_name, spot_location, start_date, end_date, user_id, estimated_impressions_per_day")
+    .select(
+      "id, spot_name, spot_location, start_date, end_date, user_id, estimated_impressions_per_day",
+    )
     .eq("id", campaign_id)
     .maybeSingle();
 
@@ -186,8 +200,8 @@ async function generateForCampaign(
 
   // ── Plage du mois ───────────────────────────────────────────────────────
   const [year, month] = period.split("-").map(Number);
-  const periodStart   = new Date(year, month - 1, 1).toISOString().split("T")[0];
-  const periodEnd     = new Date(year, month,     0).toISOString().split("T")[0];
+  const periodStart = new Date(year, month - 1, 1).toISOString().split("T")[0];
+  const periodEnd = new Date(year, month, 0).toISOString().split("T")[0];
 
   // ── Métriques ───────────────────────────────────────────────────────────
   const { data: metrics, error: metricsErr } = await admin
@@ -199,74 +213,129 @@ async function generateForCampaign(
 
   if (metricsErr) return { ok: false, error: `Metrics error: ${metricsErr.message}` };
 
-  const rows             = metrics ?? [];
-  const totalDistanceM   = rows.reduce((s, r) => s + ((r.distance_traveled_m as number) ?? 0), 0);
-  const totalKilometers  = parseFloat((totalDistanceM / 1000).toFixed(2));
-  const totalMinutes     = rows.reduce((s, r) => s + ((r.active_minutes as number) ?? 0), 0);
-  const activeDays       = new Set(rows.map((r) => r.metric_date).filter(Boolean)).size;
-  const activeVehicles   = new Set(rows.map((r) => r.vehicle_id).filter(Boolean)).size;
-  const impPerDay        = (campaign.estimated_impressions_per_day as number | null) ?? 0;
+  const rows = metrics ?? [];
+  const totalDistanceM = rows.reduce((s, r) => s + ((r.distance_traveled_m as number) ?? 0), 0);
+  const totalKilometers = parseFloat((totalDistanceM / 1000).toFixed(2));
+  const totalMinutes = rows.reduce((s, r) => s + ((r.active_minutes as number) ?? 0), 0);
+  const activeDays = new Set(rows.map((r) => r.metric_date).filter(Boolean)).size;
+  const activeVehicles = new Set(rows.map((r) => r.vehicle_id).filter(Boolean)).size;
+  const impPerDay = (campaign.estimated_impressions_per_day as number | null) ?? 0;
   const estimImpressions = activeDays * impPerDay;
 
   // ── Profil annonceur ────────────────────────────────────────────────────
   const { data: profile } = await admin
-    .from("advertiser_profiles").select("full_name, company")
-    .eq("user_id", advertiser_id).maybeSingle();
+    .from("advertiser_profiles")
+    .select("full_name, company")
+    .eq("user_id", advertiser_id)
+    .maybeSingle();
   const { data: authUser } = await admin.auth.admin.getUserById(advertiser_id);
   const advertiserEmail = authUser?.user?.email ?? "";
-  const advertiserName  = ((profile?.company ?? profile?.full_name ?? advertiserEmail) as string);
+  const advertiserName = (profile?.company ?? profile?.full_name ?? advertiserEmail) as string;
 
   // ── Helpers de formatage ────────────────────────────────────────────────
   const fmtDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" }) : "—";
-  const fmtNum  = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
-  const periodLabel = new Date(year, month - 1, 1)
-    .toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-  const generatedAt = new Date()
-    .toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+    d
+      ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })
+      : "—";
+  const fmtNum = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
+  const periodLabel = new Date(year, month - 1, 1).toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric",
+  });
+  const generatedAt = new Date().toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 
   // ── PDF A4 ──────────────────────────────────────────────────────────────
-  const pdfDoc         = await PDFDocument.create();
-  const page           = pdfDoc.addPage([595, 842]);
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage([595, 842]);
   const { width, height } = page.getSize();
-  const fontR          = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontB          = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const fontR = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontB = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   const cPrimary = rgb(0.047, 0.325, 0.843);
-  const cWhite   = rgb(1, 1, 1);
-  const cText    = rgb(0.1, 0.1, 0.1);
-  const cMuted   = rgb(0.5, 0.5, 0.5);
-  const cSep     = rgb(0.87, 0.87, 0.87);
-  const cCardBg  = rgb(0.95, 0.97, 1.0);
-  const cGreen   = rgb(0.08, 0.57, 0.33);
+  const cWhite = rgb(1, 1, 1);
+  const cText = rgb(0.1, 0.1, 0.1);
+  const cMuted = rgb(0.5, 0.5, 0.5);
+  const cSep = rgb(0.87, 0.87, 0.87);
+  const cCardBg = rgb(0.95, 0.97, 1.0);
+  const cGreen = rgb(0.08, 0.57, 0.33);
   const cGreenBg = rgb(0.9, 1.0, 0.94);
 
   // Header
   page.drawRectangle({ x: 0, y: height - 72, width, height: 72, color: cPrimary });
   page.drawText("MoveSpot", { x: 40, y: height - 42, size: 22, font: fontB, color: cWhite });
-  page.drawText("La publicité mobile, réinventée", { x: 40, y: height - 60, size: 9, font: fontR, color: rgb(0.78, 0.88, 1) });
-  page.drawText("RAPPORT MENSUEL", { x: width - 170, y: height - 36, size: 14, font: fontB, color: cWhite });
-  page.drawText(`Période : ${periodLabel}`, { x: width - 170, y: height - 54, size: 9, font: fontR, color: rgb(0.78, 0.88, 1) });
+  page.drawText("La publicité mobile, réinventée", {
+    x: 40,
+    y: height - 60,
+    size: 9,
+    font: fontR,
+    color: rgb(0.78, 0.88, 1),
+  });
+  page.drawText("RAPPORT MENSUEL", {
+    x: width - 170,
+    y: height - 36,
+    size: 14,
+    font: fontB,
+    color: cWhite,
+  });
+  page.drawText(`Période : ${periodLabel}`, {
+    x: width - 170,
+    y: height - 54,
+    size: 9,
+    font: fontR,
+    color: rgb(0.78, 0.88, 1),
+  });
 
   let y = height - 100;
-  const col1 = 40, col2 = 310;
+  const col1 = 40,
+    col2 = 310;
 
   // Infos
-  page.drawText("ANNONCEUR",  { x: col1, y, size: 8, font: fontB, color: cMuted });
-  page.drawText("CAMPAGNE",   { x: col2, y, size: 8, font: fontB, color: cMuted });
+  page.drawText("ANNONCEUR", { x: col1, y, size: 8, font: fontB, color: cMuted });
+  page.drawText("CAMPAGNE", { x: col2, y, size: 8, font: fontB, color: cMuted });
   y -= 15;
   page.drawText(advertiserName, { x: col1, y, size: 10, font: fontB, color: cText });
-  page.drawText((campaign.spot_name as string | null) ?? campaign.id.slice(0, 8).toUpperCase(), { x: col2, y, size: 10, font: fontB, color: cText });
+  page.drawText((campaign.spot_name as string | null) ?? campaign.id.slice(0, 8).toUpperCase(), {
+    x: col2,
+    y,
+    size: 10,
+    font: fontB,
+    color: cText,
+  });
   y -= 13;
-  if (advertiserEmail)       page.drawText(advertiserEmail, { x: col1, y, size: 9, font: fontR, color: cMuted });
-  if (campaign.spot_location) page.drawText(campaign.spot_location as string, { x: col2, y, size: 9, font: fontR, color: cMuted });
+  if (advertiserEmail)
+    page.drawText(advertiserEmail, { x: col1, y, size: 9, font: fontR, color: cMuted });
+  if (campaign.spot_location)
+    page.drawText(campaign.spot_location as string, {
+      x: col2,
+      y,
+      size: 9,
+      font: fontR,
+      color: cMuted,
+    });
   y -= 13;
-  page.drawText(`Période du rapport : ${fmtDate(periodStart)} → ${fmtDate(periodEnd)}`, { x: col1, y, size: 9, font: fontR, color: cMuted });
+  page.drawText(`Période du rapport : ${fmtDate(periodStart)} → ${fmtDate(periodEnd)}`, {
+    x: col1,
+    y,
+    size: 9,
+    font: fontR,
+    color: cMuted,
+  });
   y -= 13;
   if (campaign.start_date || campaign.end_date) {
-    page.drawText(`Durée campagne : ${fmtDate(campaign.start_date as string | null)} → ${fmtDate(campaign.end_date as string | null)}`, {
-      x: col2, y: y + 13, size: 9, font: fontR, color: cMuted,
-    });
+    page.drawText(
+      `Durée campagne : ${fmtDate(campaign.start_date as string | null)} → ${fmtDate(campaign.end_date as string | null)}`,
+      {
+        x: col2,
+        y: y + 13,
+        size: 9,
+        font: fontR,
+        color: cMuted,
+      },
+    );
   }
   y -= 20;
   page.drawLine({ start: { x: col1, y }, end: { x: width - 40, y }, thickness: 0.5, color: cSep });
@@ -280,19 +349,45 @@ async function generateForCampaign(
   const tileY = y - tileH;
   const tiles = [
     { label: "Kilomètres parcourus", value: fmtNum(totalKilometers), unit: "km" },
-    { label: "Véhicules actifs",      value: fmtNum(activeVehicles),  unit: "véhicules" },
-    { label: "Impressions estimées",  value: fmtNum(estimImpressions), unit: "vues" },
+    { label: "Véhicules actifs", value: fmtNum(activeVehicles), unit: "véhicules" },
+    { label: "Impressions estimées", value: fmtNum(estimImpressions), unit: "vues" },
   ];
   for (let i = 0; i < 3; i++) {
     const tx = col1 + i * (tileW + 10);
-    page.drawRectangle({ x: tx, y: tileY, width: tileW, height: tileH, color: cCardBg, borderColor: cPrimary, borderWidth: 0.5 });
+    page.drawRectangle({
+      x: tx,
+      y: tileY,
+      width: tileW,
+      height: tileH,
+      color: cCardBg,
+      borderColor: cPrimary,
+      borderWidth: 0.5,
+    });
     const tile = tiles[i];
     const valW = fontB.widthOfTextAtSize(tile.value, 20);
-    page.drawText(tile.value, { x: tx + tileW / 2 - valW / 2, y: tileY + 32, size: 20, font: fontB, color: cPrimary });
+    page.drawText(tile.value, {
+      x: tx + tileW / 2 - valW / 2,
+      y: tileY + 32,
+      size: 20,
+      font: fontB,
+      color: cPrimary,
+    });
     const unitW = fontR.widthOfTextAtSize(tile.unit, 9);
-    page.drawText(tile.unit, { x: tx + tileW / 2 - unitW / 2, y: tileY + 18, size: 9, font: fontR, color: cMuted });
+    page.drawText(tile.unit, {
+      x: tx + tileW / 2 - unitW / 2,
+      y: tileY + 18,
+      size: 9,
+      font: fontR,
+      color: cMuted,
+    });
     const lblW = fontR.widthOfTextAtSize(tile.label, 8);
-    page.drawText(tile.label, { x: tx + tileW / 2 - lblW / 2, y: tileY + 6, size: 8, font: fontR, color: cText });
+    page.drawText(tile.label, {
+      x: tx + tileW / 2 - lblW / 2,
+      y: tileY + 6,
+      size: 8,
+      font: fontR,
+      color: cText,
+    });
   }
   y = tileY - 24;
 
@@ -303,18 +398,23 @@ async function generateForCampaign(
   y -= 18;
 
   const detailRows: Array<[string, string]> = [
-    ["Jours actifs dans le mois",     `${activeDays} jour${activeDays > 1 ? "s" : ""}`],
-    ["Distance totale parcourue",     `${fmtNum(totalKilometers)} km`],
-    ["Minutes de conduite actives",   `${fmtNum(totalMinutes)} min`],
-    ["Véhicules uniques actifs",      `${fmtNum(activeVehicles)}`],
+    ["Jours actifs dans le mois", `${activeDays} jour${activeDays > 1 ? "s" : ""}`],
+    ["Distance totale parcourue", `${fmtNum(totalKilometers)} km`],
+    ["Minutes de conduite actives", `${fmtNum(totalMinutes)} min`],
+    ["Véhicules uniques actifs", `${fmtNum(activeVehicles)}`],
     ["Impressions estimées par jour", `${fmtNum(impPerDay)} vues/j`],
-    ["Impressions totales estimées",  `${fmtNum(estimImpressions)} vues`],
+    ["Impressions totales estimées", `${fmtNum(estimImpressions)} vues`],
   ];
   for (const [label, value] of detailRows) {
     page.drawText(`${label} :`, { x: col1, y, size: 9, font: fontB, color: cText });
     const vw = fontR.widthOfTextAtSize(value, 9);
     page.drawText(value, { x: width - 40 - vw, y, size: 9, font: fontR, color: cText });
-    page.drawLine({ start: { x: col1, y: y - 3 }, end: { x: width - 40, y: y - 3 }, thickness: 0.3, color: cSep });
+    page.drawLine({
+      start: { x: col1, y: y - 3 },
+      end: { x: width - 40, y: y - 3 },
+      thickness: 0.3,
+      color: cSep,
+    });
     y -= 16;
   }
   y -= 16;
@@ -322,7 +422,15 @@ async function generateForCampaign(
   if (activeDays > 0) {
     const badgeText = `✓ ${activeDays} jour${activeDays > 1 ? "s" : ""} de campagne active`;
     const bw = fontB.widthOfTextAtSize(badgeText, 9) + 20;
-    page.drawRectangle({ x: col1, y: y - 6, width: bw, height: 20, color: cGreenBg, borderColor: cGreen, borderWidth: 0.8 });
+    page.drawRectangle({
+      x: col1,
+      y: y - 6,
+      width: bw,
+      height: 20,
+      color: cGreenBg,
+      borderColor: cGreen,
+      borderWidth: 0.8,
+    });
     page.drawText(badgeText, { x: col1 + 10, y: y + 2, size: 9, font: fontB, color: cGreen });
     y -= 32;
   }
@@ -340,10 +448,21 @@ async function generateForCampaign(
     y -= 11;
   }
 
-  page.drawLine({ start: { x: 0, y: 40 }, end: { x: width, y: 40 }, thickness: 0.5, color: cPrimary });
+  page.drawLine({
+    start: { x: 0, y: 40 },
+    end: { x: width, y: 40 },
+    thickness: 0.5,
+    color: cPrimary,
+  });
   const footerText = `MoveSpot SAS — La publicité mobile, réinventée — ${MOVESPOT.site}`;
   const ftw = fontR.widthOfTextAtSize(footerText, 7);
-  page.drawText(footerText, { x: width / 2 - ftw / 2, y: 26, size: 7, font: fontR, color: cPrimary });
+  page.drawText(footerText, {
+    x: width / 2 - ftw / 2,
+    y: 26,
+    size: 7,
+    font: fontR,
+    color: cPrimary,
+  });
 
   const pdfBytes = await pdfDoc.save();
 
@@ -359,11 +478,11 @@ async function generateForCampaign(
   const statsPayload = {
     campaign_id,
     advertiser_id,
-    report_period:         period,
-    total_kilometers:      totalKilometers,
+    report_period: period,
+    total_kilometers: totalKilometers,
     active_vehicles_count: activeVehicles,
     estimated_impressions: estimImpressions,
-    pdf_storage_url:       storagePath,
+    pdf_storage_url: storagePath,
   };
 
   let statsId: string;
@@ -373,7 +492,8 @@ async function generateForCampaign(
       .from("campaign_monthly_stats")
       .update(statsPayload)
       .eq("id", existing.id)
-      .select("id").single();
+      .select("id")
+      .single();
     if (updateErr || !updated) {
       return { ok: false, error: `Stats update failed: ${updateErr?.message}` };
     }
@@ -382,7 +502,8 @@ async function generateForCampaign(
     const { data: inserted, error: insertErr } = await admin
       .from("campaign_monthly_stats")
       .insert(statsPayload)
-      .select("id").single();
+      .select("id")
+      .single();
     if (insertErr || !inserted) {
       await admin.storage.from("campaign-reports").remove([storagePath]);
       return { ok: false, error: `Stats insert failed: ${insertErr?.message}` };
@@ -393,7 +514,7 @@ async function generateForCampaign(
   // ── Email (non-bloquant) ────────────────────────────────────────────────
   if (advertiserEmail) {
     const emailPayload = {
-      to:      advertiserEmail,
+      to: advertiserEmail,
       subject: `Votre rapport mensuel MoveSpot — ${periodLabel}`,
       html: `<p>Bonjour ${esc(advertiserName)},</p>
 <p>Votre rapport mensuel de performance pour <strong>${esc((campaign.spot_name as string | null) ?? "votre campagne")}</strong>

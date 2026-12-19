@@ -23,7 +23,9 @@ async function sha256Hex(text: string): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function testOpenAI(key: string): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
+async function testOpenAI(
+  key: string,
+): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -33,14 +35,21 @@ async function testOpenAI(key: string): Promise<{ ok: boolean; status: TestResul
       max_tokens: 1,
     }),
   });
-  if (res.status === 401 || res.status === 403) return { ok: false, status: "invalid_key", error: "Clé invalide" };
+  if (res.status === 401 || res.status === 403)
+    return { ok: false, status: "invalid_key", error: "Clé invalide" };
   if (res.status === 429) return { ok: true, status: "rate_limited" };
   if (res.ok) return { ok: true, status: "valid" };
   const body = await res.json().catch(() => ({}));
-  return { ok: false, status: "error", error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}` };
+  return {
+    ok: false,
+    status: "error",
+    error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}`,
+  };
 }
 
-async function testAnthropic(key: string): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
+async function testAnthropic(
+  key: string,
+): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -54,14 +63,21 @@ async function testAnthropic(key: string): Promise<{ ok: boolean; status: TestRe
       messages: [{ role: "user", content: "hi" }],
     }),
   });
-  if (res.status === 401 || res.status === 403) return { ok: false, status: "invalid_key", error: "Clé invalide" };
+  if (res.status === 401 || res.status === 403)
+    return { ok: false, status: "invalid_key", error: "Clé invalide" };
   if (res.status === 429) return { ok: true, status: "rate_limited" };
   if (res.ok) return { ok: true, status: "valid" };
   const body = await res.json().catch(() => ({}));
-  return { ok: false, status: "error", error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}` };
+  return {
+    ok: false,
+    status: "error",
+    error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}`,
+  };
 }
 
-async function testXAI(key: string): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
+async function testXAI(
+  key: string,
+): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
   const res = await fetch("https://api.x.ai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -71,14 +87,21 @@ async function testXAI(key: string): Promise<{ ok: boolean; status: TestResult["
       max_tokens: 1,
     }),
   });
-  if (res.status === 401 || res.status === 403) return { ok: false, status: "invalid_key", error: "Clé invalide" };
+  if (res.status === 401 || res.status === 403)
+    return { ok: false, status: "invalid_key", error: "Clé invalide" };
   if (res.status === 429) return { ok: true, status: "rate_limited" };
   if (res.ok) return { ok: true, status: "valid" };
   const body = await res.json().catch(() => ({}));
-  return { ok: false, status: "error", error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}` };
+  return {
+    ok: false,
+    status: "error",
+    error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}`,
+  };
 }
 
-async function testGoogle(key: string): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
+async function testGoogle(
+  key: string,
+): Promise<{ ok: boolean; status: TestResult["status"]; error?: string }> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${key}`;
   const res = await fetch(url, {
     method: "POST",
@@ -92,11 +115,16 @@ async function testGoogle(key: string): Promise<{ ok: boolean; status: TestResul
       return { ok: false, status: "invalid_key", error: "Clé invalide" };
     }
   }
-  if (res.status === 401 || res.status === 403) return { ok: false, status: "invalid_key", error: "Clé invalide" };
+  if (res.status === 401 || res.status === 403)
+    return { ok: false, status: "invalid_key", error: "Clé invalide" };
   if (res.status === 429) return { ok: true, status: "rate_limited" };
   if (res.ok) return { ok: true, status: "valid" };
   const body = await res.json().catch(() => ({}));
-  return { ok: false, status: "error", error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}` };
+  return {
+    ok: false,
+    status: "error",
+    error: (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${res.status}`,
+  };
 }
 
 Deno.serve(async (req: Request) => {
@@ -119,7 +147,10 @@ Deno.serve(async (req: Request) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
     if (authError || !user) {
       return new Response(JSON.stringify({ error: "Non autorisé" }), {
         status: 401,

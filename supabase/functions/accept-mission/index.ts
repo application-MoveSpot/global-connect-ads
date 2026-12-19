@@ -10,9 +10,9 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON_KEY         = Deno.env.get("SUPABASE_ANON_KEY")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,13 +31,19 @@ Deno.serve(async (req: Request) => {
   const userClient = createClient(SUPABASE_URL, ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user }, error: authErr } = await userClient.auth.getUser();
+  const {
+    data: { user },
+    error: authErr,
+  } = await userClient.auth.getUser();
   if (authErr || !user) return json({ error: "Unauthorized" }, 401);
 
   // ── Parse body ────────────────────────────────────────────────────────────
   let body: { mission_id: string };
-  try { body = await req.json(); }
-  catch { return json({ error: "Invalid JSON body" }, 400); }
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
 
   const { mission_id } = body;
   if (!mission_id) return json({ error: "mission_id is required" }, 422);
@@ -46,7 +52,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   const { data: result, error: rpcErr } = await admin.rpc("accept_dispatched_mission", {
-    p_mission_id:    mission_id,
+    p_mission_id: mission_id,
     p_installer_uid: user.id,
   });
 
@@ -58,10 +64,14 @@ Deno.serve(async (req: Request) => {
   const outcome = result as { ok: boolean; reason?: string; status?: string };
 
   if (!outcome.ok) {
-    const status = outcome.reason === "mission_not_found" ? 404
-                 : outcome.reason === "not_invited"       ? 403
-                 : outcome.reason === "already_taken"     ? 409
-                 : 422;
+    const status =
+      outcome.reason === "mission_not_found"
+        ? 404
+        : outcome.reason === "not_invited"
+          ? 403
+          : outcome.reason === "already_taken"
+            ? 409
+            : 422;
     return json({ error: outcome.reason, status: outcome.status }, status);
   }
 

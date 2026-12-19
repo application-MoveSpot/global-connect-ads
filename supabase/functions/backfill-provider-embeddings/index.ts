@@ -20,11 +20,9 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    serviceKey,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
 
   // Récupère tous les prestataires approuvés sans embedding
   const { data: providers, error: fetchError } = await supabase
@@ -38,10 +36,9 @@ Deno.serve(async (req) => {
   }
 
   if (!providers || providers.length === 0) {
-    return new Response(
-      JSON.stringify({ message: "Aucun prestataire à traiter", processed: 0 }),
-      { headers: { "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ message: "Aucun prestataire à traiter", processed: 0 }), {
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   let processed = 0;

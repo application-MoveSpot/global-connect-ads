@@ -20,7 +20,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // bundle files that live inside supabase/functions.
 function singleRelation<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) {
-    return value.length === 1 ? value[0] ?? null : null;
+    return value.length === 1 ? (value[0] ?? null) : null;
   }
   return value ?? null;
 }

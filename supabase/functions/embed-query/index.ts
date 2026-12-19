@@ -4,11 +4,17 @@ const corsHeaders = {
 };
 
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 // Modèle gte-small intégré à Supabase — gratuit, 384 dimensions, aucune clé externe requise.
 // @ts-ignore — Supabase.ai est injecté dans le runtime Edge Functions.
-declare const Supabase: { ai: { Session: new (model: string) => { run: (input: string, opts?: object) => Promise<Float32Array> } } };
+declare const Supabase: {
+  ai: {
+    Session: new (model: string) => {
+      run: (input: string, opts?: object) => Promise<Float32Array>;
+    };
+  };
+};
 
 const session = new Supabase.ai.Session("gte-small");
 

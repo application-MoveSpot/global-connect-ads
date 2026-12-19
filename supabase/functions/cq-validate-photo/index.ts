@@ -1,8 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL     = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTERNAL_SECRET  = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "";
 
 interface ValidatePhotoRequest {
   photo_request_id?: string;
@@ -18,9 +18,7 @@ function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number)
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.asin(Math.sqrt(a));
 }
 
@@ -37,7 +35,7 @@ function computeFraudFlags(
   photoLng: number | null,
   photoAccuracy: number | null,
   zoneLat?: number | null,
-  zoneLng?: number | null
+  zoneLng?: number | null,
 ): FraudFlags {
   const flags: FraudFlags = {
     no_gps: false,
@@ -136,7 +134,13 @@ Deno.serve(async (req) => {
       }
     }
 
-    const flags = computeFraudFlags(pr.photo_lat, pr.photo_lng, pr.photo_accuracy, zoneLat, zoneLng);
+    const flags = computeFraudFlags(
+      pr.photo_lat,
+      pr.photo_lng,
+      pr.photo_accuracy,
+      zoneLat,
+      zoneLng,
+    );
     const fraudScore = flags.fraud_score;
     const isSuspicious = fraudScore >= 40;
     const newCqStatus = isSuspicious ? "needs_human_review" : "auto_validated";
@@ -182,24 +186,43 @@ Deno.serve(async (req) => {
 
     // If suspicious → create moderation alert
     if (isSuspicious) {
-      await supabase.from("moderation_alerts").insert({
-        intent: "photo_fraud_suspected",
-        severity: fraudScore / 100,
-        flags: Object.entries(flags).filter(([key, value]) => key !== "fraud_score" && value === true).map(([key]) => key),
-        suggested_action: fraudScore >= 70 ? "reject_and_warn" : "human_review",
-        reviewed: false,
-        brief_id: null,
-        message_id: null,
-        conversation_id: null,
-        sender_id: pr.driver_id,
-      }).then((result) => result, () => null);
+      await supabase
+        .from("moderation_alerts")
+        .insert({
+          intent: "photo_fraud_suspected",
+          severity: fraudScore / 100,
+          flags: Object.entries(flags)
+            .filter(([key, value]) => key !== "fraud_score" && value === true)
+            .map(([key]) => key),
+          suggested_action: fraudScore >= 70 ? "reject_and_warn" : "human_review",
+          reviewed: false,
+          brief_id: null,
+          message_id: null,
+          conversation_id: null,
+          sender_id: pr.driver_id,
+        })
+        .then(
+          (result) => result,
+          () => null,
+        );
 
       // Notify admin
-      await supabase.from("notifications").insert({
-        user_id: null,
-        type: "photo_fraud_flagged",
-        payload: { photo_request_id: pr.id, campaign_id: pr.campaign_request_id, fraud_score: fraudScore, flags },
-      }).then((result) => result, () => null);
+      await supabase
+        .from("notifications")
+        .insert({
+          user_id: null,
+          type: "photo_fraud_flagged",
+          payload: {
+            photo_request_id: pr.id,
+            campaign_id: pr.campaign_request_id,
+            fraud_score: fraudScore,
+            flags,
+          },
+        })
+        .then(
+          (result) => result,
+          () => null,
+        );
 
       log.push(`→ fraud flagged for review (score=${fraudScore})`);
     }
@@ -237,8 +260,7 @@ Deno.serve(async (req) => {
 
   console.log(`[cq-validate-photo] ` + (log.join(" | ") || "nothing to do"));
 
-  return new Response(
-    JSON.stringify({ ok: true, log }),
-    { headers: { "Content-Type": "application/json" } }
-  );
+  return new Response(JSON.stringify({ ok: true, log }), {
+    headers: { "Content-Type": "application/json" },
+  });
 });

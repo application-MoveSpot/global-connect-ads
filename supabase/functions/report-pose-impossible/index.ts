@@ -24,19 +24,19 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const FROM_EMAIL        = "noreply@movespot.fr";
-const FROM_DOMAIN       = "movespot.fr";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const FROM_EMAIL = "noreply@movespot.fr";
+const FROM_DOMAIN = "movespot.fr";
 
 const OWNER_FAULT_CAUSES = new Set(["vehicle_dirty", "body_damage", "vehicle_absent"]);
 const PENALTY_AMOUNT_EUR = 30;
 
 const FAULT_CAUSE_LABELS: Record<string, string> = {
-  vehicle_dirty:  "Véhicule trop sale",
-  body_damage:    "Carrosserie endommagée / Surface incompatible",
+  vehicle_dirty: "Véhicule trop sale",
+  body_damage: "Carrosserie endommagée / Surface incompatible",
   vehicle_absent: "Véhicule absent au rendez-vous",
-  other:          "Autre contrainte matérielle",
+  other: "Autre contrainte matérielle",
 };
 
 const corsHeaders = {
@@ -58,7 +58,10 @@ Deno.serve(async (req: Request) => {
   const anonClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user }, error: authErr } = await anonClient.auth.getUser();
+  const {
+    data: { user },
+    error: authErr,
+  } = await anonClient.auth.getUser();
   if (authErr || !user) {
     return json({ error: "Unauthorized" }, 401);
   }
@@ -67,8 +70,8 @@ Deno.serve(async (req: Request) => {
 
   // ── Parse body ────────────────────────────────────────────────────────────
   let body: {
-    mission_id:  string;
-    reason:      string;
+    mission_id: string;
+    reason: string;
     photo_paths: Array<{ path: string; url: string | null }>;
     fault_cause: string;
   };
@@ -121,7 +124,9 @@ Deno.serve(async (req: Request) => {
   // ── Load mission (direct columns, no fragile FK joins) ────────────────────
   const { data: mission, error: missionErr } = await admin
     .from("installation_missions")
-    .select("id, status, scheduled_date, pose_impossible_reported_at, payee_user_id, campaign_request_id, fee_cents")
+    .select(
+      "id, status, scheduled_date, pose_impossible_reported_at, payee_user_id, campaign_request_id, fee_cents",
+    )
     .eq("id", mission_id)
     .single();
 
@@ -138,8 +143,11 @@ Deno.serve(async (req: Request) => {
   const ownFolder = `${user.id}/${mission_id}/`;
   for (const p of photo_paths) {
     if (
-      !p || typeof p.path !== "string" || p.path.includes("..") ||
-      !p.path.startsWith(ownFolder) || p.path.length <= ownFolder.length
+      !p ||
+      typeof p.path !== "string" ||
+      p.path.includes("..") ||
+      !p.path.startsWith(ownFolder) ||
+      p.path.length <= ownFolder.length
     ) {
       return json({ error: "photo_paths must be your own files for this mission" }, 422);
     }
@@ -173,7 +181,7 @@ Deno.serve(async (req: Request) => {
     .eq("id", mission.campaign_request_id)
     .single();
 
-  const campaignId       = campaign?.id ?? (mission.campaign_request_id as string);
+  const campaignId = campaign?.id ?? (mission.campaign_request_id as string);
   const advertiserUserId = campaign?.user_id ?? null;
 
   // Owner lives on the vehicle (vehicles.owner_id)
@@ -192,9 +200,9 @@ Deno.serve(async (req: Request) => {
   const { error: updateErr } = await admin
     .from("installation_missions")
     .update({
-      status:                       "failed_technical_impossible",
-      pose_impossible_reason:       reason.trim(),
-      pose_impossible_reported_at:  now,
+      status: "failed_technical_impossible",
+      pose_impossible_reason: reason.trim(),
+      pose_impossible_reported_at: now,
       fault_cause,
     })
     .eq("id", mission_id);
@@ -205,22 +213,19 @@ Deno.serve(async (req: Request) => {
   }
 
   // ── Campaign → incident ───────────────────────────────────────────────────
-  await admin
-    .from("campaign_requests")
-    .update({ pm_status: "incident" })
-    .eq("id", campaignId);
+  await admin.from("campaign_requests").update({ pm_status: "incident" }).eq("id", campaignId);
 
   // ── Refund pm_job (critical — hard fail on error) ─────────────────────────
   const { error: pmJobErr } = await admin.from("pm_jobs").insert({
     campaign_request_id: campaignId,
-    job_type:            "refund_pose_impossible",
-    status:              "pending",
-    user_id:             user.id,
+    job_type: "refund_pose_impossible",
+    status: "pending",
+    user_id: user.id,
     payload: {
       mission_id,
       fault_cause,
       photo_paths: safePhotoPaths,
-      reason:      reason.trim(),
+      reason: reason.trim(),
       reported_at: now,
     },
   });
@@ -234,27 +239,34 @@ Deno.serve(async (req: Request) => {
   if (OWNER_FAULT_CAUSES.has(fault_cause) && ownerUserId) {
     // 1. Penalty record
     const { error: penaltyErr } = await admin.from("owner_penalties").insert({
-      owner_user_id:       ownerUserId,
+      owner_user_id: ownerUserId,
       campaign_request_id: campaignId,
       mission_id,
       fault_cause,
-      amount_eur:          PENALTY_AMOUNT_EUR,
-      status:              "pending",
+      amount_eur: PENALTY_AMOUNT_EUR,
+      status: "pending",
     });
     if (penaltyErr) console.error("Failed to create owner penalty:", penaltyErr);
 
     // 2. Penalty pm_job
     const { error: penaltyJobErr } = await admin.from("pm_jobs").insert({
       campaign_request_id: campaignId,
-      job_type:            "penalty_owner_fault",
-      status:              "pending",
-      user_id:             user.id,
-      payload: { owner_user_id: ownerUserId, mission_id, fault_cause, amount_eur: PENALTY_AMOUNT_EUR },
+      job_type: "penalty_owner_fault",
+      status: "pending",
+      user_id: user.id,
+      payload: {
+        owner_user_id: ownerUserId,
+        mission_id,
+        fault_cause,
+        amount_eur: PENALTY_AMOUNT_EUR,
+      },
     });
     if (penaltyJobErr) console.error("pm_jobs insert error (penalty_owner_fault):", penaltyJobErr);
 
     // 3. Owner warning email via pgmq
-    const { data: { user: ownerAuth } } = await admin.auth.admin.getUserById(ownerUserId);
+    const {
+      data: { user: ownerAuth },
+    } = await admin.auth.admin.getUserById(ownerUserId);
     if (ownerAuth?.email) {
       const photoList = safePhotoPaths
         .filter((p) => typeof p.url === "string" && /^https:\/\//i.test(p.url))
@@ -264,14 +276,21 @@ Deno.serve(async (req: Request) => {
       await admin.rpc("enqueue_email", {
         queue_name: "transactional_emails",
         payload: {
-          message_id:      crypto.randomUUID(),
-          to:              ownerAuth.email,
-          from:            FROM_EMAIL,
-          sender_domain:   FROM_DOMAIN,
-          subject:         `[MoveSpot] ⚠️ Avertissement — Pose impossible constatée sur votre véhicule`,
-          html:            buildOwnerHtml({ fault_cause, reason: reason.trim(), photoList, campaignId, mission_id, now }),
-          text:            `Pose impossible. Cause : ${FAULT_CAUSE_LABELS[fault_cause]}. Raison : ${reason.trim()}. Pénalité : ${PENALTY_AMOUNT_EUR} €.`,
-          label:           "owner_fault_warning",
+          message_id: crypto.randomUUID(),
+          to: ownerAuth.email,
+          from: FROM_EMAIL,
+          sender_domain: FROM_DOMAIN,
+          subject: `[MoveSpot] ⚠️ Avertissement — Pose impossible constatée sur votre véhicule`,
+          html: buildOwnerHtml({
+            fault_cause,
+            reason: reason.trim(),
+            photoList,
+            campaignId,
+            mission_id,
+            now,
+          }),
+          text: `Pose impossible. Cause : ${FAULT_CAUSE_LABELS[fault_cause]}. Raison : ${reason.trim()}. Pénalité : ${PENALTY_AMOUNT_EUR} €.`,
+          label: "owner_fault_warning",
           idempotency_key: `pose-impossible-owner-${mission_id}`,
         },
       });
@@ -280,19 +299,27 @@ Deno.serve(async (req: Request) => {
 
   // ── Advertiser email (non-blocking) ───────────────────────────────────────
   if (advertiserUserId) {
-    const { data: { user: advertiserAuth } } = await admin.auth.admin.getUserById(advertiserUserId);
+    const {
+      data: { user: advertiserAuth },
+    } = await admin.auth.admin.getUserById(advertiserUserId);
     if (advertiserAuth?.email) {
       await admin.rpc("enqueue_email", {
         queue_name: "transactional_emails",
         payload: {
-          message_id:      crypto.randomUUID(),
-          to:              advertiserAuth.email,
-          from:            FROM_EMAIL,
-          sender_domain:   FROM_DOMAIN,
-          subject:         `[MoveSpot] ⚠️ Incident — Pose impossible sur votre campagne`,
-          html:            buildAdvertiserHtml({ fault_cause, reason: reason.trim(), campaignId, mission_id, now }),
-          text:            `Votre campagne a rencontré un incident de pose impossible. Remboursement sous 7 jours ouvrés (CGU Art. 15bis).`,
-          label:           "advertiser_pose_impossible",
+          message_id: crypto.randomUUID(),
+          to: advertiserAuth.email,
+          from: FROM_EMAIL,
+          sender_domain: FROM_DOMAIN,
+          subject: `[MoveSpot] ⚠️ Incident — Pose impossible sur votre campagne`,
+          html: buildAdvertiserHtml({
+            fault_cause,
+            reason: reason.trim(),
+            campaignId,
+            mission_id,
+            now,
+          }),
+          text: `Votre campagne a rencontré un incident de pose impossible. Remboursement sous 7 jours ouvrés (CGU Art. 15bis).`,
+          label: "advertiser_pose_impossible",
           idempotency_key: `pose-impossible-advertiser-${mission_id}`,
         },
       });
@@ -300,25 +327,31 @@ Deno.serve(async (req: Request) => {
   }
 
   // ── Admin broadcast (non-blocking) ────────────────────────────────────────
-  const { data: adminRoles } = await admin
-    .from("user_roles")
-    .select("user_id")
-    .eq("role", "admin");
+  const { data: adminRoles } = await admin.from("user_roles").select("user_id").eq("role", "admin");
 
   for (const adminRow of adminRoles ?? []) {
-    const { data: { user: adminAuth } } = await admin.auth.admin.getUserById(adminRow.user_id);
+    const {
+      data: { user: adminAuth },
+    } = await admin.auth.admin.getUserById(adminRow.user_id);
     if (!adminAuth?.email) continue;
     await admin.rpc("enqueue_email", {
       queue_name: "transactional_emails",
       payload: {
-        message_id:      crypto.randomUUID(),
-        to:              adminAuth.email,
-        from:            FROM_EMAIL,
-        sender_domain:   FROM_DOMAIN,
-        subject:         `[MoveSpot Admin] 🚨 Pose impossible — Mission ${mission_id.slice(0, 8)}`,
-        html:            buildAdminHtml({ fault_cause, reason: reason.trim(), campaignId, mission_id, now, poseur_id: user.id }),
-        text:            `Pose impossible signalée. Mission : ${mission_id}. Cause : ${FAULT_CAUSE_LABELS[fault_cause]}.`,
-        label:           "admin_pose_impossible",
+        message_id: crypto.randomUUID(),
+        to: adminAuth.email,
+        from: FROM_EMAIL,
+        sender_domain: FROM_DOMAIN,
+        subject: `[MoveSpot Admin] 🚨 Pose impossible — Mission ${mission_id.slice(0, 8)}`,
+        html: buildAdminHtml({
+          fault_cause,
+          reason: reason.trim(),
+          campaignId,
+          mission_id,
+          now,
+          poseur_id: user.id,
+        }),
+        text: `Pose impossible signalée. Mission : ${mission_id}. Cause : ${FAULT_CAUSE_LABELS[fault_cause]}.`,
+        label: "admin_pose_impossible",
         idempotency_key: `pose-impossible-admin-${mission_id}-${adminRow.user_id}`,
       },
     });
@@ -326,9 +359,9 @@ Deno.serve(async (req: Request) => {
 
   // ── Success ───────────────────────────────────────────────────────────────
   return json({
-    ok:          true,
+    ok: true,
     mission_id,
-    status:      "failed_technical_impossible",
+    status: "failed_technical_impossible",
     reported_at: now,
     fault_cause,
     owner_fault: OWNER_FAULT_CAUSES.has(fault_cause),
@@ -339,7 +372,14 @@ Deno.serve(async (req: Request) => {
 // Email templates (minimal HTML)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function buildOwnerHtml(p: { fault_cause: string; reason: string; photoList: string; campaignId: string; mission_id: string; now: string }): string {
+function buildOwnerHtml(p: {
+  fault_cause: string;
+  reason: string;
+  photoList: string;
+  campaignId: string;
+  mission_id: string;
+  now: string;
+}): string {
   return `<h2>⚠️ Pose impossible constatée sur votre véhicule</h2>
 <p>Cause constatée : <strong>${FAULT_CAUSE_LABELS[p.fault_cause]}</strong></p>
 <p><strong>Détail :</strong> ${esc(p.reason)}</p>
@@ -351,7 +391,13 @@ ${p.photoList ? `<p><strong>Preuves photos :</strong><br/>${p.photoList}</p>` : 
 <p>Contestez via votre espace propriétaire dans les 48 h.</p>`;
 }
 
-function buildAdvertiserHtml(p: { fault_cause: string; reason: string; campaignId: string; mission_id: string; now: string }): string {
+function buildAdvertiserHtml(p: {
+  fault_cause: string;
+  reason: string;
+  campaignId: string;
+  mission_id: string;
+  now: string;
+}): string {
   return `<h2>⚠️ Incident sur votre campagne publicitaire</h2>
 <p>Une pose impossible a été signalée pour votre campagne.</p>
 <p><strong>Cause :</strong> ${FAULT_CAUSE_LABELS[p.fault_cause]}</p>
@@ -362,7 +408,14 @@ function buildAdvertiserHtml(p: { fault_cause: string; reason: string; campaignI
 Vous serez notifié par email dès que le virement est effectué.</p>`;
 }
 
-function buildAdminHtml(p: { fault_cause: string; reason: string; campaignId: string; mission_id: string; now: string; poseur_id: string }): string {
+function buildAdminHtml(p: {
+  fault_cause: string;
+  reason: string;
+  campaignId: string;
+  mission_id: string;
+  now: string;
+  poseur_id: string;
+}): string {
   return `<h2>🚨 Pose impossible signalée</h2>
 <table>
 <tr><td><strong>Mission</strong></td><td>${esc(p.mission_id)}</td></tr>

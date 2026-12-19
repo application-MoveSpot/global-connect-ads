@@ -10,11 +10,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Resend } from "npm:resend";
 
-const SUPABASE_URL             = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const RESEND_API_KEY           = Deno.env.get("RESEND_API_KEY")!;
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 // Secret partagé entre la DB (app.support_webhook_secret) et cette fonction
-const SUPPORT_WEBHOOK_SECRET   = Deno.env.get("SUPPORT_WEBHOOK_SECRET") ?? "";
+const SUPPORT_WEBHOOK_SECRET = Deno.env.get("SUPPORT_WEBHOOK_SECRET") ?? "";
 
 const resend = new Resend(RESEND_API_KEY);
 
@@ -113,7 +113,6 @@ Deno.serve(async (req) => {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("send-support-reminder error:", message);
