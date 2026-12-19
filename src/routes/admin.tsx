@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect, useLocation, useNavigate, type Parse
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { VEHICLE_PUBLIC_COLUMNS, fetchVehiclesPrivate } from "@/lib/fleet/vehicle-private";
 import { isAdmin, checkAdminMFA } from "@/lib/admin/isAdmin";
 import { AppHeader } from "@/components/app/AppHeader";
 import { RouteSummary } from "@/components/shared/RouteSummary";
@@ -119,7 +120,7 @@ function AdminPage() {
         .limit(100);
       const vehQ = supabase
         .from("vehicles")
-        .select("*")
+        .select(VEHICLE_PUBLIC_COLUMNS)
         .order("created_at", { ascending: false })
         .limit(100);
       if (statusFilter !== "all") {
@@ -131,7 +132,15 @@ function AdminPage() {
           await withTimeout(Promise.all([reqQ, vehQ]), "Le chargement des données");
         if (reqError || vehError) throw reqError ?? vehError;
         setRequests((reqs as Request[]) ?? []);
-        setVehicles((vehs as Vehicle[]) ?? []);
+        const priv = await fetchVehiclesPrivate(supabase);
+        setVehicles(
+          ((vehs as unknown as Vehicle[]) ?? []).map((v) => ({
+            ...v,
+            admin_notes: priv.get(v.id)?.admin_notes ?? null,
+            ai_verification:
+              (priv.get(v.id)?.ai_verification as Vehicle["ai_verification"]) ?? null,
+          })),
+        );
       } catch (error) {
         setDataError(error instanceof Error ? error.message : t("admin.dashboard.load_error"));
         setRequests([]);

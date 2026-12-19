@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { VEHICLE_PUBLIC_COLUMNS } from "@/lib/fleet/vehicle-private";
 import type { Skill, VehicleSkillRow, DriverSkillRow } from "./types";
 
 // ─── Catalog ─────────────────────────────────────────────────────────────────
@@ -135,7 +136,7 @@ export const filterFleetBySkills = createServerFn({ method: "GET" })
     // Récupère les associations véhicule ↔ skill
     const { data: rows, error } = await context.supabase
       .from("vehicle_skills")
-      .select("vehicle_id, vehicles(*)")
+      .select(`vehicle_id, vehicles(${VEHICLE_PUBLIC_COLUMNS})`)
       .in("skill_id", skillIds);
 
     if (error) throw new Error(error.message);
