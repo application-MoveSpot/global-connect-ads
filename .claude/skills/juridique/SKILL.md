@@ -288,3 +288,11 @@ Depuis février 2024, les plateformes intermédiaires UE doivent :
 > ⚠️ La réglementation évolue. Toujours vérifier les textes en vigueur sur Légifrance (legifrance.gouv.fr) avant toute action.
 
 > ⚠️ **Jamais** stocker d'informations juridiquement sensibles (conclusions, positions adverses, correspondances litigieuses) dans le code ou les commentaires de commit.
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

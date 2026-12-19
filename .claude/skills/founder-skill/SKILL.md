@@ -234,3 +234,11 @@ Questions ? DM ou WhatsApp [numéro Garry — à compléter]
 - Créer du contenu publicitaire sans base de tarif vérifiée (utilise uniquement les valeurs du tableau "Mémoire Opérationnelle").
 - Envoyer des communications sans opt-out RGPD.
 - Lire `.env`, `.env.local` ou tout fichier de secrets.
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

@@ -146,6 +146,14 @@ npm run start             # wrangler dev --port 3000 (Miniflare local, sans auth
 - **Zéro secret en dur** : interdiction absolue d'écrire `sk_test_` ou `sk_live_` en clair dans le code. Pattern de split dans les tests : `const SK = "sk" + "_test_"`.
 - **Stripe** : utiliser `VITE_PAYMENTS_CLIENT_TOKEN` (Lovable) côté client ; `STRIPE_SECRET_KEY` uniquement via `process.env` côté serveur/tests.
 
+### Mentions légales de l'éditeur (tous les agents)
+
+- **Mention courte** sur tout support public (pied de page, e-mail, PDF, deck, vidéo, publication, facture, contrat) : `MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`.
+- **MoveSpot est un entrepreneur individuel (EI)** : jamais « société », « SAS », « SASU » ni « salariés » pour le décrire.
+- **TVA** : franchise en base, « TVA non applicable, art. 293 B du CGI » sur les factures ; MoveSpot ne facture pas de TVA.
+- **Source unique** du texte complet : la page `/mentions-legales` (`src/routes/mentions-legales.tsx`). Ne jamais la recopier de mémoire ; information absente = `[À CONFIRMER]`.
+- Changer une mention est une décision du fondateur. Contrôle avant publication : `/garde-fou` (domaine 9).
+
 ### Gestion du contexte (règle de session)
 
 - **Sous-agents obligatoires** pour toute exploration large : lecture de migrations multiples, scan i18n, analyse de logs, recherche cross-fichiers. Garder le contexte principal propre.

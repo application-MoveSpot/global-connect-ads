@@ -223,3 +223,11 @@ Structure obligatoire sur tout composant liste/tableau :
 | Carte de données | `Card` | bg night-raised, border brand-border |
 | Tooltip info | `Tooltip` | bg night-subtle, text-sm |
 | Popover détail | `Popover` | bg night-raised, shadow-lg |
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

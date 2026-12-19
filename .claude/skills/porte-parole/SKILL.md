@@ -191,3 +191,11 @@ Canaux officiels               : presse@move-spot.com + @movespot_pub
 [ ] Pas de promesses non contractuelles ("garantie de X résultats")
 [ ] Relu par l'agent /juridique si mention légale ou réglementaire
 ```
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

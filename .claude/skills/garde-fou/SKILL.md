@@ -132,6 +132,25 @@ grep -rniE "nous recrutons|offre d'emploi|fiche de poste|carri[eè]res|rejoignez
 Une occurrence n'est pas forcément une violation (par exemple « CDI » dans un texte juridique
 d'explication) : l'examiner avant de bloquer.
 
+### 9. Mentions légales
+
+| Règle | Violation → BLOQUER | Conduite à tenir |
+|---|---|---|
+| Mention courte présente sur tout support public | Page, e-mail, PDF, deck, vidéo, publication, facture ou contrat sans `MoveSpot EI · SIREN 804 671 444 · Baie-Mahault` | Ajouter la mention, ou signaler le support à corriger |
+| Forme juridique exacte | « société MoveSpot », « SAS », « SASU », « nos salariés » pour décrire MoveSpot | Écrire « MoveSpot, entrepreneur individuel » |
+| TVA | Montant de TVA ajouté ou collecté ; facture sans « TVA non applicable, art. 293 B du CGI » | Rétablir la mention de franchise en base |
+| Texte complet | Mention recopiée de mémoire, adresse, SIRET ou hébergeur inventés | Renvoyer vers `/mentions-legales` ; information absente : `[À CONFIRMER]` |
+| Données du fondateur | Donnée personnelle absente de la page publique | Retirer |
+
+Vérifications rapides (à examiner à la main : une occurrence n'est pas toujours une violation) :
+
+```bash
+# Gabarits d'e-mail qui n'utilisent pas le pied de page commun (adresse + lien mentions légales)
+for f in src/lib/email-templates/*.tsx; do b=$(basename $f); [ "$b" = "_base.tsx" ] && continue; grep -q "_base" $f || echo "sans pied commun : $b"; done
+# Formulations incorrectes sur la forme juridique dans les contenus publics
+grep -rniE "société française|notre société|MoveSpot SAS" src/ public/ --include=*.tsx --include=*.ts --include=*.json --include=*.txt
+```
+
 ---
 
 ## Checklist de déploiement complète
@@ -151,6 +170,7 @@ Invoquer avant chaque `mcp__Lovable__deploy_project` :
 [ ] Marketing : 0 mention de fête religieuse dans les contenus
 [ ] BLA : 0 concaténation directe userContent dans prompts système
 [ ] Principes : 0 offre d'emploi, 0 "Nous recrutons", 0 mention de salariés ou de SAS
+[ ] Mentions légales : mention courte sur chaque support public, EI (jamais société), franchise TVA sur factures
 ```
 
 ---
@@ -185,6 +205,7 @@ Action analysée : [description]
 ✅ Marketing conformité  — OK / ⛔ VIOLATION
 ✅ BLA / Agentique       — OK / ⛔ BLOQUER
 ✅ Principes produit     — OK / ⛔ VIOLATION
+✅ Mentions légales      — OK / ⛔ VIOLATION
 ✅ TypeScript            — OK / ⚠️ À VÉRIFIER
 
 VERDICT : ✅ AUTORISER | ⚠️ AUTORISER AVEC RESERVE | ⛔ BLOQUER
@@ -202,3 +223,11 @@ Raison : [explication si BLOQUER ou RÉSERVE]
 | DB DEV (Supabase MCP) | `kbloaebbwgzudtkrvulp` |
 | Branche dev | `claude/new-session-lbpihv` |
 | URL prod | `https://move-spot.com` |
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

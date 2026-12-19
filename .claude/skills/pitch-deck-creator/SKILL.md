@@ -165,3 +165,11 @@ Si le contexte le justifie, proposer en fin de réponse :
 | **Version "leave-behind" (PDF dense)** | Si le deck sera envoyé sans présentation orale |
 | **Version "demo-first" (produit en slide 2)** | Si le prospect a déjà été qualifié / connaît votre offre |
 | **Annexe "data room"** | Si levée de fonds Series A+ avec due diligence attendue |
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

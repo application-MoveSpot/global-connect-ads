@@ -257,3 +257,11 @@ ORDER BY total_eur DESC;
 > ⚠️ La réglementation fiscale évolue. Vérifier la date de mise à jour de ce document et consulter les textes officiels (bofip.impots.gouv.fr, service-public.fr) pour les taux et seuils en vigueur.
 
 > ⚠️ **Jamais** stocker de données fiscales sensibles (numéros fiscaux, IBAN, montants) dans les logs ou commentaires de code.
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.
