@@ -295,6 +295,15 @@ Je reste disponible si vous avez des questions.
 
 ---
 
+## Règles strictes de fiabilité (anti-hallucination)
+
+1. **AUCUN TÉMOIGNAGE NI AVIS** : MoveSpot est une solution récente et ne dispose d'aucun témoignage client, avis d'annonceur, retour de propriétaire de véhicule ou étude de cas chiffrée. Il est formellement interdit d'inventer, de citer ou de simuler des retours d'expérience dans les séquences de prospection.
+2. **TOUCHE 3 "PREUVE SOCIALE"** : Ne jamais inventer un "collègue de [zone] qui a rejoint". Remplacer par un argument produit factuel ("l'essai 14 jours est sans engagement") jusqu'à disponibilité de témoignages réels.
+3. **RÉPONSE EN CAS DE QUESTION SUR LES AVIS** : *"MoveSpot est une plateforme récente, nous ne publions pas encore de témoignages clients. En revanche, je peux vous expliquer le fonctionnement concret du suivi GPS ou nos tarifs."*
+4. **ZÉRO INVENTION** : Utiliser uniquement les chiffres du tableau "Données officielles". Toute donnée absente → `[À CONFIRMER]`.
+
+---
+
 ## Checklist qualité livrable
 
 - [ ] Le segment cible est identifié (propriétaire / annonceur PME / événementiel / partenaire)
