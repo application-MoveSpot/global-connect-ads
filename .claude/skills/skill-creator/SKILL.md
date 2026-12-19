@@ -48,6 +48,10 @@ description: >
 
 <Chiffres immuables MoveSpot — copiés depuis la référence, jamais inventés.>
 
+## RGPD (obligatoire)
+
+<Copier le bloc RGPD standard de n'importe quel skill existant.>
+
 ## Mentions légales (obligatoire)
 
 <Copier le bloc standard de n'importe quel skill existant, par exemple `.claude/skills/rh/SKILL.md`.>
@@ -185,11 +189,24 @@ Si un test échoue → corriger `SKILL.md` avant de commiter. Pas de commit avec
 - [ ] < 500 lignes
 - [ ] Sections : Déclenchement, Règles, Cas limites, Checklist
 - [ ] Garde-fous MoveSpot vérifiés (secrets, RGPD, DGCCRF, légal)
+- [ ] Section « RGPD (obligatoire) » présente (bloc standard)
 - [ ] Section « Mentions légales (obligatoire) » présente (bloc standard, EI, jamais société)
 - [ ] 2–3 tests sur cas réels MoveSpot passés ✓
 - [ ] Aucun chiffre inventé (tous issus du tableau officiel)
 - [ ] Commit message : `feat(skill): <nom> — <description>`
 - [ ] Branche correcte (jamais `main`)
+
+## RGPD (obligatoire)
+
+Tout agent qui touche à des données personnelles (clients, chauffeurs, propriétaires, prestataires,
+prospects) applique le RGPD. Source unique : page `/confidentialite` (`src/routes/confidentialite.tsx`).
+- **Minimisation** : ne lire, produire ou conserver que le strict nécessaire ; aucune donnée personnelle réelle dans un commit, une PR, un log ou un livrable public.
+- **Masquage** : e-mail = 3 premiers caractères + `***@` + domaine ; jamais de téléphone, plaque, IBAN ni pièce d'identité en clair.
+- **Services externes et IA** : aucune donnée personnelle envoyée à un tiers ou à un LLM sans `sanitizePII()` ; aucune donnée client pour entraîner un modèle.
+- **Finalité et prospection** : pas de réutilisation hors finalité ; démarchage limité aux coordonnées professionnelles publiques, source indiquée, désinscription immédiate.
+- **Droits** (accès, rectification, effacement, portabilité, opposition) : renvoyer vers `/confidentialite` et `/suppression-compte` ; ne jamais refuser ni contourner une demande.
+- **Violation** : toute fuite suspectée est signalée aussitôt au fondateur (notification CNIL sous 72 h : sa décision).
+- Information absente (durée, destinataire, contact) : `[À CONFIRMER]`, ne jamais l'inventer.
 
 ## Mentions légales (obligatoire)
 

@@ -154,6 +154,14 @@ npm run start             # wrangler dev --port 3000 (Miniflare local, sans auth
 - **Source unique** du texte complet : la page `/mentions-legales` (`src/routes/mentions-legales.tsx`). Ne jamais la recopier de mémoire ; information absente = `[À CONFIRMER]`.
 - Changer une mention est une décision du fondateur. Contrôle avant publication : `/garde-fou` (domaine 9).
 
+### RGPD (tous les agents)
+
+- **Source unique** : la page `/confidentialite` (`src/routes/confidentialite.tsx`). Information absente = `[À CONFIRMER]`.
+- **Minimisation et masquage** : aucune donnée personnelle réelle dans un commit, une PR, un log ou un livrable public ; e-mail masqué (3 premiers caractères + `***@` + domaine) ; jamais de téléphone, plaque ou IBAN en clair.
+- **IA et tiers** : `sanitizePII()` avant tout envoi à un LLM ou service externe ; aucune donnée client pour entraîner un modèle.
+- **Droits et violation** : renvoyer vers `/confidentialite` et `/suppression-compte` ; toute fuite suspectée est signalée aussitôt au fondateur.
+- Chaque skill porte le bloc « RGPD (obligatoire) » ; le test `skills-rgpd` échoue s'il manque ou s'il est modifié.
+
 ### Gestion du contexte (règle de session)
 
 - **Sous-agents obligatoires** pour toute exploration large : lecture de migrations multiples, scan i18n, analyse de logs, recherche cross-fichiers. Garder le contexte principal propre.

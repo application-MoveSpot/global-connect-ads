@@ -77,6 +77,20 @@ move-spot.com
 
 ---
 
+## RGPD — obligatoire pour tous les agents
+
+| Règle | Application |
+|---|---|
+| Source unique | Page publique `/confidentialite` = `src/routes/confidentialite.tsx` (finalités, durées, sous-traitants, droits, CNIL). Ne jamais la recopier de mémoire |
+| Minimisation | Ne lire, produire ou conserver que le strict nécessaire ; aucune donnée personnelle réelle dans un commit, une PR, un log ou un livrable public |
+| Masquage | E-mail : 3 premiers caractères + `***@` + domaine ; jamais de téléphone, plaque, IBAN ni pièce d'identité en clair |
+| IA et tiers | Aucune donnée personnelle envoyée à un tiers ou à un LLM sans `sanitizePII()` ; aucune donnée client pour entraîner un modèle |
+| Prospection | Coordonnées professionnelles publiques uniquement, source indiquée, désinscription immédiate |
+| Droits | Accès, rectification, effacement, portabilité, opposition : renvoyer vers `/confidentialite` et `/suppression-compte` |
+| Violation | Fuite suspectée : prévenir aussitôt le fondateur (notification CNIL sous 72 h = sa décision) |
+
+Information absente (durée, destinataire, contact) : `[À CONFIRMER]`. Contrôle avant publication : `/garde-fou`.
+
 ## Checklist démarrage session
 
 - [ ] Confirmer branche : `git branch` → doit être `claude/new-session-lbpihv`
