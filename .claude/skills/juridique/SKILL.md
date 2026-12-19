@@ -97,7 +97,7 @@ La publicité apposée sur véhicules en circulation est **réglementée** :
 | Alcool | Loi Évin (1991) — mentions sanitaires obligatoires |
 | Tabac | Interdit totalement |
 | Médicaments | Autorisation préalable ANSM |
-| Jeux d'argent | Mention "Jouer comporte des risques" obligatoire (ARJEL) |
+| Jeux d'argent | Mention "Jouer comporte des risques" obligatoire (ANJ) |
 | Crédit / prêt | Mention légale APR + durée obligatoires |
 | Alimentation enfants | Charte ARPP recommandée |
 | Références religieuses | **INTERDIT dans les supports MoveSpot** (règle interne) |
@@ -121,7 +121,7 @@ La publicité apposée sur véhicules en circulation est **réglementée** :
 |---|---|---|
 | Email, nom, téléphone | Contrat (art. 6.1.b RGPD) | Durée contrat + 5 ans |
 | SIRET, TVA intracom | Obligation légale (art. 6.1.c) | 10 ans (comptabilité) |
-| GPS véhicule (tracking) | Consentement (art. 6.1.a) | 90 jours glissants |
+| GPS véhicule (tracking) | Consentement (art. 6.1.a) | 13 mois maximum, puis anonymisation (`/confidentialite` fait foi) |
 | Données de paiement | Contrat + obligation légale | 13 mois (rétrofacturation) |
 | Photos d'installation | Contrat | Durée campagne + 2 ans |
 | Logs de connexion | Intérêt légitime (art. 6.1.f) | 12 mois |
@@ -145,11 +145,11 @@ Le tracking GPS des véhicules est une **donnée de localisation** (donnée sens
 - Mention dans la politique de confidentialité
 - Pas de tracking GPS en dehors des heures de campagne active
 - Accès aux données GPS limité aux annonceurs de la campagne concernée (RLS)
-- Anonymisation après 90 jours
+- Anonymisation après 13 mois (durée publiée sur `/confidentialite`, qui fait foi)
 
 ### DPO (Délégué à la Protection des Données)
 
-MoveSpot doit désigner un DPO si > 250 salariés OU traitement systématique à grande échelle. En phase de lancement : désignation facultative mais recommandée. Contact DPO à publier sur le site.
+La désignation d'un DPO est obligatoire notamment pour une autorité publique, en cas de suivi régulier et systématique de personnes à grande échelle ou de traitement à grande échelle de données sensibles (art. 37 RGPD) ; elle ne dépend pas d'un nombre de salariés. À évaluer avec un conseil. En phase de lancement : désignation facultative mais recommandée. Contact DPO à publier sur le site.
 
 ### Registre des traitements (Art. 30 RGPD)
 
@@ -160,6 +160,7 @@ Obligation de tenir un registre. Entrées minimales pour MoveSpot :
 4. Tracking GPS des véhicules
 5. Marketing et newsletter
 6. Logs de sécurité et anti-fraude
+7. Prospection commerciale B2B (intérêt légitime, 3 ans, liste d'opposition)
 
 ---
 
@@ -184,6 +185,18 @@ Depuis février 2024, les plateformes intermédiaires UE doivent :
 - Mettre en place un **système de signalement** des contenus illicites
 - Vérifier l'identité des annonceurs professionnels (KYB — Know Your Business)
 - Conserver les preuves d'affichage (photos) pendant la durée légale
+
+---
+
+## Prospection commerciale B2B (MoveSpot prospecte des professionnels)
+
+Cadre à vérifier sur CNIL / Légifrance avant toute décision (références de mémoire) :
+- **Message électronique** (e-mail, SMS, messagerie, message privé de réseau social) : l'art. L34-5 CPCE exige le consentement pour les particuliers ; pour un **professionnel**, pas de consentement préalable si l'offre est en rapport avec son activité, qu'il a été informé au recueil et qu'il peut s'opposer.
+- **Collecte indirecte** (source publique) : information de la personne au plus tard à la première communication (art. 14 RGPD) ; renvoyer vers `/confidentialite`, qui doit contenir la section « Prospection commerciale ».
+- **Base légale** : intérêt légitime (art. 6.1.f) ; garder une courte note de mise en balance. **Opposition** : droit absolu, STOP immédiat, liste d'opposition minimale.
+- **Durée** : 3 ans à compter de la collecte ou du dernier contact **émanant du prospect** (et non de nos relances) : voir `/confidentialite`.
+- **Règles des plateformes** (distinctes du RGPD) : WhatsApp (accord préalable pour les messages commerciaux), LinkedIn (pas d'export ni d'automatisation).
+- Méthode opérationnelle : skill `prospection`, section « Conformité RGPD de la prospection ».
 
 ---
 
@@ -223,7 +236,7 @@ Depuis février 2024, les plateformes intermédiaires UE doivent :
 |---|---|---|
 | B2C (consommateur) | Tribunal du domicile du consommateur | Clause d'attribution interdite |
 | B2B (professionnel) | Tribunal de commerce de Paris | Si CGV le prévoient |
-| DOM (Guadeloupe) | TGI de Pointe-à-Pitre | Même droit français applicable |
+| DOM (Guadeloupe) | Tribunal judiciaire de Pointe-à-Pitre | Même droit français applicable |
 
 ---
 
@@ -234,7 +247,7 @@ Depuis février 2024, les plateformes intermédiaires UE doivent :
 | Point | Détail |
 |---|---|
 | Droit applicable | Droit français (Code civil, Code de la consommation) |
-| Juridictions | TGI Pointe-à-Pitre, CA Basse-Terre |
+| Juridictions | Tribunal judiciaire de Pointe-à-Pitre, CA Basse-Terre |
 | Réglementation pub extérieure | Mêmes règles Code environnement L581 |
 | Droit du travail | Code du travail + accord collectif outre-mer |
 | Délai courrier recommandé | Augmenter à 21 jours (éloignement géographique) |
@@ -256,7 +269,7 @@ Depuis février 2024, les plateformes intermédiaires UE doivent :
 [ ] Politique de confidentialité RGPD publiée sur le site
 [ ] Registre des traitements tenu à jour
 [ ] Médiateur de la consommation référencé et mentionné dans les CGV
-[ ] Mentions légales complètes (SIRET, capital social, directeur de publication)
+[ ] Mentions légales complètes (SIRET, adresse, directeur de publication) : jamais de capital social, MoveSpot est un EI
 [ ] Cookie banner conforme CNIL (consentement explicite)
 [ ] Vérification contenu publicitaire : aucune référence religieuse
 ```
