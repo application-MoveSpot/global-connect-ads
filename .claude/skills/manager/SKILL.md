@@ -23,6 +23,7 @@ Orchestrateur central du projet MoveSpot. Coordonne tous les agents spécialisé
 | **perf-audit** | `/perf-audit` | Lighthouse CI, Core Web Vitals, bundle size, N+1 |
 | **test-app** | `/test-app` | Tests unitaires + E2E Playwright |
 | **bla-harden** | `/bla-harden` | Sécurité agents LLM, prompt injection |
+| **admin** | `/admin` | Compte administrateur : MFA, intrusions, files à valider, finances (lecture seule) |
 | **security-fix** | `/security-fix` | Applique les corrections de sécurité |
 | **security-review** | `/security-review` | Review de code axée sécurité |
 | **pitch-deck-creator** | `/pitch-deck-creator` | Decks investisseur / commercial B2B |
@@ -90,6 +91,7 @@ gh api repos/application-MoveSpot/global-connect-ads/commits/HEAD/check-runs --j
 | Si la tâche concerne... | Déléguer à |
 |---|---|
 | Faille sécurité, finding Lovable, RLS | `/cybersec` |
+| Compte admin, MFA, files à valider (virements, remboursements) | `/admin` |
 | Lenteur page, score Lighthouse, images | `/perf-audit` |
 | Test qui échoue, régression, nouveau spec | `/test-app` |
 | Agent LLM, prompt injection, Edge Function AI | `/bla-harden` |
