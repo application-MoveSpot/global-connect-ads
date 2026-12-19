@@ -186,8 +186,11 @@ function CreativeMissionCard({ mission }: { mission: CreativeMission }) {
 
           {revisionOpen && (
             <div className="space-y-2">
-              <label className="text-sm font-medium">Note de révision</label>
+              <label htmlFor={`review-note-${mission.id}`} className="text-sm font-medium">
+                Note de révision
+              </label>
               <textarea
+                id={`review-note-${mission.id}`}
                 value={revisionNote}
                 onChange={(e) => setRevisionNote(e.target.value)}
                 rows={3}

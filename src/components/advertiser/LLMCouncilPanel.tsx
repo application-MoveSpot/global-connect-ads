@@ -286,10 +286,14 @@ export function LLMCouncilPanel() {
           <h2 className="font-semibold">Votre brief publicitaire</h2>
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="llmcouncilpanel-1"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Titre du brief *
               </label>
               <input
+                id="llmcouncilpanel-1"
                 value={fields.title}
                 onChange={set("title")}
                 placeholder="Ex : Lancement snack végétal — été 2026"
@@ -297,10 +301,14 @@ export function LLMCouncilPanel() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="llmcouncilpanel-2"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Description / message principal *
               </label>
               <textarea
+                id="llmcouncilpanel-2"
                 value={fields.description}
                 onChange={set("description")}
                 rows={4}
@@ -310,10 +318,14 @@ export function LLMCouncilPanel() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="llmcouncilpanel-3"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Objectif
                 </label>
                 <input
+                  id="llmcouncilpanel-3"
                   value={fields.objective}
                   onChange={set("objective")}
                   placeholder="Ex : notoriété, conversion"
@@ -321,10 +333,14 @@ export function LLMCouncilPanel() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="llmcouncilpanel-4"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Cible
                 </label>
                 <input
+                  id="llmcouncilpanel-4"
                   value={fields.target_audience}
                   onChange={set("target_audience")}
                   placeholder="Ex : CSP+ 25-45 ans urbains"
@@ -332,10 +348,14 @@ export function LLMCouncilPanel() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="llmcouncilpanel-5"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Zone géographique
                 </label>
                 <input
+                  id="llmcouncilpanel-5"
                   value={fields.zone}
                   onChange={set("zone")}
                   placeholder="Ex : Paris intra-muros, Pointe-à-Pitre"
@@ -343,10 +363,14 @@ export function LLMCouncilPanel() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="llmcouncilpanel-6"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Budget estimé (€)
                 </label>
                 <input
+                  id="llmcouncilpanel-6"
                   type="number"
                   min={0}
                   value={fields.budget_eur}

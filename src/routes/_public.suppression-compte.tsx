@@ -110,10 +110,14 @@ function SuppressionComptePage() {
           ) : (
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="public-suppression-compte-1"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Adresse e-mail du compte à supprimer *
                 </label>
                 <input
+                  id="public-suppression-compte-1"
                   type="email"
                   required
                   value={email}
@@ -123,10 +127,14 @@ function SuppressionComptePage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="public-suppression-compte-2"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Motif (optionnel)
                 </label>
                 <textarea
+                  id="public-suppression-compte-2"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={3}
