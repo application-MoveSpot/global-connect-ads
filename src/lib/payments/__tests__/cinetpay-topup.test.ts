@@ -18,6 +18,10 @@ function checkoutHarness() {
   let validate: (data: Input) => Input = (data) => data;
   const builder = {
     middleware: () => builder,
+    validator: (validator: typeof validate) => {
+      validate = validator;
+      return builder;
+    },
     inputValidator: (validator: typeof validate) => {
       validate = validator;
       return builder;

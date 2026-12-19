@@ -51,7 +51,7 @@ function setup(role: boolean | null = true, emailFails = false, extraRows: Recor
   const mockRequire = (name: string) => {
     if (name === "@tanstack/react-start") return {
       createServerFn: () => {
-        const builder = { middleware: () => builder, inputValidator: () => builder, handler: (fn: unknown) => fn };
+        const builder = { middleware: () => builder, validator: () => builder, inputValidator: () => builder, handler: (fn: unknown) => fn };
         return builder;
       },
     };
@@ -213,7 +213,7 @@ describe("vinyl incident owner photos", () => {
     const exports: Record<string, (input: unknown) => Promise<unknown>> = {};
     new Function("require", "exports", compiled)((name: string) => {
       if (name === "@tanstack/react-start") {
-        return { createServerFn: () => { const b = { middleware: () => b, inputValidator: () => b, handler: (fn: unknown) => fn }; return b; } };
+        return { createServerFn: () => { const b = { middleware: () => b, validator: () => b, inputValidator: () => b, handler: (fn: unknown) => fn }; return b; } };
       }
       if (name === "@/lib/security/image-sniff") return { sniffImageMime, imageExtension };
       if (name.endsWith("auth-middleware")) return { requireSupabaseAuth: {} };
