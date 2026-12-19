@@ -37,7 +37,9 @@ Deno.serve(async (req: Request) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -104,14 +106,17 @@ Retourne UNIQUEMENT un objet JSON :
           role: "user",
           content: sanitizePII(`Date d'analyse: ${analysis_date}
 Campagnes actives et planifiées (${campaigns.length}):
-${calendar}`,
+${calendar}`),
         },
       ],
     });
 
     const rawText = (message.content[0] as { type: string; text: string }).text.trim();
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) return new Response(JSON.stringify({ alerts: [] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!jsonMatch)
+      return new Response(JSON.stringify({ alerts: [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
 
     return new Response(jsonMatch[0], {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
