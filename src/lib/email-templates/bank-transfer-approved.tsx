@@ -10,6 +10,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { EmailLegalLine } from "./_base";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -59,6 +60,7 @@ const Email = ({ reference, amount, campaignName }: Props) => (
           MoveSpot — publicité mobile sur véhicules. Cet email confirme la réception de votre
           virement bancaire.
         </Text>
+        <EmailLegalLine />
       </Container>
     </Body>
   </Html>

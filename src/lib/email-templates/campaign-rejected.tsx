@@ -11,6 +11,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { EmailLegalLine } from "./_base";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -58,6 +59,7 @@ const Email = ({ company, spotName, reason, newCampaignUrl }: Props) => (
           MoveSpot — publicité mobile sur véhicules. En cas de question, contactez-nous via votre
           espace annonceur.
         </Text>
+        <EmailLegalLine />
       </Container>
     </Body>
   </Html>

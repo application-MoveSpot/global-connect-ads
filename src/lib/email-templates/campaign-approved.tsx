@@ -11,6 +11,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { EmailLegalLine } from "./_base";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -69,6 +70,7 @@ const Email = ({ company, spotName, startDate, endDate, totalPrice, paymentUrl }
           MoveSpot — publicité mobile sur véhicules. Une fois le paiement confirmé, les chauffeurs
           recevront leur mission d'affichage.
         </Text>
+        <EmailLegalLine />
       </Container>
     </Body>
   </Html>

@@ -10,6 +10,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { EmailLegalLine } from "./_base";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -86,6 +87,7 @@ const Email = ({
         <Text style={footer}>
           MoveSpot — Ce message est envoyé automatiquement suite au signalement d'un chauffeur.
         </Text>
+        <EmailLegalLine />
       </Container>
     </Body>
   </Html>
