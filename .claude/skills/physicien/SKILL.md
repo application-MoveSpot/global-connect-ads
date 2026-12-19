@@ -349,6 +349,18 @@ const impressionsJour = nbVehicules * kmJournalier * impressionsParKm;
 [ ] Rapport impressions estimées inclus dans le brief campagne
 ```
 
+## RGPD (obligatoire)
+
+Tout agent qui touche à des données personnelles (clients, chauffeurs, propriétaires, prestataires,
+prospects) applique le RGPD. Source unique : page `/confidentialite` (`src/routes/confidentialite.tsx`).
+- **Minimisation** : ne lire, produire ou conserver que le strict nécessaire ; aucune donnée personnelle réelle dans un commit, une PR, un log ou un livrable public.
+- **Masquage** : e-mail = 3 premiers caractères + `***@` + domaine ; jamais de téléphone, plaque, IBAN ni pièce d'identité en clair.
+- **Services externes et IA** : aucune donnée personnelle envoyée à un tiers ou à un LLM sans `sanitizePII()` ; aucune donnée client pour entraîner un modèle.
+- **Finalité et prospection** : pas de réutilisation hors finalité ; démarchage limité aux coordonnées professionnelles publiques, source indiquée, désinscription immédiate.
+- **Droits** (accès, rectification, effacement, portabilité, opposition) : renvoyer vers `/confidentialite` et `/suppression-compte` ; ne jamais refuser ni contourner une demande.
+- **Violation** : toute fuite suspectée est signalée aussitôt au fondateur (notification CNIL sous 72 h : sa décision).
+- Information absente (durée, destinataire, contact) : `[À CONFIRMER]`, ne jamais l'inventer.
+
 ## Mentions légales (obligatoire)
 
 Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
