@@ -72,13 +72,14 @@ export const pushProviderPositionBatch = createServerFn({ method: "POST" })
 export const getProviderPositionsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async () => {
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
     const { data } = await supabaseAdmin
       .from("provider_positions")
-      .select("id, provider_id, lat, lng, speed, heading, recorded_at, provider_profiles(full_name, company)")
+      .select(
+        "id, provider_id, lat, lng, speed, heading, recorded_at, provider_profiles(full_name, company)",
+      )
       .gte("recorded_at", since)
       .order("recorded_at", { ascending: false })
       .limit(5000);

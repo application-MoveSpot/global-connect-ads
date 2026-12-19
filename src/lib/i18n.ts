@@ -18,9 +18,7 @@ export async function ensureLang(lang: SupportedLang): Promise<void> {
   if (loadedLangs.has(lang)) return;
   loadedLangs.add(lang);
   const mod =
-    lang === "en"
-      ? await import("../locales/en.json")
-      : await import("../locales/ar.json");
+    lang === "en" ? await import("../locales/en.json") : await import("../locales/ar.json");
   i18n.addResourceBundle(lang, "translation", mod.default, true, true);
 }
 
@@ -34,9 +32,7 @@ function getInitialLanguage(): SupportedLang {
   } catch {}
 
   // 2. Browser/OS language — e.g. "fr-FR", "en-US", "ar-SA"
-  const browserLangs = navigator.languages?.length
-    ? navigator.languages
-    : [navigator.language];
+  const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language];
 
   for (const lang of browserLangs) {
     const code = lang.split("-")[0].toLowerCase() as SupportedLang;

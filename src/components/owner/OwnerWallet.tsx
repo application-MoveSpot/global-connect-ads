@@ -20,13 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Wallet,
   TrendingUp,
@@ -95,22 +89,23 @@ const TYPE_CONFIG = {
 } as const;
 
 const STATUS_CONFIG = {
-  pending:   { label: "En attente", cls: "bg-amber-100 text-amber-700 border-amber-200" },
-  completed: { label: "Complété",   cls: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  failed:    { label: "Échoué",     cls: "bg-red-100 text-red-700 border-red-200" },
+  pending: { label: "En attente", cls: "bg-amber-100 text-amber-700 border-amber-200" },
+  completed: { label: "Complété", cls: "bg-emerald-100 text-emerald-700 border-emerald-200" },
+  failed: { label: "Échoué", cls: "bg-red-100 text-red-700 border-red-200" },
 } as const;
 
 export function OwnerWallet() {
   const [connectLoading, setConnectLoading] = useState(false);
 
   // ── Wallet ────────────────────────────────────────────────────────────────
-  const { data: wallet, isLoading: walletLoading, refetch: refetchWallet } = useQuery<WalletRow | null>({
+  const {
+    data: wallet,
+    isLoading: walletLoading,
+    refetch: refetchWallet,
+  } = useQuery<WalletRow | null>({
     queryKey: ["owner-wallet"],
     queryFn: async () => {
-      const { data, error } = await db
-        .from("owner_wallets")
-        .select("*")
-        .maybeSingle();
+      const { data, error } = await db.from("owner_wallets").select("*").maybeSingle();
       if (error) throw error;
       return data ?? null;
     },
@@ -327,12 +322,17 @@ export function OwnerWallet() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground">{fmtDate(tx.created_at)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {fmtDate(tx.created_at)}
+                        </span>
                         <div className="flex gap-1.5">
                           <Badge variant="secondary" className={`text-[10px] border ${typeCfg.bg}`}>
                             {typeCfg.label}
                           </Badge>
-                          <Badge variant="secondary" className={`text-[10px] border ${statusCfg.cls}`}>
+                          <Badge
+                            variant="secondary"
+                            className={`text-[10px] border ${statusCfg.cls}`}
+                          >
                             {statusCfg.label}
                           </Badge>
                         </div>
@@ -406,7 +406,8 @@ export function OwnerWallet() {
 
       <p className="text-xs text-muted-foreground">
         Les gains sont calculés automatiquement à la fin de chaque campagne, après déduction des
-        éventuelles pénalités. Les virements bancaires nécessitent un compte Stripe Connect configuré.
+        éventuelles pénalités. Les virements bancaires nécessitent un compte Stripe Connect
+        configuré.
       </p>
     </div>
   );

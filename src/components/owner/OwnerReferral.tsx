@@ -36,7 +36,9 @@ export function OwnerReferral() {
           .maybeSingle(),
         sb
           .from("referrals")
-          .select(`id, status, created_at, referee:owner_profiles!referrals_referee_id_fkey(full_name)`)
+          .select(
+            `id, status, created_at, referee:owner_profiles!referrals_referee_id_fkey(full_name)`,
+          )
           .eq("referrer_id", session.user.id)
           .order("created_at", { ascending: false }),
       ]);
@@ -116,7 +118,11 @@ export function OwnerReferral() {
           disabled={!referralCode}
           className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm font-medium hover:bg-secondary/80 transition disabled:opacity-50"
         >
-          {copiedLink ? <Check className="h-4 w-4 text-emerald-600" /> : <Link2 className="h-4 w-4" />}
+          {copiedLink ? (
+            <Check className="h-4 w-4 text-emerald-600" />
+          ) : (
+            <Link2 className="h-4 w-4" />
+          )}
           {copiedLink ? t("common.copied") : t("owner.referral.copy_link")}
         </button>
       </div>
@@ -139,9 +145,7 @@ export function OwnerReferral() {
               {t("owner.referral.stat_earned")}
             </span>
           </div>
-          <p className="text-3xl font-bold">
-            {totalEarned}€
-          </p>
+          <p className="text-3xl font-bold">{totalEarned}€</p>
         </div>
       </div>
 

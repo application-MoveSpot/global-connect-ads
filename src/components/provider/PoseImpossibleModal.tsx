@@ -119,9 +119,7 @@ export function PoseImpossibleModal({
 
       // Aucun lien signé n'est créé à l'envoi : seul le chemin est transmis.
       setPhotos((prev) =>
-        prev.map((p) =>
-          p.file === file ? { ...p, path, uploading: false } : p,
-        ),
+        prev.map((p) => (p.file === file ? { ...p, path, uploading: false } : p)),
       );
     }
 

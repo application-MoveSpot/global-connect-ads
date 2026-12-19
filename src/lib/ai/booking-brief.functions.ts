@@ -32,7 +32,11 @@ export const generateBookingDraft = createServerFn({ method: "POST" })
 
     const auth = await checkBriefRequestAuth(data._auth);
     if (!auth.ok && auth.reason === "config_missing") {
-      return { ok: false, code: "AI_UNAVAILABLE", message: "Service IA temporairement indisponible." };
+      return {
+        ok: false,
+        code: "AI_UNAVAILABLE",
+        message: "Service IA temporairement indisponible.",
+      };
     }
     if (!auth.ok) {
       const message =
@@ -97,8 +101,7 @@ Réponds UNIQUEMENT en JSON strict, sans markdown ni commentaires.`;
         if (/^\d{2}:\d{2}$/.test(t)) return t;
         return fallback;
       };
-      const clampColor = (c: string): string =>
-        /^#[0-9A-Fa-f]{6}$/.test(c) ? c : "#3B82F6";
+      const clampColor = (c: string): string => (/^#[0-9A-Fa-f]{6}$/.test(c) ? c : "#3B82F6");
 
       const waypoints = Array.isArray(parsed.waypoints)
         ? parsed.waypoints.filter((w) => typeof w === "string" && w.length > 0).slice(0, 4)
@@ -117,6 +120,10 @@ Réponds UNIQUEMENT en JSON strict, sans markdown ni commentaires.`;
       };
     } catch (err) {
       captureServerException(err, { category: "ai", extra: { fn: "generateBookingDraft" } });
-      return { ok: false, code: "AI_UNAVAILABLE", message: "L'IA n'a pas pu générer la campagne. Réessayez." };
+      return {
+        ok: false,
+        code: "AI_UNAVAILABLE",
+        message: "L'IA n'a pas pu générer la campagne. Réessayez.",
+      };
     }
   });

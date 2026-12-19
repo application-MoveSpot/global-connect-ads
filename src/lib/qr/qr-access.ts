@@ -14,7 +14,8 @@ export type QrVehicleState = {
   status: string | null;
 };
 
-export type QrAccessDenial = "vehicle_missing" | "owner_changed" | "not_approved" | "driver_unassigned";
+export type QrAccessDenial =
+  "vehicle_missing" | "owner_changed" | "not_approved" | "driver_unassigned";
 
 export function qrAccessDenial(
   claims: QrTokenClaims,

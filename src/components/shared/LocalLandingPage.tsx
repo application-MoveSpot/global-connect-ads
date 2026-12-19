@@ -28,9 +28,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         )}
       </button>
       {open && (
-        <div className="px-5 pb-4 pt-1 text-sm text-muted-foreground leading-relaxed">
-          {a}
-        </div>
+        <div className="px-5 pb-4 pt-1 text-sm text-muted-foreground leading-relaxed">{a}</div>
       )}
     </div>
   );
@@ -78,7 +76,8 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
             Publicité mobile locale — {city}
           </div>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-5 leading-tight">
-            Publicité sur voiture<br />
+            Publicité sur voiture
+            <br />
             <span className="text-[#F97316]">à {city}</span>
           </h1>
           <p className="mx-auto text-lg text-white/70 max-w-2xl mb-8 leading-relaxed">
@@ -129,10 +128,7 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
             { value: "17,50 €", label: "reversés au conducteur / jour actif" },
             { value: "GPS", label: "certifié — données 100 % vérifiables" },
           ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-border bg-card p-5 text-center"
-            >
+            <div key={s.label} className="rounded-2xl border border-border bg-card p-5 text-center">
               <div className="font-display text-3xl font-bold text-primary mb-1">{s.value}</div>
               <div className="text-xs text-muted-foreground leading-relaxed">{s.label}</div>
             </div>
@@ -183,7 +179,9 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
 
         {/* ── Garanties ───────────────────────────────────────────────────────── */}
         <section className="rounded-2xl border border-border bg-card p-6">
-          <h2 className="text-center font-display text-lg font-bold mb-4">Les garanties MoveSpot</h2>
+          <h2 className="text-center font-display text-lg font-bold mb-4">
+            Les garanties MoveSpot
+          </h2>
           <ul className="grid sm:grid-cols-2 gap-2">
             {[
               "SIRET vérifié en temps réel (INSEE Sirene)",
@@ -228,8 +226,8 @@ export function LocalLandingPage({ config }: { config: LocalPageConfig }) {
               Prêt à lancer à {city} ?
             </h2>
             <p className="text-white/70 mb-6 max-w-md mx-auto">
-              Dessinez votre zone, recevez vos propositions sous 48 h, suivez vos campagnes en
-              temps réel.
+              Dessinez votre zone, recevez vos propositions sous 48 h, suivez vos campagnes en temps
+              réel.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <Link

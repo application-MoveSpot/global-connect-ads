@@ -129,9 +129,7 @@ test.describe("Espace Annonceur — /advertiser", () => {
     const hasContent =
       /annonceur|campagne|brief|portefeuille|publicité|dashboard/i.test(pageHtml) ||
       /MoveSpot/i.test(pageHtml);
-    expect
-      .soft(hasContent, "Aucun contenu annonceur reconnaissable sur /advertiser")
-      .toBe(true);
+    expect.soft(hasContent, "Aucun contenu annonceur reconnaissable sur /advertiser").toBe(true);
   });
 });
 
@@ -151,9 +149,7 @@ test.describe("Espace Propriétaire — /owner", () => {
       `Écran blanc sur /owner — URL: ${url}`,
     ).toBe(true);
 
-    expect
-      .soft(errors, `Erreurs JS fatales sur /owner:\n${errors.join("\n")}`)
-      .toHaveLength(0);
+    expect.soft(errors, `Erreurs JS fatales sur /owner:\n${errors.join("\n")}`).toHaveLength(0);
   });
 
   test("affiche un titre reconnaissable (/owner)", async ({ page }) => {
@@ -170,9 +166,7 @@ test.describe("Espace Propriétaire — /owner", () => {
     const hasContent =
       /propriétaire|véhicule|flotte|revenus|fleet|owner/i.test(pageHtml) ||
       /MoveSpot/i.test(pageHtml);
-    expect
-      .soft(hasContent, "Aucun contenu propriétaire reconnaissable sur /owner")
-      .toBe(true);
+    expect.soft(hasContent, "Aucun contenu propriétaire reconnaissable sur /owner").toBe(true);
   });
 });
 
@@ -192,9 +186,7 @@ test.describe("Espace Prestataire — /provider", () => {
       `Écran blanc sur /provider — URL: ${url}`,
     ).toBe(true);
 
-    expect
-      .soft(errors, `Erreurs JS fatales sur /provider:\n${errors.join("\n")}`)
-      .toHaveLength(0);
+    expect.soft(errors, `Erreurs JS fatales sur /provider:\n${errors.join("\n")}`).toHaveLength(0);
   });
 
   test("affiche un titre reconnaissable (/provider)", async ({ page }) => {
@@ -211,9 +203,7 @@ test.describe("Espace Prestataire — /provider", () => {
     const hasContent =
       /prestataire|poseur|portfolio|missions|provider/i.test(pageHtml) ||
       /MoveSpot/i.test(pageHtml);
-    expect
-      .soft(hasContent, "Aucun contenu prestataire reconnaissable sur /provider")
-      .toBe(true);
+    expect.soft(hasContent, "Aucun contenu prestataire reconnaissable sur /provider").toBe(true);
   });
 });
 
@@ -251,10 +241,9 @@ test.describe("Parité i18n — fr.json ↔ en.json", () => {
   });
 
   test("fr.json et en.json ont le même nombre de clés", () => {
-    expect(
-      frKeys.size,
-      `Nombre de clés différent — FR: ${frKeys.size}, EN: ${enKeys.size}`,
-    ).toBe(enKeys.size);
+    expect(frKeys.size, `Nombre de clés différent — FR: ${frKeys.size}, EN: ${enKeys.size}`).toBe(
+      enKeys.size,
+    );
   });
 
   test("toutes les clés de fr.json existent dans en.json", () => {

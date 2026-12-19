@@ -20,24 +20,44 @@ test("caption highlight follows each measured spoken-word start", () => {
 test("audio clock pauses, seeks and supplies an audio track to the recorder", () => {
   let stopped = 0;
   const connections: unknown[] = [];
-  const track = { kind: "audio", stop: () => { stopped++; } };
+  const track = {
+    kind: "audio",
+    stop: () => {
+      stopped++;
+    },
+  };
   const context = {
     currentTime: 10,
     destination: {},
-    createGain: () => ({ connect: (target: unknown) => connections.push(target), disconnect: () => {} }),
-    createBufferSource: () => ({ buffer: null, connect: () => {}, disconnect: () => {}, start: () => {}, stop: () => {} }),
-    createMediaStreamDestination: () => ({ stream: { getTracks: () => [track], getAudioTracks: () => [track] } }),
+    createGain: () => ({
+      connect: (target: unknown) => connections.push(target),
+      disconnect: () => {},
+    }),
+    createBufferSource: () => ({
+      buffer: null,
+      connect: () => {},
+      disconnect: () => {},
+      start: () => {},
+      stop: () => {},
+    }),
+    createMediaStreamDestination: () => ({
+      stream: { getTracks: () => [track], getAudioTracks: () => [track] },
+    }),
   };
   const sound = new ShortAudio(context as unknown as AudioContext, {} as AudioBuffer);
-  sound.play(8); context.currentTime = 12;
+  sound.play(8);
+  context.currentTime = 12;
   assert.equal(sound.time(), 10);
-  sound.pause(); context.currentTime = 13;
+  sound.pause();
+  context.currentTime = 13;
   assert.equal(sound.time(), 10);
-  sound.play(37); context.currentTime = 21;
+  sound.play(37);
+  context.currentTime = 21;
   assert.equal(sound.time(), 45);
   const capture = sound.capture();
   assert.equal(capture.stream.getAudioTracks()[0]?.kind, "audio");
   assert.equal(connections.length, 2);
-  capture.release(); capture.release();
+  capture.release();
+  capture.release();
   assert.equal(stopped, 1);
 });

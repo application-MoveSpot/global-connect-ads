@@ -48,7 +48,9 @@ export function OnboardingModal({ isIndividual = false }: Props) {
   const dismiss = () => {
     try {
       localStorage.setItem(STORAGE_KEY, "1");
-    } catch { /* unavailable in private mode or blocked storage */ }
+    } catch {
+      /* unavailable in private mode or blocked storage */
+    }
     setOpen(false);
   };
 

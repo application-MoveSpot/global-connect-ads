@@ -36,9 +36,7 @@ export function ProviderPortfolioUploader({ value, onChange }: Props) {
   const refresh = async (items: PortfolioItem[]) => {
     if (items.length === 0) return items;
     const paths = items.map((i) => i.path);
-    const { data } = await supabase.storage
-      .from("provider-portfolio")
-      .createSignedUrls(paths, 300);
+    const { data } = await supabase.storage.from("provider-portfolio").createSignedUrls(paths, 300);
     if (!data) return items;
     return items.map((it) => {
       const m = data.find((d) => d.path === it.path);
@@ -129,7 +127,13 @@ export function ProviderPortfolioUploader({ value, onChange }: Props) {
               className="relative rounded-md border border-border bg-background overflow-hidden"
             >
               {it.mime.startsWith("image/") ? (
-                <img src={it.url} alt={it.name} className="w-full h-28 object-cover" loading="lazy" decoding="async" />
+                <img
+                  src={it.url}
+                  alt={it.name}
+                  className="w-full h-28 object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
               ) : (
                 <video
                   src={it.url}

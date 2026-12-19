@@ -58,7 +58,6 @@ export const generateAdminDecisionNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d: z.infer<typeof AdminDecisionInput>) => AdminDecisionInput.parse(d))
   .handler(async ({ data }): Promise<AdminDecisionResult> => {
-
     const apiKey = process.env.LOVABLE_API_KEY ?? process.env.GOOGLE_AI_API_KEY;
     if (!apiKey) return { ok: false, message: "Service IA indisponible." };
 

@@ -161,7 +161,7 @@ export async function handleStripeEvent(
         const paymentIntentId =
           typeof s.payment_intent === "string"
             ? s.payment_intent
-            : (s.payment_intent as { id?: string } | null)?.id ?? null;
+            : ((s.payment_intent as { id?: string } | null)?.id ?? null);
         if (campaignId) {
           const { error } = await supabaseAdmin
             .from("campaign_requests")
@@ -173,7 +173,11 @@ export async function handleStripeEvent(
             .eq("id", campaignId)
             .eq("penalty_payment_status" as never, "pending");
           if (error) {
-            log.warn("penalty_webhook_update_failed", { session_id: s.id, campaign_id: campaignId, error });
+            log.warn("penalty_webhook_update_failed", {
+              session_id: s.id,
+              campaign_id: campaignId,
+              error,
+            });
           } else {
             log.info("penalty_paid", { campaign_id: campaignId, payment_intent: paymentIntentId });
             // Email de confirmation résiliation + reçu pénalité
@@ -194,13 +198,16 @@ export async function handleStripeEvent(
                     recipientEmail: email,
                     idempotencyKey: `cancellation-confirmed-${campaignId}`,
                     templateData: {
-                      campaignName: (camp as { spot_name?: string } | null)?.spot_name ?? "votre campagne",
+                      campaignName:
+                        (camp as { spot_name?: string } | null)?.spot_name ?? "votre campagne",
                       penaltyEur: (
                         ((camp as { early_termination_penalty_cents?: number } | null)
                           ?.early_termination_penalty_cents ?? 0) / 100
                       ).toLocaleString("fr-FR", { minimumFractionDigits: 2 }),
                       cancelledAt: (camp as { cancelled_at?: string | null } | null)?.cancelled_at
-                        ? new Date((camp as { cancelled_at: string }).cancelled_at).toLocaleDateString("fr-FR")
+                        ? new Date(
+                            (camp as { cancelled_at: string }).cancelled_at,
+                          ).toLocaleDateString("fr-FR")
                         : "",
                     },
                   });
@@ -387,7 +394,11 @@ export async function handleStripeEvent(
             .eq("id", campaignId)
             .eq("penalty_payment_status" as never, "pending");
           if (error) {
-            log.warn("penalty_pi_succeeded_update_failed", { pi_id: pi.id, campaign_id: campaignId, error });
+            log.warn("penalty_pi_succeeded_update_failed", {
+              pi_id: pi.id,
+              campaign_id: campaignId,
+              error,
+            });
           }
         }
       }

@@ -2,7 +2,18 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, Bot, CheckCircle2, ChevronRight, Clock, FileText, Shield, TrendingUp, User, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileText,
+  Shield,
+  TrendingUp,
+  User,
+  Zap,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   adminCopiloteUrgences,
@@ -39,13 +50,13 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${color}`}>
-        {icon}
-      </div>
+      <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${color}`}>{icon}</div>
       <div>
         <h3 className="font-semibold text-sm text-foreground">{title}</h3>
         <p className="text-xs text-muted-foreground">
-          {count === 0 ? "Aucun élément en attente" : `${count} élément${count > 1 ? "s" : ""} à traiter`}
+          {count === 0
+            ? "Aucun élément en attente"
+            : `${count} élément${count > 1 ? "s" : ""} à traiter`}
         </p>
       </div>
       {count > 0 && (
@@ -166,11 +177,7 @@ function ModerationAlertsList({
   );
 }
 
-function RefundReviewList({
-  reviews,
-}: {
-  reviews: CopiloteUrgences["refundReviews"];
-}) {
+function RefundReviewList({ reviews }: { reviews: CopiloteUrgences["refundReviews"] }) {
   if (reviews.length === 0) return null;
   return (
     <div className="space-y-2">
@@ -180,9 +187,12 @@ function RefundReviewList({
           className="flex items-start justify-between gap-3 rounded-xl border border-orange-500/20 bg-orange-500/5 px-4 py-3"
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">Remboursement — revue humaine requise</p>
+            <p className="text-sm font-medium text-foreground">
+              Remboursement — revue humaine requise
+            </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Risque : <span className="font-medium text-foreground">{r.risk_score}</span> · {timeAgo(r.analyzed_at)}
+              Risque : <span className="font-medium text-foreground">{r.risk_score}</span> ·{" "}
+              {timeAgo(r.analyzed_at)}
             </p>
             {r.suggested_admin_note && (
               <p className="text-xs text-muted-foreground mt-1 italic">
@@ -330,9 +340,7 @@ function InactiveAdvertisersList({
           className="flex items-start justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">
-              {a.company ?? a.full_name}
-            </p>
+            <p className="text-sm font-medium text-foreground">{a.company ?? a.full_name}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               Inactif depuis {timeAgo(a.updated_at)}
             </p>
@@ -389,8 +397,7 @@ export function AdminCopilotePanel() {
   });
 
   const verifyInsuranceMut = useMutation({
-    mutationFn: (vehicleId: string) =>
-      verifyInsurance({ data: { vehicleId, expiresAt: null } }),
+    mutationFn: (vehicleId: string) => verifyInsurance({ data: { vehicleId, expiresAt: null } }),
     onSuccess: () => {
       toast.success("Assurance vérifiée");
       qc.invalidateQueries({ queryKey: ["copilote-urgences"] });
@@ -495,7 +502,9 @@ export function AdminCopilotePanel() {
             key={kpi.label}
             className="rounded-xl border border-border bg-card px-4 py-3 flex items-center gap-3"
           >
-            <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${kpi.bg} ${kpi.color} shrink-0`}>
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${kpi.bg} ${kpi.color} shrink-0`}
+            >
               {kpi.icon}
             </div>
             <div>

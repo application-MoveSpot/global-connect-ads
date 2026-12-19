@@ -156,8 +156,7 @@ test.describe("Route /admin — utilisateur non-admin", () => {
 
     // En local : RPC interceptée → "Accès refusé"
     // En CI sans Supabase : client throws → catch → "Session introuvable"
-    const isBlocked =
-      isAdminLoginPage(url) || isBlockedContent(bodyText) || bodyText.length === 0;
+    const isBlocked = isAdminLoginPage(url) || isBlockedContent(bodyText) || bodyText.length === 0;
 
     expect(
       isBlocked,
@@ -178,8 +177,7 @@ test.describe("Route /admin — utilisateur non-admin", () => {
     const url = page.url();
     const bodyText = await page.evaluate(() => document.body?.innerText?.trim() ?? "");
 
-    const isBlocked =
-      isAdminLoginPage(url) || isBlockedContent(bodyText) || bodyText.length === 0;
+    const isBlocked = isAdminLoginPage(url) || isBlockedContent(bodyText) || bodyText.length === 0;
 
     expect(
       isBlocked,
@@ -216,9 +214,8 @@ test.describe("Admin protection — vérifications source", () => {
 
   test("admin.dashboard.tsx appelle isAdmin()", () => {
     const src = fs.readFileSync(ADMIN_DASHBOARD, "utf-8");
-    expect(
-      src,
-      "Le guard isAdmin() a disparu de src/routes/admin.dashboard.tsx",
-    ).toContain("isAdmin");
+    expect(src, "Le guard isAdmin() a disparu de src/routes/admin.dashboard.tsx").toContain(
+      "isAdmin",
+    );
   });
 });

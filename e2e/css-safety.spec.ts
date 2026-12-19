@@ -35,10 +35,7 @@ function getRuleForSelector(selector: string): string | undefined {
 test.describe("CSS Safety — mix-blend-mode + clip-path (anti-bleed Chromium)", () => {
   test(".covering-texture a clip-path: inherit", () => {
     const rule = getRuleForSelector(".covering-texture");
-    expect(
-      rule,
-      "Règle .covering-texture introuvable dans src/styles.css",
-    ).toBeTruthy();
+    expect(rule, "Règle .covering-texture introuvable dans src/styles.css").toBeTruthy();
     expect(
       rule,
       ".covering-texture a mix-blend-mode: multiply mais pas de clip-path: inherit.\n" +
@@ -49,10 +46,7 @@ test.describe("CSS Safety — mix-blend-mode + clip-path (anti-bleed Chromium)",
 
   test(".covering-reflections a clip-path: inherit", () => {
     const rule = getRuleForSelector(".covering-reflections");
-    expect(
-      rule,
-      "Règle .covering-reflections introuvable dans src/styles.css",
-    ).toBeTruthy();
+    expect(rule, "Règle .covering-reflections introuvable dans src/styles.css").toBeTruthy();
     expect(
       rule,
       ".covering-reflections a mix-blend-mode: screen mais pas de clip-path: inherit.\n" +
@@ -90,10 +84,7 @@ test.describe("CSS Safety — mix-blend-mode + clip-path (anti-bleed Chromium)",
 test.describe("CSS Safety — isolation du covering-frame", () => {
   test(".covering-frame a isolation: isolate", () => {
     const rule = getRuleForSelector(".covering-frame");
-    expect(
-      rule,
-      "Règle .covering-frame introuvable dans src/styles.css",
-    ).toBeTruthy();
+    expect(rule, "Règle .covering-frame introuvable dans src/styles.css").toBeTruthy();
     expect(
       rule,
       ".covering-frame n'a pas isolation: isolate.\n" +
@@ -111,10 +102,7 @@ test.describe("CSS Safety — isolation du covering-frame", () => {
 test.describe("CSS Safety — positioning du covering-clip", () => {
   test(".covering-clip est position: absolute avec inset: 0", () => {
     const rule = getRuleForSelector(".covering-clip");
-    expect(
-      rule,
-      "Règle .covering-clip introuvable dans src/styles.css",
-    ).toBeTruthy();
+    expect(rule, "Règle .covering-clip introuvable dans src/styles.css").toBeTruthy();
     expect(rule).toContain("position: absolute");
     expect(rule).toContain("inset: 0");
   });

@@ -109,10 +109,7 @@ export function useValidateCreativeMission() {
       const patch = requestRevision
         ? { status: "revision_requested", revision_note: revisionNote ?? null }
         : { status: "validated", validated_at: new Date().toISOString() };
-      const { error } = await supabase
-        .from("creative_missions")
-        .update(patch)
-        .eq("id", missionId);
+      const { error } = await supabase.from("creative_missions").update(patch).eq("id", missionId);
       if (error) throw error;
     },
     onSuccess: () => {

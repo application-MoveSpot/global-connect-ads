@@ -15,7 +15,10 @@ test("un QR chauffeur est refusé dès que l'assignation est retirée ou changé
 });
 
 test("un QR véhicule sans chauffeur ne dépend pas de l'assignation", () => {
-  assert.equal(qrAccessDenial({ v: "v", o: "owner-1", d: null }, { ...vehicle, driver_id: null }), null);
+  assert.equal(
+    qrAccessDenial({ v: "v", o: "owner-1", d: null }, { ...vehicle, driver_id: null }),
+    null,
+  );
 });
 
 test("un QR est refusé si le véhicule a disparu, changé de propriétaire ou n'est plus approuvé", () => {

@@ -113,12 +113,7 @@ export interface AvailableInstaller {
 export type CreativeServiceType = "creation_graphique" | "video_publicitaire";
 
 export type CreativeMissionStatus =
-  | "accepted"
-  | "in_progress"
-  | "delivered"
-  | "revision_requested"
-  | "validated"
-  | "paid";
+  "accepted" | "in_progress" | "delivered" | "revision_requested" | "validated" | "paid";
 
 export type CreativeMissionPayoutStatus = "pending" | "processing" | "transferred" | "failed";
 

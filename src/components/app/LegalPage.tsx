@@ -84,9 +84,7 @@ export function LegalPage({ eyebrow, title, updatedAt, showHeader = true, childr
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-center font-display text-2xl font-bold text-foreground">
-        {title}
-      </h2>
+      <h2 className="text-center font-display text-2xl font-bold text-foreground">{title}</h2>
       <div className="space-y-3 text-muted-foreground">{children}</div>
     </section>
   );

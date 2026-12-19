@@ -25,7 +25,7 @@ export function useOwnerBankTransfers() {
       const { data, error } = await supabase
         .from("bank_transfer_requests")
         .select(
-          "id, amount_cents, currency, reference, status, stripe_transfer_id, failure_reason, created_at, updated_at"
+          "id, amount_cents, currency, reference, status, stripe_transfer_id, failure_reason, created_at, updated_at",
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })

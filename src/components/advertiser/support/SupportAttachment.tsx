@@ -34,17 +34,13 @@ export function SupportAttachment({ path, type, name }: SupportAttachmentProps) 
 
   if (loading) {
     return (
-      <div className="text-xs text-muted-foreground animate-pulse mt-2">
-        Chargement du fichier…
-      </div>
+      <div className="text-xs text-muted-foreground animate-pulse mt-2">Chargement du fichier…</div>
     );
   }
 
   if (!signedUrl) {
     return (
-      <div className="text-xs text-destructive mt-2">
-        Impossible de charger la pièce jointe
-      </div>
+      <div className="text-xs text-destructive mt-2">Impossible de charger la pièce jointe</div>
     );
   }
 

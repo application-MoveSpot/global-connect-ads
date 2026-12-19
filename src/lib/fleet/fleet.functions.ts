@@ -61,7 +61,9 @@ export const createDriver = createServerFn({ method: "POST" })
 
 export const updateDriver = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => DriverInput.partial().extend({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) =>
+    DriverInput.partial().extend({ id: z.string().uuid() }).parse(input),
+  )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { id, ...patch } = data;

@@ -15,7 +15,7 @@ export function StripeComplianceBanner({
   // On n'affiche rien si l'utilisateur n'a pas encore lié son compte Stripe Connect
   if (!stripeConnectAccountId || payoutsEnabled || requirementsDue.length === 0) return null;
 
-  const isBlocked  = !payoutsEnabled;
+  const isBlocked = !payoutsEnabled;
   const hasPending = requirementsDue.length > 0;
   // Si on est ici : compte Stripe lié, payouts bloqués, et requirements > 0
 

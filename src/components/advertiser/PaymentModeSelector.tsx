@@ -8,11 +8,7 @@ type Props = {
   onPaid?: () => void;
 };
 
-export function PaymentModeSelector({
-  campaignRequestId,
-  totalPriceEur,
-  onPaid,
-}: Props) {
+export function PaymentModeSelector({ campaignRequestId, totalPriceEur, onPaid }: Props) {
   const { t } = useTranslation();
 
   return (

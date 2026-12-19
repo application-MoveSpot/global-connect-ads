@@ -22,15 +22,15 @@ export function getVinylTier(adFormat: string | null | undefined): VinylTier {
 
 /** Forfait mise en service HT (centimes). 0 si ≥ 15 jours ou format magnétique/kit. */
 export const SETUP_FEE_HT_CENTS: Record<VinylTier, number> = {
-  simple:  5_900, // 59 € HT
-  double:  7_900, // 79 € HT
+  simple: 5_900, // 59 € HT
+  double: 7_900, // 79 € HT
   complet: 9_900, // 99 € HT
 };
 
 /** Barème refacturation incident TTC (centimes). */
 export const INCIDENT_CHARGE_TTC_CENTS: Record<VinylTier, number> = {
-  simple:  4_900, // 49 € TTC
-  double:  6_900, // 69 € TTC
+  simple: 4_900, // 49 € TTC
+  double: 6_900, // 69 € TTC
   complet: 8_900, // 89 € TTC
 };
 
@@ -74,7 +74,7 @@ export function computeIncidentChargeCents(
 export const DEFAULT_INSTALLER_COST_HT_CENTS = 65_000; // 650 € HT
 
 /** Marge MoveSpot sur le tarif annonceur (30 %). */
-export const MOVESPOT_MARGIN_RATE = 0.30;
+export const MOVESPOT_MARGIN_RATE = 0.3;
 
 /**
  * Coûts avancés par MoveSpot et inclus dans le calcul d'amortissement.

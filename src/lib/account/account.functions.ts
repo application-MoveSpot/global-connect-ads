@@ -11,7 +11,9 @@ export const exportUserData = createServerFn({ method: "GET" })
     const { userId } = context;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async function safeQuery(fn: () => PromiseLike<{ data: any[] | null; error: unknown }>): Promise<any[]> {
+    async function safeQuery(
+      fn: () => PromiseLike<{ data: any[] | null; error: unknown }>,
+    ): Promise<any[]> {
       try {
         const { data } = await fn();
         return data ?? [];
@@ -230,7 +232,11 @@ export const getMarketingConsent = createServerFn({ method: "GET" })
         .select("marketing_consent")
         .eq("user_id" as never, userId)
         .maybeSingle();
-      if (data) return { marketing_consent: (data as never as { marketing_consent: boolean }).marketing_consent ?? false };
+      if (data)
+        return {
+          marketing_consent:
+            (data as never as { marketing_consent: boolean }).marketing_consent ?? false,
+        };
     }
     return { marketing_consent: false };
   });
@@ -416,7 +422,7 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     // ── 8. Révoquer toutes les sessions (global) ──
     // signOut({ scope: 'global' }) invalide tous les refresh tokens de l'utilisateur,
     // pas seulement la session courante, afin qu'aucune session ouverte ne survive.
-    await supabaseAdmin.auth.admin.signOut(userId, 'global');
+    await supabaseAdmin.auth.admin.signOut(userId, "global");
 
     return {
       ok: true,

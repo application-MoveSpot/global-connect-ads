@@ -15,20 +15,16 @@ import * as path from "path";
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Liens attendus dans la Navbar (texte visible en français) */
-const NAVBAR_LINKS = [
-  "Temps réel",
-  "Campagnes",
-  "Tarifs",
-  "Espace annonceur",
-  "S'inscrire",
-];
+const NAVBAR_LINKS = ["Temps réel", "Campagnes", "Tarifs", "Espace annonceur", "S'inscrire"];
 
 // ── 1. Navbar sur les pages publiques ────────────────────────────────────────
 
 test.describe("Navbar — pages publiques", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      try { localStorage.setItem("ms_cookie_consent", "accepted"); } catch {}
+      try {
+        localStorage.setItem("ms_cookie_consent", "accepted");
+      } catch {}
     });
   });
 
@@ -61,9 +57,7 @@ test.describe("Navbar — pages publiques", () => {
       pageHtml.includes("app-brand-header") ||
       (await page.locator("header").count()) > 0;
 
-    expect
-      .soft(hasStickyHeader, "Aucun élément header détecté dans le DOM sur /")
-      .toBe(true);
+    expect.soft(hasStickyHeader, "Aucun élément header détecté dans le DOM sur /").toBe(true);
   });
 
   test("/ — au moins 3 liens de navigation visibles", async ({ page }) => {
@@ -95,7 +89,9 @@ test.describe("Navbar — pages publiques", () => {
     // La Navbar contient "Espace annonceur" ou le logo
     const headerHtml = await header.innerHTML();
     const hasNavContent =
-      headerHtml.includes("annonceur") || headerHtml.includes("MoveSpot") || headerHtml.includes("S'inscrire");
+      headerHtml.includes("annonceur") ||
+      headerHtml.includes("MoveSpot") ||
+      headerHtml.includes("S'inscrire");
     expect(hasNavContent, "Navbar absente sur /comment-ca-marche").toBe(true);
   });
 
@@ -111,7 +107,9 @@ test.describe("Navbar — pages publiques", () => {
 
     const headerHtml = await header.innerHTML();
     const hasNavContent =
-      headerHtml.includes("annonceur") || headerHtml.includes("MoveSpot") || headerHtml.includes("Tarifs");
+      headerHtml.includes("annonceur") ||
+      headerHtml.includes("MoveSpot") ||
+      headerHtml.includes("Tarifs");
     expect(hasNavContent, "Navbar absente sur /tarifs").toBe(true);
   });
 });
@@ -131,9 +129,7 @@ test.describe("Navbar — LanguageSwitcher FR/EN", () => {
     const hasLangIndicator = /\bFR\b|\bEN\b|lang|language|langue/i.test(pageHtml);
 
     // Soft : le LanguageSwitcher peut être caché en mobile viewport
-    expect
-      .soft(hasLangIndicator, "Aucun indicateur de langue détecté sur /")
-      .toBe(true);
+    expect.soft(hasLangIndicator, "Aucun indicateur de langue détecté sur /").toBe(true);
   });
 
   test("/ — le menu mobile contient le LanguageSwitcher", async ({ page }) => {
@@ -144,7 +140,8 @@ test.describe("Navbar — LanguageSwitcher FR/EN", () => {
 
     // Cherche dans les sources le LanguageSwitcher dans le menu burger
     const pageHtml = await page.content();
-    const hasBurgerMenu = pageHtml.includes("Menu") || pageHtml.includes("hamburger") || pageHtml.includes("mobile");
+    const hasBurgerMenu =
+      pageHtml.includes("Menu") || pageHtml.includes("hamburger") || pageHtml.includes("mobile");
     if (!hasBurgerMenu) return; // menu non rendu — skip
 
     // Le source de Navbar.tsx contient bien LanguageSwitcher dans le menu mobile
@@ -156,7 +153,9 @@ test.describe("Navbar — LanguageSwitcher FR/EN", () => {
 // ── 3. AppHeader sur les pages privées ───────────────────────────────────────
 
 test.describe("AppHeader — pages authentifiées", () => {
-  test("/admin/connexion — header simplifié avec logo (AppHeader ou LogoLink)", async ({ page }) => {
+  test("/admin/connexion — header simplifié avec logo (AppHeader ou LogoLink)", async ({
+    page,
+  }) => {
     await page.goto("/admin/connexion", { waitUntil: "domcontentloaded" });
 
     const bodyText = await page.evaluate(() => document.body?.innerText?.trim() ?? "");
@@ -165,16 +164,19 @@ test.describe("AppHeader — pages authentifiées", () => {
     // La page de connexion admin utilise AppHeader ou affiche le logo via LogoLink
     const pageHtml = await page.content();
     const hasLogo =
-      pageHtml.includes("MoveSpot") || pageHtml.includes("movespot-logo") || pageHtml.includes("LogoLink");
+      pageHtml.includes("MoveSpot") ||
+      pageHtml.includes("movespot-logo") ||
+      pageHtml.includes("LogoLink");
     expect(hasLogo, "Logo absent sur /admin/connexion").toBe(true);
 
     // La Navbar publique complète (avec "Espace annonceur", "S'inscrire") ne doit PAS apparaître
     const hasFullNavbar =
-      pageHtml.includes("S'inscrire") && pageHtml.includes("Tarifs") && pageHtml.includes("Campagnes");
-    expect(
-      hasFullNavbar,
-      "La Navbar publique complète est affichée sur une page admin",
-    ).toBe(false);
+      pageHtml.includes("S'inscrire") &&
+      pageHtml.includes("Tarifs") &&
+      pageHtml.includes("Campagnes");
+    expect(hasFullNavbar, "La Navbar publique complète est affichée sur une page admin").toBe(
+      false,
+    );
   });
 });
 
@@ -182,19 +184,13 @@ test.describe("AppHeader — pages authentifiées", () => {
 
 test.describe("Nav/Header — vérifications source", () => {
   test("_public.tsx importe et utilise Navbar", () => {
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "src/routes/_public.tsx"),
-      "utf-8",
-    );
+    const src = fs.readFileSync(path.join(process.cwd(), "src/routes/_public.tsx"), "utf-8");
     expect(src, "_public.tsx n'importe pas Navbar").toContain("Navbar");
     expect(src, "_public.tsx n'utilise pas <Navbar").toContain("<Navbar");
   });
 
   test("admin.tsx importe et utilise AppHeader", () => {
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "src/routes/admin.tsx"),
-      "utf-8",
-    );
+    const src = fs.readFileSync(path.join(process.cwd(), "src/routes/admin.tsx"), "utf-8");
     expect(src, "admin.tsx n'importe pas AppHeader").toContain("AppHeader");
     expect(src, "admin.tsx n'utilise pas <AppHeader").toContain("<AppHeader");
   });
@@ -223,10 +219,7 @@ test.describe("Nav/Header — vérifications source", () => {
     for (const route of PRIVATE_ROUTES) {
       const src = fs.readFileSync(path.join(process.cwd(), route), "utf-8");
       const hasNavbarImport = /import.*Navbar/.test(src);
-      expect(
-        hasNavbarImport,
-        `Navbar importée dans une page privée : ${route}`,
-      ).toBe(false);
+      expect(hasNavbarImport, `Navbar importée dans une page privée : ${route}`).toBe(false);
     }
   });
 });

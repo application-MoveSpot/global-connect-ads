@@ -129,7 +129,10 @@ export const ERROR_RATE_LIMITED = {
 export const MULTILINGUAL_DIALOGUE = [
   { sender: "proprietaire", content: "Bonjour, je suis intéressé par votre brief Paris Nord." },
   { sender: "annonceur", content: "Hello, great! What's your daily mileage in that zone?" },
-  { sender: "proprietaire", content: "حوالي 80 كيلومترًا في اليوم، أسافر بشكل رئيسي في المناطق 18 و19." },
+  {
+    sender: "proprietaire",
+    content: "حوالي 80 كيلومترًا في اليوم، أسافر بشكل رئيسي في المناطق 18 و19.",
+  },
   { sender: "annonceur", content: "Parfait, je propose 800 €/mois pour 3 mois ferme." },
   { sender: "proprietaire", content: "C'est un peu bas. Je ne peux pas descendre sous 900 €." },
 ];

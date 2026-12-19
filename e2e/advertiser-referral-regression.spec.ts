@@ -31,7 +31,7 @@ test.describe("Régression getMyReferralStats — vérifications source", () => 
     expect(src, "statsFn({}) sans data détecté — l'appel doit utiliser { data: {} }").not.toMatch(
       /statsFn\(\s*\{\s*\}\s*\)/,
     );
-    expect(src, "statsFn n'utilise pas { data: {} }").toContain('statsFn({ data: {} })');
+    expect(src, "statsFn n'utilise pas { data: {} }").toContain("statsFn({ data: {} })");
   });
 
   test("la promesse statsFn a un .catch() pour éviter l'unhandledrejection", () => {

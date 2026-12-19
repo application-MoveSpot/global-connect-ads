@@ -9,7 +9,7 @@ interface ChatUploadButtonProps {
 }
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-const MAX_SIZE      = 10 * 1024 * 1024; // 10 Mo
+const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
 
 export function ChatUploadButton({ roomId, onUploadSuccess }: ChatUploadButtonProps) {
   const [isUploading, setIsUploading] = useState(false);
@@ -31,7 +31,7 @@ export function ChatUploadButton({ roomId, onUploadSuccess }: ChatUploadButtonPr
     try {
       setIsUploading(true);
 
-      const ext      = file.name.split(".").pop();
+      const ext = file.name.split(".").pop();
       const uniqueId = Math.random().toString(36).substring(2, 15);
       const filePath = `${roomId}/${uniqueId}.${ext}`;
 
@@ -69,10 +69,11 @@ export function ChatUploadButton({ roomId, onUploadSuccess }: ChatUploadButtonPr
         className="p-2 rounded-full transition-colors disabled:opacity-50
           text-muted-foreground hover:text-primary hover:bg-muted"
       >
-        {isUploading
-          ? <Loader2 className="h-5 w-5 animate-spin" />
-          : <Paperclip className="h-5 w-5" />
-        }
+        {isUploading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <Paperclip className="h-5 w-5" />
+        )}
       </button>
     </div>
   );

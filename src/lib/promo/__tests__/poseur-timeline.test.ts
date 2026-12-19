@@ -14,7 +14,12 @@ test("le film Poseurs dure 35 s en 4 séquences : 0–7, 7–16, 16–27, 27–3
   assert.equal(POSEUR_DURATION, 35);
   assert.deepEqual(
     POSEUR_SEQUENCES.map((s) => [s.start, s.end]),
-    [[0, 7], [7, 16], [16, 27], [27, 35]],
+    [
+      [0, 7],
+      [7, 16],
+      [16, 27],
+      [27, 35],
+    ],
   );
   assert.equal(poseurSequenceAt(6.9), "accroche");
   assert.equal(poseurSequenceAt(7), "missions");
@@ -34,7 +39,10 @@ test("les sous-titres couvrent tout le film sans trou ni chevauchement", () => {
 
 test("la validation requiert quatre angles distincts : avant, arrière, conducteur, passager", () => {
   assert.equal(POSEUR_PHOTOS.length, 4);
-  assert.deepEqual(POSEUR_PHOTOS.map((photo) => photo.view), ["front", "rear", "driver", "passenger"]);
+  assert.deepEqual(
+    POSEUR_PHOTOS.map((photo) => photo.view),
+    ["front", "rear", "driver", "passenger"],
+  );
 });
 
 test("le film ne mentionne jamais les vitres teintées", () => {

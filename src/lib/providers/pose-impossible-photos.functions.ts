@@ -13,7 +13,6 @@ export const adminSignPoseImpossiblePhotos = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
   .validator((d: unknown) => z.object({ paths: z.array(z.string().max(500)).max(50) }).parse(d))
   .handler(async ({ data }) => {
-
     const paths = data.paths.filter(isSafeStoragePath);
     if (paths.length === 0) return { urls: {} as Record<string, string> };
 

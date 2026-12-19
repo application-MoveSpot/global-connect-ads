@@ -89,7 +89,9 @@ export function AdvertiserChatWidget() {
   // Keep a ref so the Realtime callback always sees the current `open` value
   // without needing to re-subscribe on every toggle.
   const openRef = useRef(open);
-  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
 
   // ── 1. Mount: resolve room + initial unread count ──────────────────────────
   useEffect(() => {
@@ -125,9 +127,7 @@ export function AdvertiserChatWidget() {
 
           // Append to history if the window is open (dedup by id)
           if (openRef.current) {
-            setMessages((prev) =>
-              prev.some((m) => m.id === msg.id) ? prev : [...prev, msg],
-            );
+            setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
           }
 
           // Increment badge only for admin messages when window is closed
@@ -138,7 +138,9 @@ export function AdvertiserChatWidget() {
       )
       .subscribe();
 
-    return () => { void supabase.removeChannel(channel); };
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, [room?.id]);
 
   // ── 3. Open: load full history + stamp last_read_at ────────────────────────
@@ -159,7 +161,7 @@ export function AdvertiserChatWidget() {
       await markRoomAsRead(room.id);
       setUnreadCount(0);
       // Keep room.last_read_at in sync locally so a re-mount calculates correctly
-      setRoom((r) => r ? { ...r, last_read_at: new Date().toISOString() } : r);
+      setRoom((r) => (r ? { ...r, last_read_at: new Date().toISOString() } : r));
     })();
   }, [open]);
 
@@ -175,7 +177,10 @@ export function AdvertiserChatWidget() {
     setSending(true);
     setInput("");
     const session = await getOrRefreshSession();
-    if (!session) { setSending(false); return; }
+    if (!session) {
+      setSending(false);
+      return;
+    }
     await sb.from("support_messages").insert({
       room_id: room.id,
       sender_id: session.user.id,

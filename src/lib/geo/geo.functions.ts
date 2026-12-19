@@ -34,7 +34,10 @@ export const checkPointInCampaignZone = createServerFn({ method: "POST" })
     let allowed = campaign.user_id === userId;
     if (!allowed && campaign.vehicle_id) {
       const ownerProfileId = await getOwnerProfileId(supabase, userId);
-      const { data: ownDrivers } = await supabase.from("drivers").select("id").eq("user_id", userId);
+      const { data: ownDrivers } = await supabase
+        .from("drivers")
+        .select("id")
+        .eq("user_id", userId);
       const { data: vehicle } = await supabaseAdmin
         .from("vehicles")
         .select("owner_id, driver_id")
@@ -47,7 +50,10 @@ export const checkPointInCampaignZone = createServerFn({ method: "POST" })
           (!!vehicle.driver_id && driverIds.includes(vehicle.driver_id)));
     }
     if (!allowed) {
-      const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: userId,
+        _role: "admin",
+      });
       allowed = !!isAdmin;
     }
     if (!allowed) throw new Error("Accès non autorisé à cette campagne.");

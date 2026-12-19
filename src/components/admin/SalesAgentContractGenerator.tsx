@@ -261,18 +261,19 @@ export function SalesAgentContractGenerator() {
 
   const contractText = buildContractText(form, today);
 
-  const set = (k: keyof AgentForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (k === "siret") {
-      const clean = val.replace(/\s/g, "");
-      setSiretError(
-        clean.length === 14 && !validateSiret(clean)
-          ? "Numéro SIRET invalide (vérification Luhn échouée)"
-          : "",
-      );
-    }
-    setForm((p) => ({ ...p, [k]: val }));
-  };
+  const set =
+    (k: keyof AgentForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const val = e.target.value;
+      if (k === "siret") {
+        const clean = val.replace(/\s/g, "");
+        setSiretError(
+          clean.length === 14 && !validateSiret(clean)
+            ? "Numéro SIRET invalide (vérification Luhn échouée)"
+            : "",
+        );
+      }
+      setForm((p) => ({ ...p, [k]: val }));
+    };
 
   const handlePrint = useCallback(() => {
     window.print();
@@ -296,7 +297,6 @@ export function SalesAgentContractGenerator() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 print:m-0 print:max-w-none">
-
       {/* ── Header ── */}
       <div className="print:hidden">
         <h2 className="font-display text-xl font-bold flex items-center gap-2">
@@ -304,8 +304,8 @@ export function SalesAgentContractGenerator() {
           Générateur de contrat d'apporteur d'affaires B2B
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Remplissez le formulaire pour générer le contrat en temps réel. Imprimez ou copiez-le
-          une fois complété.
+          Remplissez le formulaire pour générer le contrat en temps réel. Imprimez ou copiez-le une
+          fois complété.
         </p>
       </div>
 
@@ -319,7 +319,6 @@ export function SalesAgentContractGenerator() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 print:hidden">
-
         {/* ── Form ── */}
         <div className="space-y-6">
           <fieldset className="space-y-4 rounded-xl border border-border p-5">
@@ -393,7 +392,11 @@ export function SalesAgentContractGenerator() {
             </Field>
 
             <Field label="Durée de commissionnement *">
-              <select value={form.dureeCommission} onChange={set("dureeCommission")} className={inputCls}>
+              <select
+                value={form.dureeCommission}
+                onChange={set("dureeCommission")}
+                className={inputCls}
+              >
                 {DUREE_COMMISSION_OPTIONS.map((o) => (
                   <option key={o} value={o}>
                     {o}

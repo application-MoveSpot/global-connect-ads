@@ -77,106 +77,110 @@ const CinetPayTopupInput = z.object({
 export const createCinetPayTopupCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: z.infer<typeof CinetPayTopupInput>) => CinetPayTopupInput.parse(d))
-  .handler(async ({ data, context }): Promise<{ payment_url: string; transaction_id: string } | { error: string }> => {
-    const amountXof = resolveCinetPayTopupAmount(data.amountXof);
-    if (amountXof === null) {
-      setResponseStatus(400);
-      return { error: "Montant de recharge non autorisé." };
-    }
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ payment_url: string; transaction_id: string } | { error: string }> => {
+      const amountXof = resolveCinetPayTopupAmount(data.amountXof);
+      if (amountXof === null) {
+        setResponseStatus(400);
+        return { error: "Montant de recharge non autorisé." };
+      }
 
-    const { userId, supabase } = context;
+      const { userId, supabase } = context;
 
-    const { apiKey, siteId } = getCinetPayCredentials();
-    if (!apiKey || !siteId) {
-      return { error: "Paiement mobile indisponible pour le moment." };
-    }
+      const { apiKey, siteId } = getCinetPayCredentials();
+      if (!apiKey || !siteId) {
+        return { error: "Paiement mobile indisponible pour le moment." };
+      }
 
-    // Rate limiting — same window as Stripe
-    const oneHourAgo = new Date(Date.now() - 3_600_000).toISOString();
-    const oneDayAgo = new Date(Date.now() - 86_400_000).toISOString();
-    const { data: recentTxs } = await supabase
-      .from("wallet_transactions")
-      .select("amount_cents, created_at")
-      .eq("user_id", userId)
-      .eq("kind", "topup")
-      .gte("created_at", oneDayAgo);
+      // Rate limiting — same window as Stripe
+      const oneHourAgo = new Date(Date.now() - 3_600_000).toISOString();
+      const oneDayAgo = new Date(Date.now() - 86_400_000).toISOString();
+      const { data: recentTxs } = await supabase
+        .from("wallet_transactions")
+        .select("amount_cents, created_at")
+        .eq("user_id", userId)
+        .eq("kind", "topup")
+        .gte("created_at", oneDayAgo);
 
-    const txs = recentTxs ?? [];
-    if (txs.filter((t: { created_at: string }) => t.created_at >= oneHourAgo).length >= 5) {
-      return { error: "Trop de recharges en peu de temps. Réessayez dans une heure." };
-    }
+      const txs = recentTxs ?? [];
+      if (txs.filter((t: { created_at: string }) => t.created_at >= oneHourAgo).length >= 5) {
+        return { error: "Trop de recharges en peu de temps. Réessayez dans une heure." };
+      }
 
-    const { data: userRow } = await supabase.auth.getUser();
-    const email = userRow.user?.email ?? "";
+      const { data: userRow } = await supabase.auth.getUser();
+      const email = userRow.user?.email ?? "";
 
-    // Unique transaction ID — CinetPay requires ≤ 32 chars, URL-safe
-    const transactionId = `cp_${userId.replace(/-/g, "").slice(0, 16)}_${Date.now()}`;
+      // Unique transaction ID — CinetPay requires ≤ 32 chars, URL-safe
+      const transactionId = `cp_${userId.replace(/-/g, "").slice(0, 16)}_${Date.now()}`;
 
-    const notifyUrl =
-      process.env.VITE_APP_URL
+      const notifyUrl = process.env.VITE_APP_URL
         ? `${process.env.VITE_APP_URL}/api/public/cinetpay/webhook`
         : `${data.returnUrl.replace(/\/[^/]*$/, "")}/api/public/cinetpay/webhook`;
 
-    // Store EUR cents alongside XOF so the webhook can credit the correct amount.
-    // 655.957 XOF = 1 EUR (fixed peg for CFA franc)
-    const amountEurCents = Math.round((amountXof / 655.957) * 100);
-    const customData = JSON.stringify({
-      user_id: userId,
-      amount_xof: amountXof,
-      amount_eur_cents: amountEurCents,
-      ...(data.campaignBriefId ? { campaign_brief_id: data.campaignBriefId } : {}),
-    });
-
-    // Record the top-up before the provider is called: the payment notification is
-    // only processed for a transaction this server created, for this account.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: intentError } = await supabaseAdmin.from("cinetpay_topup_intents").insert({
-      transaction_id: transactionId,
-      user_id: userId,
-      amount_xof: amountXof,
-      amount_eur_cents: amountEurCents,
-    });
-    if (intentError) {
-      captureServerException(new Error(intentError.message), { category: "payment", userId });
-      return { error: "Erreur lors de l'initialisation du paiement mobile." };
-    }
-
-    try {
-      const res = await fetch(CINETPAY_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          apikey: apiKey,
-          site_id: siteId,
-          transaction_id: transactionId,
-          amount: amountXof,
-          currency: "XOF",
-          description: "Recharge portefeuille MoveSpot",
-          return_url: data.returnUrl,
-          notify_url: notifyUrl,
-          customer_email: email,
-          metadata: customData,
-          channels: "ALL",
-        }),
+      // Store EUR cents alongside XOF so the webhook can credit the correct amount.
+      // 655.957 XOF = 1 EUR (fixed peg for CFA franc)
+      const amountEurCents = Math.round((amountXof / 655.957) * 100);
+      const customData = JSON.stringify({
+        user_id: userId,
+        amount_xof: amountXof,
+        amount_eur_cents: amountEurCents,
+        ...(data.campaignBriefId ? { campaign_brief_id: data.campaignBriefId } : {}),
       });
 
-      if (!res.ok) {
-        throw new Error(`CinetPay API HTTP ${res.status}`);
+      // Record the top-up before the provider is called: the payment notification is
+      // only processed for a transaction this server created, for this account.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: intentError } = await supabaseAdmin.from("cinetpay_topup_intents").insert({
+        transaction_id: transactionId,
+        user_id: userId,
+        amount_xof: amountXof,
+        amount_eur_cents: amountEurCents,
+      });
+      if (intentError) {
+        captureServerException(new Error(intentError.message), { category: "payment", userId });
+        return { error: "Erreur lors de l'initialisation du paiement mobile." };
       }
 
-      const json = (await res.json()) as {
-        code: string;
-        message?: string;
-        data?: { payment_token: string; payment_url: string };
-      };
+      try {
+        const res = await fetch(CINETPAY_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apikey: apiKey,
+            site_id: siteId,
+            transaction_id: transactionId,
+            amount: amountXof,
+            currency: "XOF",
+            description: "Recharge portefeuille MoveSpot",
+            return_url: data.returnUrl,
+            notify_url: notifyUrl,
+            customer_email: email,
+            metadata: customData,
+            channels: "ALL",
+          }),
+        });
 
-      if (json.code !== "201" || !json.data?.payment_url) {
-        return { error: json.message ?? "Impossible d'initialiser le paiement CinetPay." };
+        if (!res.ok) {
+          throw new Error(`CinetPay API HTTP ${res.status}`);
+        }
+
+        const json = (await res.json()) as {
+          code: string;
+          message?: string;
+          data?: { payment_token: string; payment_url: string };
+        };
+
+        if (json.code !== "201" || !json.data?.payment_url) {
+          return { error: json.message ?? "Impossible d'initialiser le paiement CinetPay." };
+        }
+
+        return { payment_url: json.data.payment_url, transaction_id: transactionId };
+      } catch (error) {
+        captureServerException(error, { category: "payment", userId });
+        return { error: "Erreur lors de l'initialisation du paiement mobile." };
       }
-
-      return { payment_url: json.data.payment_url, transaction_id: transactionId };
-    } catch (error) {
-      captureServerException(error, { category: "payment", userId });
-      return { error: "Erreur lors de l'initialisation du paiement mobile." };
-    }
-  });
+    },
+  );

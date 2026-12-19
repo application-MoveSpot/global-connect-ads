@@ -50,7 +50,9 @@ export function usePushSubscription(userId: string | null) {
       if (existing) {
         const keys = existing.toJSON().keys;
         if (keys) {
-          await save({ data: { endpoint: existing.endpoint, p256dh: keys.p256dh, auth: keys.auth } });
+          await save({
+            data: { endpoint: existing.endpoint, p256dh: keys.p256dh, auth: keys.auth },
+          });
         }
         setState("subscribed");
         return;

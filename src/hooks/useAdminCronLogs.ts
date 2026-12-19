@@ -30,7 +30,9 @@ export function useAdminCronLogs() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("admin_cron_logs")
-        .select("id, job_name, status, retry_count, max_retries, parent_log_id, result, executed_at")
+        .select(
+          "id, job_name, status, retry_count, max_retries, parent_log_id, result, executed_at",
+        )
         .order("executed_at", { ascending: false })
         .limit(50);
       if (error) throw error;

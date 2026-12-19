@@ -29,9 +29,7 @@ export function useCampaignCancellation() {
   function previewCancellation(campaign: CampaignRow): CancellationPreview {
     const dailyRateCents = Math.round((campaign.spot_price ?? 0) * 100);
     const startDate = campaign.start_date ? new Date(campaign.start_date) : new Date();
-    const daysElapsed = Math.floor(
-      (Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24),
-    );
+    const daysElapsed = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
     const costs = {
       installer: campaign.installer_total_cost_cents,
       creative: campaign.creative_ownership === "movespot" ? campaign.creative_cost_cents : null,
@@ -76,10 +74,7 @@ export function useCampaignCancellation() {
     }
   }
 
-  async function startPenaltyPayment(
-    campaignId: string,
-    penaltyCents: number,
-  ): Promise<void> {
+  async function startPenaltyPayment(campaignId: string, penaltyCents: number): Promise<void> {
     setLoading(true);
     try {
       const returnUrl = `${window.location.origin}/annonceur`;

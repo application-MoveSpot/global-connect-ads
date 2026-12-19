@@ -99,8 +99,8 @@ export function CampaignPackCheckout({ returnUrl, campaignBriefId, accountType }
       const rec = packs.find((p) => p.id === recommendedId);
       if (rec) setSelected(rec);
     }
-  // packs identity is stable per render, recommendedId/recLoading drive the update
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // packs identity is stable per render, recommendedId/recLoading drive the update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recLoading, recommendedId]);
 
   return (

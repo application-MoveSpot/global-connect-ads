@@ -30,11 +30,11 @@ const SRC_EXT = new Set([".tsx", ".ts", ".jsx", ".js"]);
 
 const TERMS = [
   { re: /\badvertisers?\b/i, label: "advertiser(s)", fix: "annonceur(s)" },
-  { re: /\bowners?\b/i,       label: "owner(s)",       fix: "propriétaire(s)" },
-  { re: /\bdrivers?\b/i,      label: "driver(s)",       fix: "chauffeur(s)" },
-  { re: /\bpartners?\b/i,     label: "partner(s)",     fix: "partenaire(s)" },
-  { re: /\bproviders?\b/i,    label: "provider(s)",    fix: "poseur(s) / prestataire(s)" },
-  { re: /\bDashboard\b/,      label: "Dashboard",       fix: '"Tableau de bord"' },
+  { re: /\bowners?\b/i, label: "owner(s)", fix: "propriétaire(s)" },
+  { re: /\bdrivers?\b/i, label: "driver(s)", fix: "chauffeur(s)" },
+  { re: /\bpartners?\b/i, label: "partner(s)", fix: "partenaire(s)" },
+  { re: /\bproviders?\b/i, label: "provider(s)", fix: "poseur(s) / prestataire(s)" },
+  { re: /\bDashboard\b/, label: "Dashboard", fix: '"Tableau de bord"' },
 ];
 
 // ── 1. JSON scanner ──────────────────────────────────────────────────────────
@@ -76,12 +76,15 @@ const SKIP_LINE = [
   /^\s*import\b/, // import statement
   /\} from ["']/, // import continuation
   /^\s*export\s+(type|interface|function|class|const|enum|default)\b/, // export
-  /\bt\s*\(["']/, /\btx\s*\(["']/, // translation function calls
+  /\bt\s*\(["']/,
+  /\btx\s*\(["']/, // translation function calls
   /queryKey\s*:\s*\[/, // react-query keys
   /supabase\.(from|rpc|storage|auth)/, // supabase calls
   /\.from\(["']/, // storage.from("bucket")
   /queryClient\.(invalidate|set|get)/, // query client calls
-  /"@type"\s*:/, /"@context"\s*:/, /"@id"\s*:/, // JSON-LD
+  /"@type"\s*:/,
+  /"@context"\s*:/,
+  /"@id"\s*:/, // JSON-LD
   /provider\s*:\s*\{/, // JSON-LD provider object
   /lang\s*===\s*["']en["']/, // bilingual ternary
   /\ben\s*:\s*\[/, // start of en: array
@@ -98,7 +101,8 @@ function isProse(s) {
   if (!/\s/.test(s)) return false; // no spaces → not prose
   if (/^[\w-]+(\.[\w-]+)+$/.test(s)) return false; // dotted.path.identifier
   if (/^\/[\w/-]+$/.test(s)) return false; // /url/path
-  if (/(?:flex|grid|text-|bg-|border-|hover:|focus:|px-|py-|mt-|mb-|gap-|rounded)/.test(s)) return false; // CSS
+  if (/(?:flex|grid|text-|bg-|border-|hover:|focus:|px-|py-|mt-|mb-|gap-|rounded)/.test(s))
+    return false; // CSS
   return true;
 }
 
@@ -111,7 +115,10 @@ function scanSource(filePath) {
   let enDepth = 0;
   lines.forEach((line, idx) => {
     // Track en: { ... } and en: [ ... ] blocks (legitimate English copy)
-    if (/\ben\s*:\s*[\[{]/.test(line)) { inEnArray = true; enDepth = 0; }
+    if (/\ben\s*:\s*[\[{]/.test(line)) {
+      inEnArray = true;
+      enDepth = 0;
+    }
     if (inEnArray) {
       enDepth += (line.match(/[{[]/g) || []).length;
       enDepth -= (line.match(/[}\]]/g) || []).length;
@@ -131,7 +138,13 @@ function scanSource(filePath) {
       for (const { re: termRe, label, fix } of TERMS) {
         termRe.lastIndex = 0;
         if (!termRe.test(s)) continue;
-        violations.push({ file: relPath, line: idx + 1, text: line.trim().slice(0, 120), label, fix });
+        violations.push({
+          file: relPath,
+          line: idx + 1,
+          text: line.trim().slice(0, 120),
+          label,
+          fix,
+        });
         return; // one violation per line
       }
     }
@@ -159,8 +172,7 @@ function main() {
   for (const f of LOCALE_FILES) violations.push(...scanJson(f));
 
   for (const dir of SRC_DIRS) {
-    for (const file of walkDir(path.join(BASE_DIR, dir)))
-      violations.push(...scanSource(file));
+    for (const file of walkDir(path.join(BASE_DIR, dir))) violations.push(...scanSource(file));
   }
 
   if (violations.length === 0) {

@@ -40,13 +40,17 @@ export function AdminSupportDashboard() {
     setLoadingRooms(true);
     const { data } = await sb
       .from("support_rooms")
-      .select(`id, status, created_at, advertiser_id, advertiser:advertiser_profiles!support_rooms_advertiser_id_fkey(full_name, company)`)
+      .select(
+        `id, status, created_at, advertiser_id, advertiser:advertiser_profiles!support_rooms_advertiser_id_fkey(full_name, company)`,
+      )
       .order("created_at", { ascending: false });
     setRooms((data as Room[] | null) ?? []);
     setLoadingRooms(false);
   };
 
-  useEffect(() => { void fetchRooms(); }, []);
+  useEffect(() => {
+    void fetchRooms();
+  }, []);
 
   const openRoom = async (room: Room) => {
     setSelectedRoom(room);
@@ -68,7 +72,12 @@ export function AdminSupportDashboard() {
       .channel(`admin_support_chat_${selectedRoom.id}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "support_messages", filter: `room_id=eq.${selectedRoom.id}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "support_messages",
+          filter: `room_id=eq.${selectedRoom.id}`,
+        },
         (payload: { new: Message }) => {
           setMessages((prev) => {
             if (prev.some((m) => m.id === payload.new.id)) return prev;
@@ -77,7 +86,9 @@ export function AdminSupportDashboard() {
         },
       )
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, [selectedRoom?.id]);
 
   useEffect(() => {
@@ -90,7 +101,10 @@ export function AdminSupportDashboard() {
     setSending(true);
     setReplyText("");
     const session = await getOrRefreshSession();
-    if (!session) { setSending(false); return; }
+    if (!session) {
+      setSending(false);
+      return;
+    }
     const { error } = await sb.from("support_messages").insert({
       room_id: selectedRoom.id,
       sender_id: session.user.id,
@@ -173,15 +187,23 @@ export function AdminSupportDashboard() {
               </p>
             ) : (
               messages.map((m) => (
-                <div key={m.id} className={`flex ${m.sender_type === "admin" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
-                    m.sender_type === "admin"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-secondary text-foreground rounded-bl-sm"
-                  }`}>
+                <div
+                  key={m.id}
+                  className={`flex ${m.sender_type === "admin" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                      m.sender_type === "admin"
+                        ? "bg-primary text-primary-foreground rounded-br-sm"
+                        : "bg-secondary text-foreground rounded-bl-sm"
+                    }`}
+                  >
                     <p>{m.content}</p>
                     <p className="text-[10px] opacity-60 mt-0.5 text-right">
-                      {new Date(m.created_at).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(m.created_at).toLocaleTimeString(i18n.language, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </p>
                   </div>
                 </div>
@@ -196,7 +218,12 @@ export function AdminSupportDashboard() {
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void handleSend(); } }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void handleSend();
+                  }
+                }}
                 placeholder={t("admin.support.reply_placeholder")}
                 className="flex-1 min-w-0 rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
                 disabled={sending}
@@ -207,7 +234,11 @@ export function AdminSupportDashboard() {
                 disabled={!replyText.trim() || sending}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition disabled:opacity-50"
               >
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </button>
             </div>
           )}
@@ -238,7 +269,8 @@ export function AdminSupportDashboard() {
           <ul>
             {openRooms.map((room) => {
               const advertiser = room.advertiser;
-              const displayName = advertiser?.company ?? advertiser?.full_name ?? room.advertiser_id;
+              const displayName =
+                advertiser?.company ?? advertiser?.full_name ?? room.advertiser_id;
               return (
                 <li key={room.id} className="border-b border-border last:border-0">
                   <button
@@ -247,7 +279,7 @@ export function AdminSupportDashboard() {
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-secondary/40 transition text-left"
                   >
                     <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">
-                      {(displayName)[0]?.toUpperCase() ?? "?"}
+                      {displayName[0]?.toUpperCase() ?? "?"}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{displayName}</p>
@@ -275,7 +307,8 @@ export function AdminSupportDashboard() {
             <ul>
               {resolvedRooms.map((room) => {
                 const advertiser = room.advertiser;
-                const displayName = advertiser?.company ?? advertiser?.full_name ?? room.advertiser_id;
+                const displayName =
+                  advertiser?.company ?? advertiser?.full_name ?? room.advertiser_id;
                 return (
                   <li key={room.id} className="border-b border-border last:border-0">
                     <button
@@ -284,10 +317,12 @@ export function AdminSupportDashboard() {
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-secondary/40 transition text-left"
                     >
                       <div className="h-9 w-9 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-muted-foreground shrink-0">
-                        {(displayName)[0]?.toUpperCase() ?? "?"}
+                        {displayName[0]?.toUpperCase() ?? "?"}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate text-muted-foreground">{displayName}</p>
+                        <p className="text-sm font-medium truncate text-muted-foreground">
+                          {displayName}
+                        </p>
                         <p className="text-xs text-muted-foreground">
                           {new Date(room.created_at).toLocaleString(i18n.language)}
                         </p>

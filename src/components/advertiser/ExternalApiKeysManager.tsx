@@ -346,9 +346,7 @@ export function ExternalApiKeysManager() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {hasSaved && (
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-              )}
+              {hasSaved && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />}
               {p.label}
             </button>
           );

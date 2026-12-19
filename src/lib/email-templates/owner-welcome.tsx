@@ -41,8 +41,8 @@ const Email = ({ firstName, stripeOnboardingUrl, dashboardUrl, unsubscribeUrl }:
   <Html lang="fr" dir="ltr">
     <Head />
     <Preview>
-      Bienvenue{firstName ? ` ${firstName}` : ""} — associez votre compte bancaire pour recevoir
-      vos paiements MoveSpot
+      Bienvenue{firstName ? ` ${firstName}` : ""} — associez votre compte bancaire pour recevoir vos
+      paiements MoveSpot
     </Preview>
     <Body style={bodyStyle}>
       <Container style={{ maxWidth: "560px", margin: "32px auto" }}>

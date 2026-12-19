@@ -27,9 +27,7 @@ export const resolveAdvertiserInviteCode = createServerFn({ method: "POST" })
 // Never accepts the referrer ID from the client — resolves it server-side from the code.
 export const linkAdvertiserReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) =>
-    z.object({ inviteCode: z.string().min(1).max(20) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ inviteCode: z.string().min(1).max(20) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

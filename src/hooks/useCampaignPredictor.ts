@@ -25,9 +25,21 @@ export const RECOMMENDATION_STYLES: Record<
   Recommendation,
   { label: string; className: string; badgeClass: string }
 > = {
-  "GO":     { label: "Lancer",       className: "border-green-400 bg-green-50", badgeClass: "bg-green-100 text-green-800" },
-  "ADJUST": { label: "À ajuster",    className: "border-amber-400 bg-amber-50", badgeClass: "bg-amber-100 text-amber-800" },
-  "NO-GO":  { label: "Déconseillé", className: "border-red-400 bg-red-50",     badgeClass: "bg-red-100 text-red-800" },
+  GO: {
+    label: "Lancer",
+    className: "border-green-400 bg-green-50",
+    badgeClass: "bg-green-100 text-green-800",
+  },
+  ADJUST: {
+    label: "À ajuster",
+    className: "border-amber-400 bg-amber-50",
+    badgeClass: "bg-amber-100 text-amber-800",
+  },
+  "NO-GO": {
+    label: "Déconseillé",
+    className: "border-red-400 bg-red-50",
+    badgeClass: "bg-red-100 text-red-800",
+  },
 };
 
 interface PredictorOptions {
@@ -51,22 +63,19 @@ export function useCampaignPredictor() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke(
-        "ai-campaign-predictor",
-        {
-          body: {
-            start_date: opts.startDate.toISOString().slice(0, 10),
-            duration_days: opts.durationDays,
-            budget: opts.budget,
-            sector: opts.sector,
-            city: opts.city,
-            vehicle_count_estimate: opts.vehicleCountEstimate,
-            zone_type: opts.zoneType,
-            competitor_pressure: opts.competitorPressure,
-            past_campaigns_avg_cpm: opts.pastCampaignsAvgCpm,
-          },
+      const { data, error: fnError } = await supabase.functions.invoke("ai-campaign-predictor", {
+        body: {
+          start_date: opts.startDate.toISOString().slice(0, 10),
+          duration_days: opts.durationDays,
+          budget: opts.budget,
+          sector: opts.sector,
+          city: opts.city,
+          vehicle_count_estimate: opts.vehicleCountEstimate,
+          zone_type: opts.zoneType,
+          competitor_pressure: opts.competitorPressure,
+          past_campaigns_avg_cpm: opts.pastCampaignsAvgCpm,
         },
-      );
+      });
       if (fnError) throw fnError;
       setPrediction(data as CampaignPrediction);
     } catch (e) {

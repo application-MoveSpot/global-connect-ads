@@ -5,7 +5,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Plus, Trash2, Copy, Check, ExternalLink } from "lucide-react";
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 interface ApiKeyItem {
@@ -73,7 +77,8 @@ export function ApiKeysManager() {
         <h2 className="font-semibold text-lg">Clés API MoveSpot</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Utilisez ces clés pour connecter des assistants IA (Grok, ChatGPT, Claude…) à votre compte MoveSpot.{" "}
+        Utilisez ces clés pour connecter des assistants IA (Grok, ChatGPT, Claude…) à votre compte
+        MoveSpot.{" "}
         <a
           href="/api/v1/openapi"
           target="_blank"
@@ -125,7 +130,9 @@ export function ApiKeysManager() {
                 <p className="text-xs text-muted-foreground font-mono">{k.key_prefix}…</p>
                 <p className="text-xs text-muted-foreground">
                   Créée le {formatDate(k.created_at)}
-                  {k.last_used_at ? ` · Utilisée le ${formatDate(k.last_used_at)}` : " · Jamais utilisée"}
+                  {k.last_used_at
+                    ? ` · Utilisée le ${formatDate(k.last_used_at)}`
+                    : " · Jamais utilisée"}
                 </p>
               </div>
               {k.revoked_at ? (
@@ -171,11 +178,11 @@ export function ApiKeysManager() {
         </div>
       )}
       {activeCount >= 5 && (
-        <p className="text-xs text-muted-foreground">Maximum 5 clés actives atteint. Révoquez une clé pour en créer une nouvelle.</p>
+        <p className="text-xs text-muted-foreground">
+          Maximum 5 clés actives atteint. Révoquez une clé pour en créer une nouvelle.
+        </p>
       )}
-      {genError && (
-        <p className="text-sm text-destructive">{genError}</p>
-      )}
+      {genError && <p className="text-sm text-destructive">{genError}</p>}
     </div>
   );
 }

@@ -36,10 +36,9 @@ export function useConversationSummary(
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke(
-        "ai-conversation-summary",
-        { body: { brief_id: briefId, proposal_id: proposalId } },
-      );
+      const { data, error: fnError } = await supabase.functions.invoke("ai-conversation-summary", {
+        body: { brief_id: briefId, proposal_id: proposalId },
+      });
       if (fnError) throw fnError;
       setSummary(data as ConversationSummary);
       lastFetchedAt.current = messageCount;

@@ -69,7 +69,9 @@ export const getCommercialDashboard = createServerFn({ method: "POST" })
 
     const { data: profile, error: pErr } = await (supabase as any)
       .from("commercial_profiles")
-      .select("id, full_name, referral_code, commission_rate, active, created_at, siret, legal_status, legal_address, cgu_accepted_at")
+      .select(
+        "id, full_name, referral_code, commission_rate, active, created_at, siret, legal_status, legal_address, cgu_accepted_at",
+      )
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -151,7 +153,9 @@ export const listCommercialsForAdmin = createServerFn({ method: "POST" })
 
     const { data, error } = await (supabaseAdmin as any)
       .from("commercial_profiles")
-      .select("id, full_name, company, city, referral_code, commission_rate, active, created_at, siret, legal_status, legal_address")
+      .select(
+        "id, full_name, company, city, referral_code, commission_rate, active, created_at, siret, legal_status, legal_address",
+      )
       .order("created_at", { ascending: false });
 
     if (error) return { ok: false as const, commercials: [] };
@@ -194,14 +198,21 @@ export const updateCommercialLegalInfo = createServerFn({ method: "POST" })
 export const getCommercialMonthlyStatement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z.object({ year: z.number().int().min(2024).max(2099), month: z.number().int().min(1).max(12) }).parse(input),
+    z
+      .object({
+        year: z.number().int().min(2024).max(2099),
+        month: z.number().int().min(1).max(12),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
     const { data: profile } = await (supabase as any)
       .from("commercial_profiles")
-      .select("id, full_name, company, referral_code, commission_rate, siret, legal_status, legal_address")
+      .select(
+        "id, full_name, company, referral_code, commission_rate, siret, legal_status, legal_address",
+      )
       .eq("user_id", userId)
       .maybeSingle();
     if (!profile) return { ok: false as const, error: "Profil introuvable." };
@@ -211,7 +222,9 @@ export const getCommercialMonthlyStatement = createServerFn({ method: "POST" })
 
     const { data: campaigns } = await (supabase as any)
       .from("campaign_requests")
-      .select("id, company, spot_name, total_price, commission_amount_cents, commission_paid_at, status, created_at")
+      .select(
+        "id, company, spot_name, total_price, commission_amount_cents, commission_paid_at, status, created_at",
+      )
       .eq("commercial_id", profile.id)
       .gte("created_at", from)
       .lt("created_at", to)
@@ -219,7 +232,9 @@ export const getCommercialMonthlyStatement = createServerFn({ method: "POST" })
 
     const rows = (campaigns ?? []) as CommercialCampaign[];
     const totalCents = rows.reduce((s, c) => s + (c.commission_amount_cents ?? 0), 0);
-    const paidCents = rows.filter((c) => c.commission_paid_at).reduce((s, c) => s + (c.commission_amount_cents ?? 0), 0);
+    const paidCents = rows
+      .filter((c) => c.commission_paid_at)
+      .reduce((s, c) => s + (c.commission_amount_cents ?? 0), 0);
 
     return {
       ok: true as const,

@@ -15,9 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 type Period = "7" | "30" | "90" | "all";
 
 const PERIODS: { value: Period; label: string }[] = [
-  { value: "7",   label: "7 j" },
-  { value: "30",  label: "30 j" },
-  { value: "90",  label: "90 j" },
+  { value: "7", label: "7 j" },
+  { value: "30", label: "30 j" },
+  { value: "90", label: "90 j" },
   { value: "all", label: "Tout" },
 ];
 
@@ -27,9 +27,9 @@ interface TxRow {
 }
 
 interface ChartPoint {
-  date: string;      // "DD/MM"
-  iso: string;       // ISO date key for filtering
-  balance: number;   // EUR
+  date: string; // "DD/MM"
+  iso: string; // ISO date key for filtering
+  balance: number; // EUR
 }
 
 function useWalletHistory(userId: string | null) {
@@ -88,16 +88,23 @@ function buildChartData(txs: TxRow[], period: Period): ChartPoint[] {
   let prevBalance = startBalance;
 
   // Fill gaps: iterate day by day within the period
-  const daysInPeriod = period === "all" ? allDays : allDays.filter((d) => {
-    const cutoffStr = cutoff!.toISOString().slice(0, 10);
-    return d >= cutoffStr;
-  });
+  const daysInPeriod =
+    period === "all"
+      ? allDays
+      : allDays.filter((d) => {
+          const cutoffStr = cutoff!.toISOString().slice(0, 10);
+          return d >= cutoffStr;
+        });
 
   // If no transactions in period, add start point
   if (daysInPeriod.length === 0 && cutoff) {
     const fmtDate = (d: Date) =>
       d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
-    points.push({ date: fmtDate(cutoff), iso: cutoff.toISOString().slice(0, 10), balance: startBalance });
+    points.push({
+      date: fmtDate(cutoff),
+      iso: cutoff.toISOString().slice(0, 10),
+      balance: startBalance,
+    });
     points.push({ date: fmtDate(now), iso: now.toISOString().slice(0, 10), balance: startBalance });
     return points;
   }
@@ -136,7 +143,7 @@ export function WalletBalanceChart({ userId }: { userId: string | null }) {
   const trend = useMemo(() => {
     if (chartData.length < 2) return null;
     const first = chartData[0].balance;
-    const last  = chartData[chartData.length - 1].balance;
+    const last = chartData[chartData.length - 1].balance;
     const delta = last - first;
     return { delta, pct: first > 0 ? (delta / first) * 100 : 0 };
   }, [chartData]);
@@ -168,8 +175,7 @@ export function WalletBalanceChart({ userId }: { userId: string | null }) {
                 }`}
               >
                 {trend.delta >= 0 ? "+" : ""}
-                {trend.delta.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}
-                {" "}
+                {trend.delta.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}{" "}
                 <span className="opacity-70">
                   ({trend.pct >= 0 ? "+" : ""}
                   {trend.pct.toFixed(1)} %)
@@ -211,15 +217,11 @@ export function WalletBalanceChart({ userId }: { userId: string | null }) {
           <AreaChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="balanceGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%"  stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
                 <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="hsl(var(--border))"
-            />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
             <XAxis
               dataKey="date"
               tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
@@ -232,9 +234,7 @@ export function WalletBalanceChart({ userId }: { userId: string | null }) {
               tickLine={false}
               axisLine={false}
               tickFormatter={(v: number) =>
-                v >= 1000
-                  ? `${(v / 1000).toFixed(1)} k€`
-                  : `${v.toFixed(0)} €`
+                v >= 1000 ? `${(v / 1000).toFixed(1)} k€` : `${v.toFixed(0)} €`
               }
               width={52}
             />

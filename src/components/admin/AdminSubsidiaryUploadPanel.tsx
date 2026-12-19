@@ -108,12 +108,7 @@ function SubsidiaryUploadForm({ campaign, onDone }: UploadFormProps) {
           </div>
         ))}
       </div>
-      <Button
-        onClick={handleSubmit}
-        disabled={!allSelected || busy}
-        size="sm"
-        className="w-full"
-      >
+      <Button onClick={handleSubmit} disabled={!allSelected || busy} size="sm" className="w-full">
         {busy ? "Envoi en cours…" : "Soumettre les 4 photos (subsidiaire admin)"}
       </Button>
     </div>

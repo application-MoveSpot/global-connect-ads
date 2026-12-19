@@ -156,18 +156,22 @@ export function AdvertiserCampaignTracker({
         (payload) => {
           const r = payload.new as VehiclePosition;
           if (!r.vehicle_id || r.recorded_at < todayISO()) return;
-          setPositions((prev) => prev.some((p) => p.id === r.id) ? prev : [
-            ...prev,
-            {
-              id: r.id,
-              vehicle_id: r.vehicle_id,
-              lat: r.lat,
-              lng: r.lng,
-              speed: r.speed,
-              heading: r.heading,
-              recorded_at: r.recorded_at,
-            },
-          ]);
+          setPositions((prev) =>
+            prev.some((p) => p.id === r.id)
+              ? prev
+              : [
+                  ...prev,
+                  {
+                    id: r.id,
+                    vehicle_id: r.vehicle_id,
+                    lat: r.lat,
+                    lng: r.lng,
+                    speed: r.speed,
+                    heading: r.heading,
+                    recorded_at: r.recorded_at,
+                  },
+                ],
+          );
           setLive(true);
         },
       )
@@ -314,9 +318,7 @@ export function AdvertiserCampaignTracker({
         `;
         const marker = new mgl.Marker({ element: el })
           .setLngLat([last.lng, last.lat])
-          .setPopup(
-            new mgl.Popup({ offset: 10 }).setDOMContent(popupContent),
-          )
+          .setPopup(new mgl.Popup({ offset: 10 }).setDOMContent(popupContent))
           .addTo(map);
         markersRef.current.set(vehicleId, marker);
 
@@ -332,7 +334,10 @@ export function AdvertiserCampaignTracker({
       const geojson: GeoJSON.Feature = {
         type: "Feature",
         properties: {},
-        geometry: { type: "LineString", coordinates: coords.length === 1 ? [coords[0], coords[0]] : coords },
+        geometry: {
+          type: "LineString",
+          coordinates: coords.length === 1 ? [coords[0], coords[0]] : coords,
+        },
       };
       const src = map.getSource(sourceId) as mapboxgl.GeoJSONSource | undefined;
       if (src) {
@@ -483,7 +488,6 @@ export function AdvertiserCampaignTracker({
           )}
         </div>
       </MapConsentGate>
-
     </div>
   );
 }

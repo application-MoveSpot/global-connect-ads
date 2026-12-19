@@ -55,7 +55,11 @@ async function collectCss(fontFamilies: readonly string[]): Promise<string> {
         parts.push(rule.cssText);
         continue;
       }
-      const family = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim().toLowerCase();
+      const family = rule.style
+        .getPropertyValue("font-family")
+        .replace(/["']/g, "")
+        .trim()
+        .toLowerCase();
       const range = rule.style.getPropertyValue("unicode-range");
       const latin = range === "" || /u\+0{0,4}-0{0,2}ff/i.test(range);
       if (!wanted.includes(family) || !latin) continue;
@@ -93,10 +97,18 @@ async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExport
   } = await import("mediabunny");
 
   const candidates = [
-    { format: new Mp4OutputFormat({ fastStart: "in-memory" }), codecs: ["avc"] as const, extension: "mp4" as const },
+    {
+      format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+      codecs: ["avc"] as const,
+      extension: "mp4" as const,
+    },
     { format: new WebMOutputFormat(), codecs: ["vp9", "vp8"] as const, extension: "webm" as const },
   ];
-  let chosen: { format: (typeof candidates)[number]["format"]; codec: "avc" | "vp9" | "vp8"; extension: "mp4" | "webm" } | null = null;
+  let chosen: {
+    format: (typeof candidates)[number]["format"];
+    codec: "avc" | "vp9" | "vp8";
+    extension: "mp4" | "webm";
+  } | null = null;
   for (const c of candidates) {
     const codec = await getFirstEncodableVideoCodec([...c.codecs], { width, height });
     if (codec) {
@@ -104,7 +116,8 @@ async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExport
       break;
     }
   }
-  if (!chosen) throw new Error("Ce navigateur ne sait pas encoder de vidéo. Essayez avec Chrome ou Edge.");
+  if (!chosen)
+    throw new Error("Ce navigateur ne sait pas encoder de vidéo. Essayez avec Chrome ou Edge.");
 
   const [css, assets] = await Promise.all([
     collectCss(options.fontFamilies),
@@ -128,7 +141,11 @@ async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExport
   if (!ctx) throw new Error("Canvas indisponible");
 
   const output = new Output({ format: chosen.format, target: new BufferTarget() });
-  const source = new CanvasSource(canvas, { codec: chosen.codec, bitrate: 8_000_000, keyFrameInterval: 2 });
+  const source = new CanvasSource(canvas, {
+    codec: chosen.codec,
+    bitrate: 8_000_000,
+    keyFrameInterval: 2,
+  });
   output.addVideoTrack(source, { frameRate: fps });
   await output.start();
 
@@ -139,7 +156,9 @@ async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExport
       renderAt(i / fps);
       let xml = serializer.serializeToString(element);
       for (const [url, data] of assets) xml = xml.split(escapeXmlAttr(url)).join(data);
-      const img = await loadImage(`data:image/svg+xml;charset=utf-8,${head}${encodeURIComponent(xml)}${tail}`);
+      const img = await loadImage(
+        `data:image/svg+xml;charset=utf-8,${head}${encodeURIComponent(xml)}${tail}`,
+      );
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
       await source.add(i / fps, 1 / fps);
@@ -153,16 +172,27 @@ async function renderFilmOffline(options: FilmExportOptions): Promise<FilmExport
 
   const buffer = output.target.buffer;
   if (!buffer) throw new Error("Fichier vidéo vide");
-  return { blob: new Blob([buffer], { type: `video/${chosen.extension}` }), extension: chosen.extension };
+  return {
+    blob: new Blob([buffer], { type: `video/${chosen.extension}` }),
+    extension: chosen.extension,
+  };
 }
 
 /** Prépare les images sans perte de cadence, puis enregistre le canvas à 30 fps avec l'API native. */
 export async function exportFilm(options: FilmExportOptions): Promise<FilmExportResult> {
-  if (typeof MediaRecorder === "undefined") throw new Error("Essayez avec Chrome ou Edge pour télécharger la vidéo.");
-  const mimeType = ["video/mp4;codecs=avc1.42001f", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8"]
-    .find((type) => MediaRecorder.isTypeSupported(type));
+  if (typeof MediaRecorder === "undefined")
+    throw new Error("Essayez avec Chrome ou Edge pour télécharger la vidéo.");
+  const mimeType = [
+    "video/mp4;codecs=avc1.42001f",
+    "video/mp4",
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+  ].find((type) => MediaRecorder.isTypeSupported(type));
   if (!mimeType) throw new Error("Ce navigateur ne permet pas l'enregistrement vidéo.");
-  const prepared = await renderFilmOffline({ ...options, onProgress: (p) => options.onProgress(p * 0.75) });
+  const prepared = await renderFilmOffline({
+    ...options,
+    onProgress: (p) => options.onProgress(p * 0.75),
+  });
   if (options.signal?.aborted) throw new DOMException("Export annulé", "AbortError");
   const url = URL.createObjectURL(prepared.blob);
   const video = document.createElement("video");
@@ -173,15 +203,24 @@ export async function exportFilm(options: FilmExportOptions): Promise<FilmExport
   canvas.width = options.width;
   canvas.height = options.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) { URL.revokeObjectURL(url); throw new Error("Canvas indisponible"); }
+  if (!ctx) {
+    URL.revokeObjectURL(url);
+    throw new Error("Canvas indisponible");
+  }
   let stream: MediaStream | null = null;
   let raf = 0;
   try {
     await new Promise<void>((resolve, reject) => {
       const abort = () => reject(new DOMException("Export annulé", "AbortError"));
       const clear = () => options.signal?.removeEventListener("abort", abort);
-      video.onloadeddata = () => { clear(); resolve(); };
-      video.onerror = () => { clear(); reject(new Error("Lecture du film préparé impossible")); };
+      video.onloadeddata = () => {
+        clear();
+        resolve();
+      };
+      video.onerror = () => {
+        clear();
+        reject(new Error("Lecture du film préparé impossible"));
+      };
       options.signal?.addEventListener("abort", abort, { once: true });
       video.src = url;
     });
@@ -198,14 +237,22 @@ export async function exportFilm(options: FilmExportOptions): Promise<FilmExport
         if (recorder.state !== "inactive") recorder.stop();
       };
       const abort = () => stop(new DOMException("Export annulé", "AbortError"));
-      recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
       recorder.onerror = () => stop(new Error("Enregistrement vidéo interrompu"));
       recorder.onstop = () => {
         options.signal?.removeEventListener("abort", abort);
-        if (failure) { reject(failure); return; }
+        if (failure) {
+          reject(failure);
+          return;
+        }
         const extension = mimeType.startsWith("video/mp4") ? "mp4" : "webm";
         const blob = new Blob(chunks, { type: recorder.mimeType });
-        if (!blob.size) { reject(new Error("Fichier vidéo vide")); return; }
+        if (!blob.size) {
+          reject(new Error("Fichier vidéo vide"));
+          return;
+        }
         options.onProgress(1);
         resolve({ blob, extension });
       };
@@ -217,11 +264,18 @@ export async function exportFilm(options: FilmExportOptions): Promise<FilmExport
       options.signal?.addEventListener("abort", abort, { once: true });
       video.onended = () => stop();
       recorder.start(1000);
-      if (options.signal?.aborted) { abort(); return; }
-      void video.play().then(draw).catch(() => stop(new Error("Lecture vidéo refusée par ce navigateur")));
+      if (options.signal?.aborted) {
+        abort();
+        return;
+      }
+      void video
+        .play()
+        .then(draw)
+        .catch(() => stop(new Error("Lecture vidéo refusée par ce navigateur")));
     });
   } catch (error) {
-    if (options.signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) throw error;
+    if (options.signal?.aborted || (error instanceof DOMException && error.name === "AbortError"))
+      throw error;
     // Certains navigateurs encodent le H.264 mais ne savent pas le relire : le fichier préparé reste complet.
     options.onProgress(1);
     return prepared;

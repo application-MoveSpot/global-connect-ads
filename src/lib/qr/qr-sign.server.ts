@@ -6,8 +6,7 @@ function getSecret(): string {
   if (s) return s;
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "QR_SIGNING_SECRET must be configured in production. " +
-        "Generate: openssl rand -hex 32",
+      "QR_SIGNING_SECRET must be configured in production. " + "Generate: openssl rand -hex 32",
     );
   }
   return "movespot-dev-secret-DO-NOT-USE-IN-PROD";

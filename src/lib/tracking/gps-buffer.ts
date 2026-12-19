@@ -34,7 +34,12 @@ export class GpsBatchBuffer {
 
   constructor(
     private readonly send: (points: GpsPoint[]) => Promise<void>,
-    private readonly onResult?: (r: { sent: number; failed: boolean; pending: number; error?: string }) => void,
+    private readonly onResult?: (r: {
+      sent: number;
+      failed: boolean;
+      pending: number;
+      error?: string;
+    }) => void,
     private readonly storageKey?: string,
   ) {
     if (storageKey && typeof localStorage !== "undefined") {

@@ -31,12 +31,10 @@ export const reportTranslationIssues = createServerFn({ method: "POST" })
     }));
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabaseAdmin as any)
-      .from("translation_issues")
-      .upsert(rows, {
-        onConflict: "route,text_snippet",
-        ignoreDuplicates: true,
-      });
+    const { error } = await (supabaseAdmin as any).from("translation_issues").upsert(rows, {
+      onConflict: "route,text_snippet",
+      ignoreDuplicates: true,
+    });
 
     if (error) {
       // Non-critical: silently ignore (table may not exist in older envs)
@@ -54,7 +52,6 @@ export const resolveTranslationIssue = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), note: z.string().max(500).optional() }).parse(d),
   )
   .handler(async ({ data }) => {
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -70,7 +67,6 @@ export const resolveTranslationIssue = createServerFn({ method: "POST" })
 export const listTranslationIssues = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, requireAdminMFA])
   .handler(async () => {
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // translation_issues is not yet in the generated types (pending regen — issue I5)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

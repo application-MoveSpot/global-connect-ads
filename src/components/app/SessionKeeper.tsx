@@ -8,7 +8,9 @@ const REFRESH_INTERVAL_MS = 4 * 60 * 1000; // 4 min — tokens expire in 1 h
 
 export function SessionKeeper() {
   useEffect(() => {
-    const check = () => { void getOrRefreshSession().catch(() => {}); };
+    const check = () => {
+      void getOrRefreshSession().catch(() => {});
+    };
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") check();

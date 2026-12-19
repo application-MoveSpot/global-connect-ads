@@ -508,7 +508,8 @@ export const submitDeposePhotos = createServerFn({ method: "POST" })
       } as never)
       .eq("id", data.campaignRequestId);
     // Vérifié de nouveau au moment de l'écriture : la mission est toujours celle de ce poseur.
-    if (!isAdmin) deposeUpdate = deposeUpdate.filter("depose_photos->>claimed_by", "eq", context.userId);
+    if (!isAdmin)
+      deposeUpdate = deposeUpdate.filter("depose_photos->>claimed_by", "eq", context.userId);
     const { data: updated, error } = await deposeUpdate.select("id");
     if (error) throw new Error(error.message);
     if (!updated || updated.length === 0) throw new Error("Mission non autorisée.");
@@ -543,7 +544,10 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
     if (!campaign?.vehicle_id) throw new Error("Campagne ou véhicule introuvable");
 
     // Empêche la réouverture d'une pose déjà validée par un admin.
-    if ((campaign as unknown as { installation_status?: string | null }).installation_status === "approved") {
+    if (
+      (campaign as unknown as { installation_status?: string | null }).installation_status ===
+      "approved"
+    ) {
       throw new Error("Cette pose est déjà validée et ne peut plus être modifiée.");
     }
 
@@ -605,7 +609,11 @@ export const submitInstallationPhotos = createServerFn({ method: "POST" })
       .eq("id", data.campaignRequestId);
     // Vérifié de nouveau au moment de l'écriture : la mission est toujours celle de ce poseur.
     if (!isAdmin) {
-      installUpdate = installUpdate.filter("installation_photos->>claimed_by", "eq", context.userId);
+      installUpdate = installUpdate.filter(
+        "installation_photos->>claimed_by",
+        "eq",
+        context.userId,
+      );
     }
     const { data: updated, error } = await installUpdate.select("id");
     if (error) throw new Error(error.message);

@@ -24,15 +24,27 @@ function formatAmount(eur: number) {
 
 // ─── Badge type de mouvement ─────────────────────────────────────────────────
 
-const KIND_META: Record<
-  string,
-  { label: string; color: string }
-> = {
-  topup:            { label: "Rechargement",   color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
-  campaign_payment: { label: "Paiement camp.", color: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" },
-  refund:           { label: "Remboursement",  color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" },
-  credit:           { label: "Crédit",         color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
-  debit:            { label: "Débit",          color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+const KIND_META: Record<string, { label: string; color: string }> = {
+  topup: {
+    label: "Rechargement",
+    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  },
+  campaign_payment: {
+    label: "Paiement camp.",
+    color: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  },
+  refund: {
+    label: "Remboursement",
+    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  },
+  credit: {
+    label: "Crédit",
+    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  },
+  debit: {
+    label: "Débit",
+    color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
 };
 
 function KindBadge({ kind }: { kind: WalletTransactionKind }) {
@@ -41,9 +53,7 @@ function KindBadge({ kind }: { kind: WalletTransactionKind }) {
     color: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
   };
   return (
-    <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.color}`}
-    >
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.color}`}>
       {meta.label}
     </span>
   );
@@ -51,13 +61,7 @@ function KindBadge({ kind }: { kind: WalletTransactionKind }) {
 
 // ─── Modal reçu ──────────────────────────────────────────────────────────────
 
-function ReceiptModal({
-  tx,
-  onClose,
-}: {
-  tx: WalletTransaction;
-  onClose: () => void;
-}) {
+function ReceiptModal({ tx, onClose }: { tx: WalletTransaction; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -76,12 +80,12 @@ function ReceiptModal({
 
         <div className="flex flex-col items-center gap-1 pb-2 border-b border-border">
           <Receipt className="h-8 w-8 text-primary mb-1" />
-          <p className="text-xs text-muted-foreground uppercase tracking-wider">Reçu de transaction</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider">
+            Reçu de transaction
+          </p>
           <p
             className={`text-2xl font-bold tabular-nums ${
-              tx.amount_eur >= 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-destructive"
+              tx.amount_eur >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
             }`}
           >
             {formatAmount(tx.amount_eur)}
@@ -95,7 +99,9 @@ function ReceiptModal({
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Type</dt>
-            <dd><KindBadge kind={tx.kind} /></dd>
+            <dd>
+              <KindBadge kind={tx.kind} />
+            </dd>
           </div>
           {tx.description && (
             <div className="flex justify-between gap-4">
@@ -119,12 +125,7 @@ function ReceiptModal({
           )}
         </dl>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={() => window.print()}
-        >
+        <Button variant="outline" size="sm" className="w-full" onClick={() => window.print()}>
           Imprimer / Sauvegarder en PDF
         </Button>
       </div>
@@ -166,9 +167,7 @@ export function WalletTransactionsList() {
 
   return (
     <>
-      {selected && (
-        <ReceiptModal tx={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <ReceiptModal tx={selected} onClose={() => setSelected(null)} />}
 
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
@@ -185,17 +184,12 @@ export function WalletTransactionsList() {
             {transactions.map((tx) => {
               const isPositive = tx.amount_eur >= 0;
               return (
-                <tr
-                  key={tx.id}
-                  className="group hover:bg-muted/30 transition-colors"
-                >
+                <tr key={tx.id} className="group hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-3 tabular-nums text-muted-foreground whitespace-nowrap">
                     {formatDate(tx.created_at)}
                   </td>
                   <td className="px-4 py-3 max-w-[220px]">
-                    <span className="truncate block">
-                      {tx.description ?? "—"}
-                    </span>
+                    <span className="truncate block">{tx.description ?? "—"}</span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <KindBadge kind={tx.kind} />
@@ -203,9 +197,7 @@ export function WalletTransactionsList() {
                   <td className="px-4 py-3 text-right tabular-nums font-semibold whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1 ${
-                        isPositive
-                          ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-destructive"
+                        isPositive ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"
                       }`}
                     >
                       {isPositive ? (

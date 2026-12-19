@@ -84,7 +84,10 @@ async function fetchTranslation(
 
 describe("fetchConversationSummary", () => {
   test("retourne le résumé et status=negotiating avec action_required=true", async () => {
-    const supabase = makeSupabaseStub(async () => ({ data: MOCK_SUMMARY_NEGOTIATING, error: null }));
+    const supabase = makeSupabaseStub(async () => ({
+      data: MOCK_SUMMARY_NEGOTIATING,
+      error: null,
+    }));
     const result = await fetchConversationSummary(supabase, "conv-test-001");
 
     assert.equal(result.status, "negotiating");
@@ -106,10 +109,7 @@ describe("fetchConversationSummary", () => {
       data: null,
       error: new Error(ERROR_LLM_UNAVAILABLE.error),
     }));
-    await assert.rejects(
-      () => fetchConversationSummary(supabase, "conv-err"),
-      /upstream/,
-    );
+    await assert.rejects(() => fetchConversationSummary(supabase, "conv-err"), /upstream/);
   });
 
   test("lève une erreur de crédits épuisés (402)", async () => {
@@ -199,7 +199,10 @@ describe("fetchTranslation", () => {
     let calls = 0;
     const supabase = makeSupabaseStub(async () => {
       calls++;
-      return { data: calls === 1 ? MOCK_TRANSLATION_FR_TO_EN : MOCK_TRANSLATION_CACHED, error: null };
+      return {
+        data: calls === 1 ? MOCK_TRANSLATION_FR_TO_EN : MOCK_TRANSLATION_CACHED,
+        error: null,
+      };
     });
 
     await fetchTranslation(supabase, "msg-001", MSG_TEXT, "en");
@@ -256,7 +259,7 @@ describe("Modération — logique de scoring", () => {
   });
 
   test("seuil moderation_alerts à exactement 0.80", () => {
-    assert.equal(getSuggestedAction(0.80), "notify_admin");
+    assert.equal(getSuggestedAction(0.8), "notify_admin");
     assert.equal(getSuggestedAction(0.799), "hide_message");
   });
 

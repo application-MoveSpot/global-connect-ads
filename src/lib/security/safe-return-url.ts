@@ -22,10 +22,7 @@ export function isAllowedReturnUrl(candidate: string): boolean {
   const host = url.hostname.toLowerCase();
   if (url.protocol !== "https:") {
     // Allow localhost only in non-production environments (development preview)
-    if (
-      (host === "localhost" || host === "127.0.0.1") &&
-      process.env.NODE_ENV !== "production"
-    )
+    if ((host === "localhost" || host === "127.0.0.1") && process.env.NODE_ENV !== "production")
       return true;
     return false;
   }

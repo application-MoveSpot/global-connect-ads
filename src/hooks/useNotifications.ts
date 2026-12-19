@@ -108,7 +108,9 @@ export function useNotifications() {
       }
     }
     fetchDbNotifs();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
