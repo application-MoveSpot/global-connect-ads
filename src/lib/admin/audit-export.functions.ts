@@ -3,42 +3,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
-// ⚠️ Forme attendue par l'export. Les requêtes « campagnes » et « commissions » ci-dessous lisent des
-// colonnes absentes de la base (campaign_requests.advertiser_id, campaign_metrics.owner_payout_cents…) :
-// en production, ces requêtes échouent et l'erreur est ignorée, ce qui donne des listes vides.
-// À corriger dans une PR dédiée (décision comptable : quelles colonnes font foi).
-type CampaignJoinRow = {
-  id: string;
-  created_at: string;
-  status: string;
-  payment_status: string;
-  spot_name: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  total_price: number | null;
-  advertiser_id: string;
-  advertiser_profiles?: {
-    full_name?: string;
-    company?: string | null;
-    siret?: string | null;
-  } | null;
-  vehicles?: {
-    name?: string;
-    owner_id?: string;
-    owner_profiles?: { full_name?: string } | null;
-  } | null;
-};
-
-type CommissionJoinRow = {
-  id: string;
-  created_at: string;
-  campaign_request_id: string;
-  owner_payout_cents: number | null;
-  platform_commission_cents: number | null;
-  driver_bonus_cents: number | null;
-  provider_payout_cents: number | null;
-};
-
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export type AuditExportResult = {
@@ -126,34 +90,59 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
     const dateToInclusive = dateTo + "T23:59:59Z";
 
     // ── Campagnes ──
-    const { data: campaignsRaw } = await supabaseAdmin
+    const { data: campaigns, error: campaignsError } = await supabaseAdmin
       .from("campaign_requests")
       .select(
         `
         id, created_at, status, payment_status, spot_name, start_date, end_date, total_price,
-        advertiser_id, vehicle_id,
-        advertiser_profiles!campaign_requests_advertiser_id_fkey(full_name, company, siret),
+        user_id, vehicle_id,
         vehicles(name, owner_id, owner_profiles!vehicles_owner_id_fkey(full_name))
       `,
       )
       .gte("created_at", dateFrom)
       .lte("created_at", dateToInclusive)
       .order("created_at");
-    const campaigns = campaignsRaw as unknown as CampaignJoinRow[] | null;
+    if (campaignsError) {
+      throw new Error(
+        `Export d'audit : lecture des campagnes impossible (${campaignsError.message})`,
+      );
+    }
 
-    // Compte GPS par campagne
+    // Annonceurs (la campagne référence l'utilisateur ; le profil se résout par user_id)
+    const advertiserUserIds = [
+      ...new Set((campaigns ?? []).map((c) => c.user_id).filter((id): id is string => !!id)),
+    ];
+    const advertisers: Record<
+      string,
+      { name: string | null; company: string | null; siret: string | null }
+    > = {};
+    if (advertiserUserIds.length > 0) {
+      const { data: advRows, error: advError } = await supabaseAdmin
+        .from("advertiser_profiles")
+        .select("user_id, full_name, company, siret")
+        .in("user_id", advertiserUserIds);
+      if (advError) {
+        throw new Error(`Export d'audit : lecture des annonceurs impossible (${advError.message})`);
+      }
+      for (const a of advRows ?? []) {
+        advertisers[a.user_id] = { name: a.full_name, company: a.company, siret: a.siret };
+      }
+    }
+
+    // Compte GPS par campagne : somme des points journaliers (campaign_metrics.points_total)
     const campaignIds = (campaigns ?? []).map((c) => c.id);
     const gpsCounts: Record<string, number> = {};
     if (campaignIds.length > 0) {
-      // ⚠️ total_gps_points n'existe pas en base (la colonne s'appelle points_total, par jour).
-      const { data: gpsRaw } = await supabaseAdmin
+      const { data: gpsBuckets, error: gpsError } = await supabaseAdmin
         .from("campaign_metrics")
-        .select("campaign_request_id, total_gps_points")
+        .select("campaign_request_id, points_total")
         .in("campaign_request_id", campaignIds);
-      const gpsBuckets = gpsRaw as unknown as
-        { campaign_request_id: string; total_gps_points: number | null }[] | null;
+      if (gpsError) {
+        throw new Error(`Export d'audit : lecture des points GPS impossible (${gpsError.message})`);
+      }
       for (const b of gpsBuckets ?? []) {
-        gpsCounts[b.campaign_request_id] = b.total_gps_points ?? 0;
+        gpsCounts[b.campaign_request_id] =
+          (gpsCounts[b.campaign_request_id] ?? 0) + (b.points_total ?? 0);
       }
     }
 
@@ -161,9 +150,9 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       id: c.id,
       createdAt: c.created_at,
       status: c.status,
-      advertiserName: c.advertiser_profiles?.full_name ?? "—",
-      advertiserCompany: c.advertiser_profiles?.company ?? null,
-      advertiserSiret: c.advertiser_profiles?.siret ?? null,
+      advertiserName: (c.user_id ? advertisers[c.user_id] : undefined)?.name ?? "—",
+      advertiserCompany: (c.user_id ? advertisers[c.user_id] : undefined)?.company ?? null,
+      advertiserSiret: (c.user_id ? advertisers[c.user_id] : undefined)?.siret ?? null,
       vehicleOwnerName: c.vehicles?.owner_profiles?.full_name ?? null,
       vehicleName: c.vehicles?.name ?? null,
       spotName: c.spot_name,
@@ -225,24 +214,31 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
     }));
 
     // ── Commissions ──
-    const { data: commissionsRaw } = await supabaseAdmin
-      .from("campaign_metrics")
+    // Les montants vivent sur la campagne : part propriétaire, marge MoveSpot, rémunération de pose/dépose.
+    // Le bonus chauffeur n'est pas enregistré en base : il reste à 0 dans l'export [À CONFIRMER].
+    const { data: commissions, error: commissionsError } = await supabaseAdmin
+      .from("campaign_requests")
       .select(
-        "id, created_at, campaign_request_id, owner_payout_cents, platform_commission_cents, driver_bonus_cents, provider_payout_cents",
+        "id, created_at, owner_amount_cents, platform_fee_cents, pose_fee_cents, depose_fee_cents",
       )
+      .not("platform_fee_cents", "is", null)
       .gte("created_at", dateFrom)
       .lte("created_at", dateToInclusive)
       .order("created_at");
-    const commissions = commissionsRaw as unknown as CommissionJoinRow[] | null;
+    if (commissionsError) {
+      throw new Error(
+        `Export d'audit : lecture des commissions impossible (${commissionsError.message})`,
+      );
+    }
 
     const commissionRows: AuditCommissionRow[] = (commissions ?? []).map((c) => ({
       id: c.id,
       createdAt: c.created_at,
-      campaignId: c.campaign_request_id,
-      ownerAmountCents: c.owner_payout_cents ?? 0,
-      moveSpotAmountCents: c.platform_commission_cents ?? 0,
-      driverAmountCents: c.driver_bonus_cents ?? 0,
-      providerAmountCents: c.provider_payout_cents ?? 0,
+      campaignId: c.id,
+      ownerAmountCents: c.owner_amount_cents ?? 0,
+      moveSpotAmountCents: c.platform_fee_cents ?? 0,
+      driverAmountCents: 0,
+      providerAmountCents: (c.pose_fee_cents ?? 0) + (c.depose_fee_cents ?? 0),
     }));
 
     // ── Résumé ──
@@ -261,7 +257,7 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
         totalRevenueCents: totalRevenue,
         totalCommissionsCents: totalCommissions,
         totalTransfersCents: totalTransfers,
-        uniqueAdvertisers: new Set(campaigns?.map((c) => c.advertiser_id)).size,
+        uniqueAdvertisers: new Set(campaigns?.map((c) => c.user_id)).size,
         uniqueOwners: new Set(campaigns?.map((c) => c.vehicles?.owner_id).filter(Boolean)).size,
       },
       campaigns: campaignRows,
