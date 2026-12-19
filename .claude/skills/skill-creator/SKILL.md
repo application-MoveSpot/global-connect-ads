@@ -48,6 +48,10 @@ description: >
 
 <Chiffres immuables MoveSpot — copiés depuis la référence, jamais inventés.>
 
+## Mentions légales (obligatoire)
+
+<Copier le bloc standard de n'importe quel skill existant, par exemple `.claude/skills/rh/SKILL.md`.>
+
 ## Checklist avant livraison
 
 - [ ] ...
@@ -181,7 +185,16 @@ Si un test échoue → corriger `SKILL.md` avant de commiter. Pas de commit avec
 - [ ] < 500 lignes
 - [ ] Sections : Déclenchement, Règles, Cas limites, Checklist
 - [ ] Garde-fous MoveSpot vérifiés (secrets, RGPD, DGCCRF, légal)
+- [ ] Section « Mentions légales (obligatoire) » présente (bloc standard, EI, jamais société)
 - [ ] 2–3 tests sur cas réels MoveSpot passés ✓
 - [ ] Aucun chiffre inventé (tous issus du tableau officiel)
 - [ ] Commit message : `feat(skill): <nom> — <description>`
 - [ ] Branche correcte (jamais `main`)
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

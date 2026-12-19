@@ -83,3 +83,11 @@ Lors de l'analyse, signaler automatiquement si la vidéo contient :
 - Généraliser à "toutes les entreprises" sans filtrage MoveSpot.
 - Produire une liste d'actionnables > 5 (mieux vaut 2 solides que 8 vagues).
 - Valider une stratégie parce qu'elle vient d'une grosse chaîne (taille ≠ pertinence Guadeloupe).
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

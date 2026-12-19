@@ -197,3 +197,11 @@ ORDER BY v.created_at;
 - [ ] Escalade documentée si > 1 tentative de résolution
 - [ ] Ticket fermé uniquement avec confirmation utilisateur (P1/P2) ou après 72 h sans réponse (P3/P4)
 - [ ] Aucune donnée sensible (IBAN, carte) mentionnée dans les messages
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

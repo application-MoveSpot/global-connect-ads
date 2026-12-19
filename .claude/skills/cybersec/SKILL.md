@@ -240,3 +240,11 @@ CREATE POLICY "own_rows" ON ma_table
 - **Jamais** désactiver RLS sur une table existante sans accord utilisateur
 - **Jamais** push sur `main` directement
 - Toujours vérifier en prod via `mcp__Lovable__query_database` (project_id `6602bfc2-6e2e-40ba-b6c6-422637ac09e4`)
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.

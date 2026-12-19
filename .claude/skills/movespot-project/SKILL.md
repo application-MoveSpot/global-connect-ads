@@ -60,6 +60,23 @@ move-spot.com
 
 ---
 
+## Mentions légales — obligatoires pour tous les agents
+
+| Élément | Valeur officielle |
+|---|---|
+| Mention courte (pied de page, e-mail, PDF, deck, vidéo, publication, facture, contrat) | `MoveSpot EI · SIREN 804 671 444 · Baie-Mahault` |
+| Forme juridique | Entrepreneur individuel (EI), nom commercial MoveSpot. Jamais « société », « SAS », « SASU » ni « salariés » pour décrire MoveSpot |
+| TVA | MoveSpot ne facture pas de TVA (franchise en base) : « TVA non applicable, art. 293 B du CGI », obligatoire sur les factures |
+| Texte complet (éditeur, SIRET, adresse, directeur de publication, contact, hébergeurs) | Page publique `/mentions-legales` = `src/routes/mentions-legales.tsx`. Seule source : ne jamais la recopier de mémoire |
+
+1. Tout contenu destiné au public porte la mention courte et renvoie vers `/mentions-legales`.
+2. Ne jamais inventer, modifier ni omettre une mention. Information absente : `[À CONFIRMER]`.
+3. Changer une mention (forme, adresse, SIRET, TVA) est une décision du fondateur : proposer, ne pas appliquer.
+4. N'afficher que ce qui figure déjà sur la page publique ; aucune autre donnée personnelle du fondateur.
+5. Contrôle avant publication : `/garde-fou` (domaine 9).
+
+---
+
 ## Checklist démarrage session
 
 - [ ] Confirmer branche : `git branch` → doit être `claude/new-session-lbpihv`

@@ -437,3 +437,11 @@ ASO Play Store conversion      : > 25 % (page vue → install)
 [ ] Pas de duplicate content (canonicals corrects sur les pages dynamiques)
 [ ] Les URLs sont en kebab-case français, sans accents dans le slug
 ```
+
+## Mentions légales (obligatoire)
+
+Tout contenu destiné au public (page, e-mail, PDF, deck, vidéo, publication, facture, contrat) porte
+`MoveSpot EI · SIREN 804 671 444 · Baie-Mahault`. MoveSpot est un entrepreneur individuel : jamais « société », « SAS » ni « salariés ».
+Texte complet : page `/mentions-legales`, résumé dans le skill `movespot-project`. Ne jamais
+l'inventer ni l'omettre ; une information absente est `[À CONFIRMER]`. Support non public (analyse
+interne, code) : sans objet.
