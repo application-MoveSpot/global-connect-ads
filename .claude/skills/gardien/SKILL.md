@@ -9,6 +9,7 @@ Vigile de la plateforme MoveSpot. Surveille en continu l'intégrité du code, de
 - `/gardien db` → intégrité base de données prod (anomalies financières, RLS)
 - `/gardien finances` → alertes financières (double débit, wallet négatif, payout > 70 %)
 - `/gardien agents` → audit des skills IA (.claude/skills/) — injection, exfiltration
+- `/gardien donnees` → intégrité des données : suppressions possibles, cascades, volumes, sauvegardes (lecture seule)
 - `/gardien conformite` → conformité RGPD, CGV, mentions légales, Play Store
 - `/gardien secrets` → scan des secrets en clair dans le code ou les commits
 - `/gardien bla` → checklist BLA complète (Blind LLM Agents hardening)
@@ -246,6 +247,54 @@ grep -n "DROP TABLE\|TRUNCATE\|rm -rf\|git push --force\|DELETE FROM" \
 ```
 
 ---
+
+## Intégrité des données (`/gardien donnees`)
+
+Objectif : détecter tout ce qui pourrait faire perdre des données. **Lecture seule** : uniquement des
+`SELECT` via `mcp__Lovable__query_database` (project_id `6602bfc2-6e2e-40ba-b6c6-422637ac09e4`). Aucune
+correction n'est appliquée sans accord explicite : proposer la migration, attendre le OUI.
+
+### 1. Qui peut supprimer ? (cible : aucun droit DELETE pour `authenticated`/`anon` sur les tables sensibles)
+```sql
+SELECT table_name, grantee FROM information_schema.role_table_grants
+WHERE table_schema='public' AND privilege_type='DELETE' AND grantee IN ('authenticated','anon') ORDER BY 1,2;
+SELECT tablename, policyname, roles::text FROM pg_policies WHERE schemaname='public' AND cmd='DELETE' ORDER BY 1;
+```
+Le privilège de table seul est inoffensif quand la RLS est active : il faut le croiser avec les règles `DELETE`
+et vérifier qu'aucune table n'est sans RLS :
+```sql
+SELECT c.relname AS table_sans_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname='public' AND c.relkind='r' AND NOT c.relrowsecurity ORDER BY 1;
+```
+Rouge si une table sans RLS garde un privilège DELETE pour un rôle client, ou si une table de paiement
+(`wallets`, `wallet_transactions`, `campaign_requests`, `payee_profiles`, virements) a une règle DELETE ouverte
+à un non-admin. Orange si un propriétaire peut supprimer une ligne parente dont la cascade efface des preuves
+(`vehicles` → `incident_reports`, `vehicle_positions`).
+
+### 2. Cascades dangereuses (cible : `RESTRICT` ou `NO ACTION` sur les clés vers profils, campagnes, transactions)
+```sql
+SELECT conrelid::regclass AS table_enfant, confrelid::regclass AS table_parent, conname
+FROM pg_constraint WHERE contype='f' AND confdeltype='c' AND connamespace='public'::regnamespace ORDER BY 1;
+```
+Orange pour toute cascade qui efface des lignes financières ou légales (factures, transactions, contrats).
+
+### 3. Volumes des tables critiques (comparer d'un contrôle à l'autre : une baisse est une alerte)
+```sql
+SELECT 'wallet_transactions' AS t, count(*) FROM public.wallet_transactions
+UNION ALL SELECT 'campaign_requests', count(*) FROM public.campaign_requests
+UNION ALL SELECT 'vehicles', count(*) FROM public.vehicles
+UNION ALL SELECT 'owner_profiles', count(*) FROM public.owner_profiles;
+```
+Consigner les chiffres dans le rapport mensuel. Une baisse inexpliquée entre deux contrôles = niveau rouge.
+
+### 4. Sauvegardes (non vérifiable par le code)
+Demander au fondateur de confirmer dans les réglages Lovable Cloud / Supabase : sauvegardes quotidiennes
+actives et, pour les données financières, restauration à un instant précis. Information absente = `[À CONFIRMER]`.
+
+### 5. Règles de migration sûre
+- Préférer `ADD COLUMN IF NOT EXISTS`, jamais de suppression de colonne ou de table sans accord explicite.
+- Export de la table concernée avant toute migration qui modifie des données existantes.
+- Suppression douce (`deleted_at`) plutôt que suppression physique pour les données financières.
 
 ## Surveillance continue — Rapport mensuel
 
