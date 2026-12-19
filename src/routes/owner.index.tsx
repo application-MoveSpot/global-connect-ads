@@ -23,11 +23,7 @@ import { SignalementDialog } from "@/components/shared/SignalementDialog";
 import { WeatherInstallCheck } from "@/components/provider/WeatherInstallCheck";
 import { StripeComplianceBanner } from "@/components/owner/StripeComplianceBanner";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import {
-  useOwnerDashboard,
-  type OwnerVehicle,
-  type OwnerRequest,
-} from "@/hooks/useOwnerDashboard";
+import { useOwnerDashboard, type OwnerVehicle, type OwnerRequest } from "@/hooks/useOwnerDashboard";
 
 const MobilityMap = lazy(() =>
   import("@/components/shared/MobilityMap").then((m) => ({ default: m.MobilityMap })),
@@ -395,7 +391,9 @@ function DashboardPage() {
         )}
 
         <section className="mt-16">
-          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">{t("owner.map_title")}</h2>
+          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">
+            {t("owner.map_title")}
+          </h2>
           <p className="text-sm text-muted-foreground mb-4">{t("owner.map_desc")}</p>
           <Suspense fallback={<div className="h-64 rounded-xl bg-secondary/40 animate-pulse" />}>
             <MobilityMap ownerMode />
@@ -452,7 +450,9 @@ function OwnerVehicleOnboarding({ stripeConnected }: { stripeConnected: boolean 
       title: t("owner.onboarding_step4_title"),
       desc: t("owner.onboarding_step4_desc"),
       done: stripeConnected,
-      cta: stripeConnected ? null : ({ label: t("owner.onboarding_step4_cta"), to: "/owner/stripe-connect" } as const),
+      cta: stripeConnected
+        ? null
+        : ({ label: t("owner.onboarding_step4_cta"), to: "/owner/stripe-connect" } as const),
     },
     {
       icon: "📣",
@@ -650,7 +650,13 @@ function OwnerVehicleCard({ v }: { v: OwnerVehicle }) {
     <div className="rounded-2xl border border-border bg-card p-6">
       {photoUrls[0] && (
         <div className="relative overflow-hidden rounded-lg mb-4 h-40 w-full">
-          <img src={photoUrls[0]} alt={v.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <img
+            src={photoUrls[0]}
+            alt={v.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
           <div className="absolute bottom-0 left-0 right-0 h-[22%] backdrop-blur-md bg-black/10 pointer-events-none" />
         </div>
       )}

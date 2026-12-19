@@ -260,210 +260,218 @@ function TrackingPage() {
         </div>
       </header>
       <div className="p-4">
-      <div className="mx-auto max-w-md space-y-4">
-        <div className="flex items-center justify-end">
-          <div className="flex items-center gap-1 text-xs">
-            {isMounted && !online ? (
-              <WifiOff className="h-4 w-4 text-destructive" />
-            ) : (
-              <Wifi className="h-4 w-4 text-green-600" />
-            )}
-            <span>
-              {isMounted && !online ? t("owner.tracking.offline") : t("owner.tracking.online")}
-            </span>
-          </div>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5" /> {t("owner.tracking.title")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                {t("owner.tracking.vehicle_label")}
-              </label>
-              <Select value={vehicleId} onValueChange={setVehicleId} disabled={tracking}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t("owner.tracking.vehicle_placeholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicles.map((v: any) => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {v.name} ({v.type})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {vehicles.length === 0 && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {t("owner.tracking.no_vehicles")}
-                </p>
+        <div className="mx-auto max-w-md space-y-4">
+          <div className="flex items-center justify-end">
+            <div className="flex items-center gap-1 text-xs">
+              {isMounted && !online ? (
+                <WifiOff className="h-4 w-4 text-destructive" />
+              ) : (
+                <Wifi className="h-4 w-4 text-green-600" />
               )}
+              <span>
+                {isMounted && !online ? t("owner.tracking.offline") : t("owner.tracking.online")}
+              </span>
             </div>
+          </div>
 
-            {vehicleId && (
-              <div className="rounded-md bg-muted/40 p-3 text-sm">
-                {campaign ? (
-                  <>
-                    <p className="font-medium">{t("owner.tracking.campaign_active")}</p>
-                    <p className="text-muted-foreground">
-                      {campaign.company} — {campaign.spot_name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("owner.tracking.campaign_until", {
-                        date: campaign.end_date
-                          ? new Date(campaign.end_date).toLocaleDateString(dateLocale)
-                          : "—",
-                      })}
-                    </p>
-                  </>
-                ) : (
-                  <p className="text-muted-foreground">{t("owner.tracking.no_campaign")}</p>
-                )}
-              </div>
-            )}
-
-            {!tracking ? (
-              <>
-                <Button
-                  onClick={startTracking}
-                  className="w-full"
-                  size="lg"
-                  disabled={!vehicleId || !campaign}
-                >
-                  <Play className="mr-2 h-4 w-4" /> {t("owner.tracking.start")}
-                </Button>
-                {vehicleId && !campaign && (
-                  <p className="text-xs text-destructive text-center">
-                    {t("owner.tracking.no_campaign_hint")}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" /> {t("owner.tracking.title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm font-medium">
+                  {t("owner.tracking.vehicle_label")}
+                </label>
+                <Select value={vehicleId} onValueChange={setVehicleId} disabled={tracking}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("owner.tracking.vehicle_placeholder")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((v: any) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.name} ({v.type})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {vehicles.length === 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t("owner.tracking.no_vehicles")}
                   </p>
                 )}
-              </>
-            ) : (
-              <Button onClick={stopTracking} variant="destructive" className="w-full" size="lg">
-                <Square className="mr-2 h-4 w-4" /> {t("owner.tracking.stop")}
-              </Button>
-            )}
+              </div>
 
-            {tracking && continuousDrivingMin >= warnMin && (
-              <div
-                className={`rounded-md border p-3 text-sm flex gap-2 items-start ${
-                  continuousDrivingMin >= alertMin
-                    ? "border-destructive/60 bg-destructive/10 text-destructive"
-                    : "border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300"
-                }`}
-              >
-                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-                <div>
-                  {continuousDrivingMin >= alertMin ? (
+              {vehicleId && (
+                <div className="rounded-md bg-muted/40 p-3 text-sm">
+                  {campaign ? (
                     <>
-                      <p className="font-semibold">{t("owner.tracking.break_required_title")}</p>
-                      <p className="text-xs mt-0.5">
-                        {t("owner.tracking.break_required_detail", {
-                          hh: drivingHH,
-                          mm: drivingMM,
-                          breakMin: requiredBreakMin,
+                      <p className="font-medium">{t("owner.tracking.campaign_active")}</p>
+                      <p className="text-muted-foreground">
+                        {campaign.company} — {campaign.spot_name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("owner.tracking.campaign_until", {
+                          date: campaign.end_date
+                            ? new Date(campaign.end_date).toLocaleDateString(dateLocale)
+                            : "—",
                         })}
                       </p>
                     </>
                   ) : (
-                    <>
-                      <p className="font-semibold">
-                        {t("owner.tracking.break_recommended_title", {
-                          remaining: alertMin - continuousDrivingMin,
-                        })}
-                      </p>
-                      <p className="text-xs mt-0.5">
-                        {t("owner.tracking.break_recommended_detail", {
-                          hh: drivingHH,
-                          mm: drivingMM,
-                          breakMin: requiredBreakMin,
-                          alertHH,
-                          alertMM,
-                        })}
-                      </p>
-                    </>
+                    <p className="text-muted-foreground">{t("owner.tracking.no_campaign")}</p>
                   )}
                 </div>
-              </div>
-            )}
+              )}
 
-            {tracking && (
-              <div className="space-y-2 rounded-md border border-green-500/30 bg-green-500/5 p-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("owner.tracking.stat_duration")}</span>
-                  <span className="font-mono">
-                    {hh}:{mm}:{ss}
-                  </span>
+              {!tracking ? (
+                <>
+                  <Button
+                    onClick={startTracking}
+                    className="w-full"
+                    size="lg"
+                    disabled={!vehicleId || !campaign}
+                  >
+                    <Play className="mr-2 h-4 w-4" /> {t("owner.tracking.start")}
+                  </Button>
+                  {vehicleId && !campaign && (
+                    <p className="text-xs text-destructive text-center">
+                      {t("owner.tracking.no_campaign_hint")}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <Button onClick={stopTracking} variant="destructive" className="w-full" size="lg">
+                  <Square className="mr-2 h-4 w-4" /> {t("owner.tracking.stop")}
+                </Button>
+              )}
+
+              {tracking && continuousDrivingMin >= warnMin && (
+                <div
+                  className={`rounded-md border p-3 text-sm flex gap-2 items-start ${
+                    continuousDrivingMin >= alertMin
+                      ? "border-destructive/60 bg-destructive/10 text-destructive"
+                      : "border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300"
+                  }`}
+                >
+                  <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                  <div>
+                    {continuousDrivingMin >= alertMin ? (
+                      <>
+                        <p className="font-semibold">{t("owner.tracking.break_required_title")}</p>
+                        <p className="text-xs mt-0.5">
+                          {t("owner.tracking.break_required_detail", {
+                            hh: drivingHH,
+                            mm: drivingMM,
+                            breakMin: requiredBreakMin,
+                          })}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-semibold">
+                          {t("owner.tracking.break_recommended_title", {
+                            remaining: alertMin - continuousDrivingMin,
+                          })}
+                        </p>
+                        <p className="text-xs mt-0.5">
+                          {t("owner.tracking.break_recommended_detail", {
+                            hh: drivingHH,
+                            mm: drivingMM,
+                            breakMin: requiredBreakMin,
+                            alertHH,
+                            alertMM,
+                          })}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">
-                    {t("owner.tracking.stat_last_sent")}
-                  </span>
-                  <span className="font-mono">
-                    {lastSent ? lastSent.toLocaleTimeString(dateLocale) : "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("owner.tracking.stat_pending")}</span>
-                  <span className="font-mono">{pending}</span>
-                </div>
-                {lastCoords && (
-                  <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">{t("owner.tracking.stat_coords")}</span>
+              )}
+
+              {tracking && (
+                <div className="space-y-2 rounded-md border border-green-500/30 bg-green-500/5 p-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {t("owner.tracking.stat_duration")}
+                    </span>
                     <span className="font-mono">
-                      {lastCoords.lat.toFixed(5)}, {lastCoords.lng.toFixed(5)} (±
-                      {Math.round(lastCoords.acc ?? 0)}m)
+                      {hh}:{mm}:{ss}
                     </span>
                   </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("owner.tracking.stat_driving")}</span>
-                  <span
-                    className={`font-mono ${continuousDrivingMin >= alertMin ? "text-destructive font-bold" : continuousDrivingMin >= warnMin ? "text-amber-600" : ""}`}
-                  >
-                    {drivingHH}h{drivingMM}
-                  </span>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {t("owner.tracking.stat_last_sent")}
+                    </span>
+                    <span className="font-mono">
+                      {lastSent ? lastSent.toLocaleTimeString(dateLocale) : "—"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {t("owner.tracking.stat_pending")}
+                    </span>
+                    <span className="font-mono">{pending}</span>
+                  </div>
+                  {lastCoords && (
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">
+                        {t("owner.tracking.stat_coords")}
+                      </span>
+                      <span className="font-mono">
+                        {lastCoords.lat.toFixed(5)}, {lastCoords.lng.toFixed(5)} (±
+                        {Math.round(lastCoords.acc ?? 0)}m)
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {t("owner.tracking.stat_driving")}
+                    </span>
+                    <span
+                      className={`font-mono ${continuousDrivingMin >= alertMin ? "text-destructive font-bold" : continuousDrivingMin >= warnMin ? "text-amber-600" : ""}`}
+                    >
+                      {drivingHH}h{drivingMM}
+                    </span>
+                  </div>
+                  {gpsErrorCount > 0 && (
+                    <p className="text-xs text-amber-600">
+                      {t("owner.tracking.gps_errors", { count: gpsErrorCount })}
+                    </p>
+                  )}
+                  {sendErrorCount > 0 && (
+                    <p className="text-xs text-destructive">
+                      {t("owner.tracking.send_errors", { count: sendErrorCount })}
+                    </p>
+                  )}
                 </div>
-                {gpsErrorCount > 0 && (
-                  <p className="text-xs text-amber-600">
-                    {t("owner.tracking.gps_errors", { count: gpsErrorCount })}
-                  </p>
-                )}
-                {sendErrorCount > 0 && (
-                  <p className="text-xs text-destructive">
-                    {t("owner.tracking.send_errors", { count: sendErrorCount })}
-                  </p>
-                )}
+              )}
+
+              <div className="rounded-md bg-blue-500/5 p-3 text-xs text-muted-foreground">
+                <p className="mb-1 font-medium text-foreground">{t("owner.tracking.tips_title")}</p>
+                <ul className="list-disc space-y-1 pl-4">
+                  <li>{t("owner.tracking.tip_1")}</li>
+                  <li>{t("owner.tracking.tip_2")}</li>
+                  <li>{t("owner.tracking.tip_3")}</li>
+                  <li>{t("owner.tracking.tip_4")}</li>
+                </ul>
               </div>
-            )}
 
-            <div className="rounded-md bg-blue-500/5 p-3 text-xs text-muted-foreground">
-              <p className="mb-1 font-medium text-foreground">{t("owner.tracking.tips_title")}</p>
-              <ul className="list-disc space-y-1 pl-4">
-                <li>{t("owner.tracking.tip_1")}</li>
-                <li>{t("owner.tracking.tip_2")}</li>
-                <li>{t("owner.tracking.tip_3")}</li>
-                <li>{t("owner.tracking.tip_4")}</li>
-              </ul>
-            </div>
-
-            {vehicleId && (
-              <IncidentReportDialog
-                vehicleId={vehicleId}
-                vehicleName={
-                  vehicles.find((v: { id: string; name: string }) => v.id === vehicleId)?.name ??
-                  vehicleId
-                }
-                campaignRequestId={campaign?.id ?? null}
-              />
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              {vehicleId && (
+                <IncidentReportDialog
+                  vehicleId={vehicleId}
+                  vehicleName={
+                    vehicles.find((v: { id: string; name: string }) => v.id === vehicleId)?.name ??
+                    vehicleId
+                  }
+                  campaignRequestId={campaign?.id ?? null}
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

@@ -5,7 +5,15 @@ import { LocalLandingPage, type LocalPageConfig } from "@/components/shared/Loca
 const CONFIG: LocalPageConfig = {
   city: "Guadeloupe",
   cityShort: "Guadeloupe",
-  zones: ["Baie-Mahault", "Pointe-à-Pitre", "Les Abymes", "Le Gosier", "Jarry", "Capesterre-Belle-Eau", "Sainte-Anne"],
+  zones: [
+    "Baie-Mahault",
+    "Pointe-à-Pitre",
+    "Les Abymes",
+    "Le Gosier",
+    "Jarry",
+    "Capesterre-Belle-Eau",
+    "Sainte-Anne",
+  ],
   highlights: [
     {
       icon: "🚕",

@@ -13,10 +13,7 @@ import { RouteError } from "@/components/app/RouteError";
 
 export const Route = createFileRoute("/provider/tracking")({
   head: () => ({
-    meta: [
-      { title: "Ma tournée — MoveSpot" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "Ma tournée — MoveSpot" }, { name: "robots", content: "noindex,nofollow" }],
     links: [{ rel: "manifest", href: "/manifest.webmanifest" }],
   }),
   component: ProviderTrackingPage,
@@ -31,7 +28,9 @@ function ProviderTrackingPage() {
   const [authReady, setAuthReady] = useState(false);
   const [tracking, setTracking] = useState(false);
   const [lastSent, setLastSent] = useState<Date | null>(null);
-  const [lastCoords, setLastCoords] = useState<{ lat: number; lng: number; acc?: number } | null>(null);
+  const [lastCoords, setLastCoords] = useState<{ lat: number; lng: number; acc?: number } | null>(
+    null,
+  );
   const [gpsErrorCount, setGpsErrorCount] = useState(0);
   const [sendErrorCount, setSendErrorCount] = useState(0);
   const [lastSendError, setLastSendError] = useState<string | null>(null);
@@ -57,7 +56,9 @@ function ProviderTrackingPage() {
       providerIdRef.current = session.user.id;
       setAuthReady(true);
     });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [navigate]);
 
   useEffect(() => {
@@ -83,10 +84,14 @@ function ProviderTrackingPage() {
     try {
       if ("wakeLock" in navigator) {
         wakeLockRef.current = await (
-          navigator as Navigator & { wakeLock: { request: (t: "screen") => Promise<WakeLockSentinel> } }
+          navigator as Navigator & {
+            wakeLock: { request: (t: "screen") => Promise<WakeLockSentinel> };
+          }
         ).wakeLock.request("screen");
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   function releaseWakeLock() {
@@ -197,7 +202,9 @@ function ProviderTrackingPage() {
             ) : (
               <Wifi className="h-4 w-4 text-green-600" />
             )}
-            <span>{isMounted && !online ? t("owner.tracking.offline") : t("owner.tracking.online")}</span>
+            <span>
+              {isMounted && !online ? t("owner.tracking.offline") : t("owner.tracking.online")}
+            </span>
           </div>
         </div>
 
@@ -232,15 +239,14 @@ function ProviderTrackingPage() {
                 </div>
                 {lastCoords && (
                   <p className="text-xs text-muted-foreground">
-                    {t("provider.tracking.position")}{" "}
-                    {lastCoords.lat.toFixed(5)}, {lastCoords.lng.toFixed(5)}
+                    {t("provider.tracking.position")} {lastCoords.lat.toFixed(5)},{" "}
+                    {lastCoords.lng.toFixed(5)}
                     {lastCoords.acc !== undefined && ` (±${Math.round(lastCoords.acc)} m)`}
                   </p>
                 )}
                 {lastSent && (
                   <p className="text-xs text-muted-foreground">
-                    {t("provider.tracking.last_sync")}{" "}
-                    {lastSent.toLocaleTimeString("fr-FR")}
+                    {t("provider.tracking.last_sync")} {lastSent.toLocaleTimeString("fr-FR")}
                   </p>
                 )}
                 {pending > 0 && (
@@ -253,10 +259,16 @@ function ProviderTrackingPage() {
 
             {(gpsErrorCount > 0 || sendErrorCount > 0) && (
               <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-3 text-xs text-destructive space-y-1">
-                {gpsErrorCount > 0 && <p>GPS : {gpsErrorCount} {t("provider.tracking.errors")}</p>}
+                {gpsErrorCount > 0 && (
+                  <p>
+                    GPS : {gpsErrorCount} {t("provider.tracking.errors")}
+                  </p>
+                )}
                 {sendErrorCount > 0 && (
                   <>
-                    <p>Envoi : {sendErrorCount} {t("provider.tracking.errors")}</p>
+                    <p>
+                      Envoi : {sendErrorCount} {t("provider.tracking.errors")}
+                    </p>
                     {lastSendError && <p className="opacity-75 break-all">{lastSendError}</p>}
                   </>
                 )}

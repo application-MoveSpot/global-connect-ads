@@ -70,9 +70,9 @@ function Privacy() {
             d'entreprise, fonction, SIREN/SIRET.
           </li>
           <li>
-            <strong>Données de contact</strong> : adresse email, numéro de téléphone (collecté
-            pour les chauffeurs afin de leur envoyer les confirmations d'installation par SMS),
-            adresse de correspondance.
+            <strong>Données de contact</strong> : adresse email, numéro de téléphone (collecté pour
+            les chauffeurs afin de leur envoyer les confirmations d'installation par SMS), adresse
+            de correspondance.
           </li>
           <li>
             <strong>Données de compte et de sécurité</strong> : identifiants, journaux de connexion,
@@ -183,9 +183,10 @@ function Privacy() {
         </p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            Les positions sont rattachées à un <strong>identifiant technique de véhicule et de
-            session de campagne</strong>, non à l'identité civile du conducteur. Elles ne font
-            l'objet d'aucun profilage comportemental du conducteur.
+            Les positions sont rattachées à un{" "}
+            <strong>identifiant technique de véhicule et de session de campagne</strong>, non à
+            l'identité civile du conducteur. Elles ne font l'objet d'aucun profilage comportemental
+            du conducteur.
           </li>
           <li>
             L'annonceur n'accède aux positions que pendant la fenêtre de la campagne approuvée, via
@@ -235,15 +236,15 @@ function Privacy() {
         </p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong>Supabase Inc.</strong> (970 Toa Payoh North #07-04, Singapore 318992 —
-            données stockées en UE, région AWS eu-west-3 Paris) — hébergement de la base de
-            données, authentification des comptes (dont 2FA TOTP) et stockage des fichiers
-            (photos de véhicules, créations publicitaires).
+            <strong>Supabase Inc.</strong> (970 Toa Payoh North #07-04, Singapore 318992 — données
+            stockées en UE, région AWS eu-west-3 Paris) — hébergement de la base de données,
+            authentification des comptes (dont 2FA TOTP) et stockage des fichiers (photos de
+            véhicules, créations publicitaires).
           </li>
           <li>
             <strong>Stripe Payments Europe, Ltd.</strong> (The One Building, 1 Grand Canal Street
-            Lower, Dublin 2, Irlande) — paiements par carte, abonnements, comptes de paiement
-            Stripe Connect des propriétaires et reversements.
+            Lower, Dublin 2, Irlande) — paiements par carte, abonnements, comptes de paiement Stripe
+            Connect des propriétaires et reversements.
           </li>
           <li>
             <strong>Établissement bancaire partenaire</strong> — traitement des virements entrants
@@ -251,31 +252,31 @@ function Privacy() {
           </li>
           <li>
             <strong>Resend Inc.</strong> (2261 Market Street, Suite 5039, San Francisco, CA 94114,
-            États-Unis) — envoi des emails transactionnels (notifications d'activation, de
-            virement, de modération, alertes de sécurité) depuis le domaine{" "}
+            États-Unis) — envoi des emails transactionnels (notifications d'activation, de virement,
+            de modération, alertes de sécurité) depuis le domaine{" "}
             <strong>notify.move-spot.com</strong>.
           </li>
           <li>
-            <strong>Brevo (Sendinblue SAS)</strong> (7 rue de Madrid, 75008 Paris, France) —
-            envoi de SMS transactionnels aux chauffeurs pour les confirmations d'installation
+            <strong>Brevo (Sendinblue SAS)</strong> (7 rue de Madrid, 75008 Paris, France) — envoi
+            de SMS transactionnels aux chauffeurs pour les confirmations d'installation
             publicitaire. Données transmises : numéro de téléphone du chauffeur et message de
             notification horodaté.
           </li>
           <li>
-            <strong>Mapbox, Inc.</strong> (740 15th Street NW, Washington, DC 20005,
-            États-Unis) — affichage cartographique, géocodage des adresses d'itinéraire, calcul
-            de trajet et dessin des zones de diffusion.
+            <strong>Mapbox, Inc.</strong> (740 15th Street NW, Washington, DC 20005, États-Unis) —
+            affichage cartographique, géocodage des adresses d'itinéraire, calcul de trajet et
+            dessin des zones de diffusion.
           </li>
           <li>
             <strong>API publiques françaises</strong> (Annuaire des Entreprises / INSEE Sirene) —
             vérification des identités d'entreprise (SIRET).
           </li>
           <li>
-            <strong>Fournisseur de modèles d'IA</strong> (Anthropic) — assistance
-            conversationnelle (FAQ), analyse automatisée de photos de véhicules et extraction OCR
-            des informations figurant sur les certificats d'immatriculation (carte grise). Les
-            documents sont transmis à la volée pour traitement immédiat et ne sont jamais conservés
-            ni utilisés pour entraîner des modèles tiers.
+            <strong>Fournisseur de modèles d'IA</strong> (Anthropic) — assistance conversationnelle
+            (FAQ), analyse automatisée de photos de véhicules et extraction OCR des informations
+            figurant sur les certificats d'immatriculation (carte grise). Les documents sont
+            transmis à la volée pour traitement immédiat et ne sont jamais conservés ni utilisés
+            pour entraîner des modèles tiers.
           </li>
           <li>
             <strong>Sentry, Inc.</strong> (45 Fremont Street, 8th Floor, San Francisco, CA 94105,
@@ -290,8 +291,8 @@ function Privacy() {
             consentement explicite.
           </li>
           <li>
-            <strong>Google Ireland Ltd. / Google LLC</strong> (Gordon House, Barrow Street, Dublin 4,
-            Irlande — siège mondial : 1600 Amphitheatre Parkway, Mountain View, CA 94043,
+            <strong>Google Ireland Ltd. / Google LLC</strong> (Gordon House, Barrow Street, Dublin
+            4, Irlande — siège mondial : 1600 Amphitheatre Parkway, Mountain View, CA 94043,
             États-Unis) — Google Ads Conversion Tag : mesure de conversion publicitaire. Ce traceur
             n'est activé qu'après votre consentement explicite.
           </li>
@@ -363,11 +364,11 @@ function Privacy() {
           </li>
           <li>
             <strong>Anthropic PBC</strong> (San Francisco, États-Unis) — assistance FAQ, analyse
-            automatisée de photos de véhicules et extraction OCR des certificats
-            d'immatriculation : encadré par les Clauses Contractuelles Types (SCC) et un accord de
-            traitement des données (DPA) garantissant que les documents transmis sont analysés
-            uniquement à la volée, ne sont jamais stockés par Anthropic et ne sont en aucun cas
-            utilisés pour l'entraînement de modèles d'intelligence artificielle.
+            automatisée de photos de véhicules et extraction OCR des certificats d'immatriculation :
+            encadré par les Clauses Contractuelles Types (SCC) et un accord de traitement des
+            données (DPA) garantissant que les documents transmis sont analysés uniquement à la
+            volée, ne sont jamais stockés par Anthropic et ne sont en aucun cas utilisés pour
+            l'entraînement de modèles d'intelligence artificielle.
           </li>
           <li>
             <strong>Sentry, Inc.</strong> (San Francisco, États-Unis) — surveillance des erreurs
@@ -462,9 +463,9 @@ function Privacy() {
             durée strictement nécessaire au traitement de la requête.
           </li>
           <li>
-            Elles ne sont <strong>en aucun cas utilisées pour entraîner, affiner ou améliorer</strong>{" "}
-            des modèles d'intelligence artificielle tiers (art. 22 RGPD et accord DPA avec
-            Anthropic PBC).
+            Elles ne sont{" "}
+            <strong>en aucun cas utilisées pour entraîner, affiner ou améliorer</strong> des modèles
+            d'intelligence artificielle tiers (art. 22 RGPD et accord DPA avec Anthropic PBC).
           </li>
         </ul>
         <p className="mt-2">

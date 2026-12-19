@@ -3,7 +3,12 @@ import { useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app/AppHeader";
 import { RouteError } from "@/components/app/RouteError";
-import { useCampaignMissions, useDispatchMission, useValidateMission, useMissionProofs } from "@/hooks/useMissions";
+import {
+  useCampaignMissions,
+  useDispatchMission,
+  useValidateMission,
+  useMissionProofs,
+} from "@/hooks/useMissions";
 import { supabase } from "@/integrations/supabase/client";
 import { useSignedProofUrls } from "@/hooks/useSignedProofUrls";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
@@ -14,7 +19,17 @@ import {
   type InstallationMission,
   type DispatchMissionPayload,
 } from "@/lib/missions/types";
-import { MapPin, Calendar, Truck, CheckCircle, AlertCircle, Clock, ChevronDown, ChevronUp, Send } from "lucide-react";
+import {
+  MapPin,
+  Calendar,
+  Truck,
+  CheckCircle,
+  AlertCircle,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Send,
+} from "lucide-react";
 import { toast } from "sonner";
 
 // Tables nouvellement créées non encore dans les types auto-générés Supabase
@@ -82,9 +97,7 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
     };
     try {
       const res = await dispatch.mutateAsync(payload);
-      toast.success(
-        `Mission créée — ${res.installers_notified} prestataire(s) notifié(s)`,
-      );
+      toast.success(`Mission créée — ${res.installers_notified} prestataire(s) notifié(s)`);
       setForm(DEFAULT_FORM);
       onSuccess();
     } catch (err) {
@@ -178,10 +191,7 @@ function DispatchForm({ onSuccess }: { onSuccess: () => void }) {
             className={inputCls}
             value={form.scheduled_time_slot}
             onChange={(e) =>
-              set(
-                "scheduled_time_slot",
-                e.target.value as DispatchFormState["scheduled_time_slot"],
-              )
+              set("scheduled_time_slot", e.target.value as DispatchFormState["scheduled_time_slot"])
             }
           >
             <option value="flexible">Flexible</option>
@@ -585,10 +595,12 @@ function PendingValidationsSection() {
     (async () => {
       const { data, error } = await db
         .from("installation_missions")
-        .select(`
+        .select(
+          `
           *,
           payee_profile:payee_profiles!payee_id ( id, user_id, full_name, city, phone, certification_status )
-        `)
+        `,
+        )
         .eq("status", "pending_validation")
         .order("updated_at", { ascending: true });
       if (!error) setMissions((data ?? []) as unknown as InstallationMission[]);
@@ -605,9 +617,7 @@ function PendingValidationsSection() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Chargement…</p>
       ) : missions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Aucune mission en attente de validation.
-        </p>
+        <p className="text-sm text-muted-foreground">Aucune mission en attente de validation.</p>
       ) : (
         <div className="space-y-3">
           {missions.map((m) => (

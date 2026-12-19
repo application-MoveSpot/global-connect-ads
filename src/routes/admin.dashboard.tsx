@@ -595,7 +595,11 @@ function AdminDashboard() {
     <div className="min-h-screen bg-background">
       <AppHeader
         className="border-t-2 border-t-amber-400 backdrop-blur"
-        right={<Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">{t("admin.dashboard.back")}</Link>}
+        right={
+          <Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">
+            {t("admin.dashboard.back")}
+          </Link>
+        }
       />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
@@ -663,7 +667,13 @@ function AdminDashboard() {
             {(() => {
               const d = pendingCountsQuery.data;
               const total = d
-                ? d.vehicles + d.briefs + d.poses + d.deposes + d.poseurs + d.stripe + d.prestataires
+                ? d.vehicles +
+                  d.briefs +
+                  d.poses +
+                  d.deposes +
+                  d.poseurs +
+                  d.stripe +
+                  d.prestataires
                 : 0;
               return total > 0 ? (
                 <span className="ml-1.5 rounded-full bg-destructive px-1.5 py-0.5 text-[10px] text-destructive-foreground">
@@ -1018,7 +1028,11 @@ function AdminDashboard() {
                                   qc.invalidateQueries({ queryKey: ["admin-vehicles"] });
                                   toast.success(t("admin.ai_reanalyzed"));
                                 } catch (err: unknown) {
-                                  toast.error(err instanceof Error ? err.message : t("admin.ai_reanalyze_error"));
+                                  toast.error(
+                                    err instanceof Error
+                                      ? err.message
+                                      : t("admin.ai_reanalyze_error"),
+                                  );
                                 } finally {
                                   setReAnalyzeLoading((prev) => ({ ...prev, [v.id]: false }));
                                 }
@@ -1273,10 +1287,10 @@ function AdminDashboard() {
                     Règle d&apos;or opérationnelle (Sans RC Pro MoveSpot)
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Ne validez aucune campagne réelle tant que le conducteur n&apos;a pas
-                    téléversé son attestation d&apos;assurance auto (avec usage publicitaire
-                    déclaré) et que le poseur n&apos;a pas fourni son attestation de RC Pro
-                    «&nbsp;biens confiés&nbsp;».
+                    Ne validez aucune campagne réelle tant que le conducteur n&apos;a pas téléversé
+                    son attestation d&apos;assurance auto (avec usage publicitaire déclaré) et que
+                    le poseur n&apos;a pas fourni son attestation de RC Pro «&nbsp;biens
+                    confiés&nbsp;».
                   </p>
                   {insuranceComplianceQuery.data && (
                     <div className="flex flex-wrap gap-4 mt-2 text-xs">
@@ -1287,9 +1301,8 @@ function AdminDashboard() {
                             : "text-red-600 dark:text-red-400"
                         }
                       >
-                        {insuranceComplianceQuery.data.hasVerifiedDriver ? "✅" : "❌"}{" "}
-                        Conducteurs assurés vérifiés :{" "}
-                        {insuranceComplianceQuery.data.verifiedDrivers}/
+                        {insuranceComplianceQuery.data.hasVerifiedDriver ? "✅" : "❌"} Conducteurs
+                        assurés vérifiés : {insuranceComplianceQuery.data.verifiedDrivers}/
                         {insuranceComplianceQuery.data.totalDrivers}
                       </span>
                       <span
@@ -1299,9 +1312,8 @@ function AdminDashboard() {
                             : "text-red-600 dark:text-red-400"
                         }
                       >
-                        {insuranceComplianceQuery.data.hasVerifiedInstaller ? "✅" : "❌"}{" "}
-                        Poseurs RC Pro vérifiés :{" "}
-                        {insuranceComplianceQuery.data.verifiedInstallers}/
+                        {insuranceComplianceQuery.data.hasVerifiedInstaller ? "✅" : "❌"} Poseurs
+                        RC Pro vérifiés : {insuranceComplianceQuery.data.verifiedInstallers}/
                         {insuranceComplianceQuery.data.totalInstallers}
                       </span>
                     </div>
@@ -2058,165 +2070,165 @@ function AdminDashboard() {
                 <AdminSignupLog />
               </section>
               <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-lg font-bold">
-                  {t("admin.dashboard.users_heading", { count: usersQuery.data?.total ?? 0 })}
-                </h2>
-                <div className="ml-auto flex flex-wrap gap-2">
-                  <input
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    placeholder={t("admin.dashboard.users_search_placeholder")}
-                    className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm w-48"
-                  />
-                  <select
-                    value={userRoleFilter}
-                    onChange={(e) => setUserRoleFilter(e.target.value as typeof userRoleFilter)}
-                    className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
-                  >
-                    <option value="all">{t("admin.dashboard.users_role_all")}</option>
-                    <option value="advertiser">
-                      {t("admin.dashboard.users_role_advertisers")}
-                    </option>
-                    <option value="owner">{t("admin.dashboard.users_role_owners")}</option>
-                    <option value="provider">{t("admin.dashboard.users_role_providers")}</option>
-                    <option value="partner">{t("admin.dashboard.users_role_partners")}</option>
-                  </select>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="font-display text-lg font-bold">
+                    {t("admin.dashboard.users_heading", { count: usersQuery.data?.total ?? 0 })}
+                  </h2>
+                  <div className="ml-auto flex flex-wrap gap-2">
+                    <input
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      placeholder={t("admin.dashboard.users_search_placeholder")}
+                      className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm w-48"
+                    />
+                    <select
+                      value={userRoleFilter}
+                      onChange={(e) => setUserRoleFilter(e.target.value as typeof userRoleFilter)}
+                      className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                    >
+                      <option value="all">{t("admin.dashboard.users_role_all")}</option>
+                      <option value="advertiser">
+                        {t("admin.dashboard.users_role_advertisers")}
+                      </option>
+                      <option value="owner">{t("admin.dashboard.users_role_owners")}</option>
+                      <option value="provider">{t("admin.dashboard.users_role_providers")}</option>
+                      <option value="partner">{t("admin.dashboard.users_role_partners")}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  {(["advertiser", "owner", "provider", "partner"] as const).map((role) => {
+                    const count = (usersQuery.data?.users ?? []).filter(
+                      (u: AdminUserRow) => u.role === role,
+                    ).length;
+                    const labels: Record<string, string> = {
+                      advertiser: t("admin.dashboard.users_role_advertisers"),
+                      owner: t("admin.dashboard.users_role_owners"),
+                      provider: t("admin.dashboard.users_role_providers"),
+                      partner: t("admin.dashboard.users_role_partners"),
+                    };
+                    return (
+                      <button
+                        key={role}
+                        onClick={() => setUserRoleFilter(userRoleFilter === role ? "all" : role)}
+                        className={`rounded-xl border px-4 py-2 text-sm transition ${userRoleFilter === role ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border hover:bg-secondary"}`}
+                      >
+                        {labels[role]} <span className="ml-1 font-bold">{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl border border-border">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/30 text-left text-xs text-muted-foreground">
+                        <th className="px-4 py-3 font-medium">
+                          {t("admin.dashboard.users_col_name")}
+                        </th>
+                        <th className="px-4 py-3 font-medium">
+                          {t("admin.dashboard.users_col_role")}
+                        </th>
+                        <th className="px-4 py-3 font-medium">
+                          {t("admin.dashboard.users_col_detail")}
+                        </th>
+                        <th className="px-4 py-3 font-medium">
+                          {t("admin.dashboard.users_col_status")}
+                        </th>
+                        <th className="px-4 py-3 font-medium">
+                          {t("admin.dashboard.users_col_created")}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(usersQuery.data?.users ?? [])
+                        .filter((u: AdminUserRow) => {
+                          if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
+                          if (userSearch.trim()) {
+                            const q = userSearch.toLowerCase();
+                            return (
+                              (u.full_name ?? "").toLowerCase().includes(q) ||
+                              (u.detail ?? "").toLowerCase().includes(q)
+                            );
+                          }
+                          return true;
+                        })
+                        .map((u: AdminUserRow) => {
+                          const roleColors: Record<string, string> = {
+                            advertiser: "bg-blue-500/10 text-blue-600",
+                            owner: "bg-amber-500/10 text-amber-600",
+                            provider: "bg-primary/10 text-primary",
+                            partner: "bg-green-500/10 text-green-600",
+                          };
+                          const roleLabels: Record<string, string> = {
+                            advertiser: t("admin.dashboard.users_role_advertiser"),
+                            owner: t("admin.dashboard.users_role_owner"),
+                            provider: t("admin.dashboard.users_role_provider"),
+                            partner: t("admin.dashboard.users_role_partner"),
+                          };
+                          return (
+                            <tr
+                              key={`${u.role}-${u.user_id}`}
+                              className="border-b border-border last:border-0 hover:bg-muted/20"
+                            >
+                              <td className="px-4 py-3 font-medium">
+                                {u.full_name ?? (
+                                  <span className="text-muted-foreground italic">
+                                    {t("admin.dashboard.users_no_name")}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${roleColors[u.role] ?? ""}`}
+                                >
+                                  {roleLabels[u.role] ?? u.role}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-xs text-muted-foreground">
+                                {u.detail ?? "—"}
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                    u.status === "active" ||
+                                    u.status === "approved" ||
+                                    u.status === "certified"
+                                      ? "bg-primary/10 text-primary"
+                                      : u.status === "rejected"
+                                        ? "bg-destructive/10 text-destructive"
+                                        : "bg-secondary text-muted-foreground"
+                                  }`}
+                                >
+                                  {u.status}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-xs text-muted-foreground">
+                                {new Date(u.created_at).toLocaleDateString(i18n.language)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                  {(usersQuery.data?.users ?? []).filter((u: AdminUserRow) => {
+                    if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
+                    if (userSearch.trim()) {
+                      const q = userSearch.toLowerCase();
+                      return (
+                        (u.full_name ?? "").toLowerCase().includes(q) ||
+                        (u.detail ?? "").toLowerCase().includes(q)
+                      );
+                    }
+                    return true;
+                  }).length === 0 && (
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                      {t("admin.dashboard.users_empty")}
+                    </div>
+                  )}
                 </div>
               </div>
-
-              <div className="flex flex-wrap gap-3">
-                {(["advertiser", "owner", "provider", "partner"] as const).map((role) => {
-                  const count = (usersQuery.data?.users ?? []).filter(
-                    (u: AdminUserRow) => u.role === role,
-                  ).length;
-                  const labels: Record<string, string> = {
-                    advertiser: t("admin.dashboard.users_role_advertisers"),
-                    owner: t("admin.dashboard.users_role_owners"),
-                    provider: t("admin.dashboard.users_role_providers"),
-                    partner: t("admin.dashboard.users_role_partners"),
-                  };
-                  return (
-                    <button
-                      key={role}
-                      onClick={() => setUserRoleFilter(userRoleFilter === role ? "all" : role)}
-                      className={`rounded-xl border px-4 py-2 text-sm transition ${userRoleFilter === role ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border hover:bg-secondary"}`}
-                    >
-                      {labels[role]} <span className="ml-1 font-bold">{count}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="overflow-x-auto rounded-2xl border border-border">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/30 text-left text-xs text-muted-foreground">
-                      <th className="px-4 py-3 font-medium">
-                        {t("admin.dashboard.users_col_name")}
-                      </th>
-                      <th className="px-4 py-3 font-medium">
-                        {t("admin.dashboard.users_col_role")}
-                      </th>
-                      <th className="px-4 py-3 font-medium">
-                        {t("admin.dashboard.users_col_detail")}
-                      </th>
-                      <th className="px-4 py-3 font-medium">
-                        {t("admin.dashboard.users_col_status")}
-                      </th>
-                      <th className="px-4 py-3 font-medium">
-                        {t("admin.dashboard.users_col_created")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(usersQuery.data?.users ?? [])
-                      .filter((u: AdminUserRow) => {
-                        if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
-                        if (userSearch.trim()) {
-                          const q = userSearch.toLowerCase();
-                          return (
-                            (u.full_name ?? "").toLowerCase().includes(q) ||
-                            (u.detail ?? "").toLowerCase().includes(q)
-                          );
-                        }
-                        return true;
-                      })
-                      .map((u: AdminUserRow) => {
-                        const roleColors: Record<string, string> = {
-                          advertiser: "bg-blue-500/10 text-blue-600",
-                          owner: "bg-amber-500/10 text-amber-600",
-                          provider: "bg-primary/10 text-primary",
-                          partner: "bg-green-500/10 text-green-600",
-                        };
-                        const roleLabels: Record<string, string> = {
-                          advertiser: t("admin.dashboard.users_role_advertiser"),
-                          owner: t("admin.dashboard.users_role_owner"),
-                          provider: t("admin.dashboard.users_role_provider"),
-                          partner: t("admin.dashboard.users_role_partner"),
-                        };
-                        return (
-                          <tr
-                            key={`${u.role}-${u.user_id}`}
-                            className="border-b border-border last:border-0 hover:bg-muted/20"
-                          >
-                            <td className="px-4 py-3 font-medium">
-                              {u.full_name ?? (
-                                <span className="text-muted-foreground italic">
-                                  {t("admin.dashboard.users_no_name")}
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${roleColors[u.role] ?? ""}`}
-                              >
-                                {roleLabels[u.role] ?? u.role}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-xs text-muted-foreground">
-                              {u.detail ?? "—"}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                  u.status === "active" ||
-                                  u.status === "approved" ||
-                                  u.status === "certified"
-                                    ? "bg-primary/10 text-primary"
-                                    : u.status === "rejected"
-                                      ? "bg-destructive/10 text-destructive"
-                                      : "bg-secondary text-muted-foreground"
-                                }`}
-                              >
-                                {u.status}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-xs text-muted-foreground">
-                              {new Date(u.created_at).toLocaleDateString(i18n.language)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-                {(usersQuery.data?.users ?? []).filter((u: AdminUserRow) => {
-                  if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
-                  if (userSearch.trim()) {
-                    const q = userSearch.toLowerCase();
-                    return (
-                      (u.full_name ?? "").toLowerCase().includes(q) ||
-                      (u.detail ?? "").toLowerCase().includes(q)
-                    );
-                  }
-                  return true;
-                }).length === 0 && (
-                  <div className="p-8 text-center text-sm text-muted-foreground">
-                    {t("admin.dashboard.users_empty")}
-                  </div>
-                )}
-              </div>
-            </div>
             </div>
           )
         ) : null}
@@ -2245,13 +2257,12 @@ function AdminDashboard() {
         ) : null}
 
         {tab === "referral" ? (
-          (referralQuery.isLoading || !referralQuery.data) ? (
+          referralQuery.isLoading || !referralQuery.data ? (
             <Skeleton />
           ) : referralQuery.isError ? (
             (() => {
               const msg = (referralQuery.error as Error).message ?? "";
-              const isSchemaErr =
-                msg.includes("schema cache") || msg.includes("does not exist");
+              const isSchemaErr = msg.includes("schema cache") || msg.includes("does not exist");
               return (
                 <div
                   className={`rounded-xl border p-6 text-sm text-center ${
@@ -2266,8 +2277,8 @@ function AdminDashboard() {
                         Table de parrainage en cours d'initialisation
                       </p>
                       <p className="text-xs opacity-70">
-                        La migration SQL a été appliquée — rechargez la page dans quelques
-                        secondes pour que le cache PostgREST se rafraîchisse.
+                        La migration SQL a été appliquée — rechargez la page dans quelques secondes
+                        pour que le cache PostgREST se rafraîchisse.
                       </p>
                     </>
                   ) : (
@@ -2356,15 +2367,26 @@ function AdminDashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-                      <th className="px-4 py-3 text-left">{t("admin.dashboard.regions_col_region")}</th>
-                      <th className="px-4 py-3 text-right">{t("admin.dashboard.regions_col_advertisers")}</th>
-                      <th className="px-4 py-3 text-right">{t("admin.dashboard.regions_col_campaigns")}</th>
-                      <th className="px-4 py-3 text-right">{t("admin.dashboard.regions_col_gmv")}</th>
+                      <th className="px-4 py-3 text-left">
+                        {t("admin.dashboard.regions_col_region")}
+                      </th>
+                      <th className="px-4 py-3 text-right">
+                        {t("admin.dashboard.regions_col_advertisers")}
+                      </th>
+                      <th className="px-4 py-3 text-right">
+                        {t("admin.dashboard.regions_col_campaigns")}
+                      </th>
+                      <th className="px-4 py-3 text-right">
+                        {t("admin.dashboard.regions_col_gmv")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {(regionStatsQuery.data?.stats ?? []).map((s: AdminRegionStat) => (
-                      <tr key={s.region} className="border-b border-border last:border-0 hover:bg-muted/20">
+                      <tr
+                        key={s.region}
+                        className="border-b border-border last:border-0 hover:bg-muted/20"
+                      >
                         <td className="px-4 py-3 font-medium">
                           {t(`region.${s.region}` as Parameters<typeof t>[0])}
                         </td>
@@ -2405,9 +2427,7 @@ function AdminDashboard() {
           </div>
         ) : null}
 
-        {tab === "contrat" ? (
-          <SalesAgentContractGenerator />
-        ) : null}
+        {tab === "contrat" ? <SalesAgentContractGenerator /> : null}
 
         {tab === "copilote" ? <AdminCopilotePanel /> : null}
 
@@ -3675,10 +3695,16 @@ function AdminIncidentReportsPanel({ onOpenPoses }: { onOpenPoses?: () => void }
     setArbitrating(id);
     try {
       await arbitrate({ data: { id, resolution, adminNote: adminNotes[id] } });
-      setReports((prev) => prev.map((r) => r.id === id ? { ...r, status: resolution } : r));
-      toast.success(resolution === "resolved_reprint"
-        ? t("admin.dashboard.incident_arbitrate_reprint_ok", { defaultValue: "Repose gratuite validée." })
-        : t("admin.dashboard.incident_arbitrate_reject_ok", { defaultValue: "Rejet enregistré." }));
+      setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status: resolution } : r)));
+      toast.success(
+        resolution === "resolved_reprint"
+          ? t("admin.dashboard.incident_arbitrate_reprint_ok", {
+              defaultValue: "Repose gratuite validée.",
+            })
+          : t("admin.dashboard.incident_arbitrate_reject_ok", {
+              defaultValue: "Rejet enregistré.",
+            }),
+      );
     } catch {
       toast.error(t("admin.dashboard.incident_update_error"));
     } finally {
@@ -3692,7 +3718,9 @@ function AdminIncidentReportsPanel({ onOpenPoses }: { onOpenPoses?: () => void }
       try {
         const { signedUrl } = await getPhotoUrl({ data: { path } });
         if (signedUrl) setPhotoUrls((prev) => ({ ...prev, [path]: signedUrl }));
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
     }
   }
 
@@ -3720,7 +3748,8 @@ function AdminIncidentReportsPanel({ onOpenPoses }: { onOpenPoses?: () => void }
           ⚠️ {t("admin.dashboard.incident_pending_count", { count: active.length })}
           {awaitingArbitration.length > 0 && (
             <span className="ml-2 rounded-full bg-violet-500/15 px-2 py-0.5 text-xs text-violet-600 dark:text-violet-400">
-              {awaitingArbitration.length} {t("admin.dashboard.incident_await_arbitration", { defaultValue: "à arbitrer" })}
+              {awaitingArbitration.length}{" "}
+              {t("admin.dashboard.incident_await_arbitration", { defaultValue: "à arbitrer" })}
             </span>
           )}
         </p>
@@ -3737,199 +3766,236 @@ function AdminIncidentReportsPanel({ onOpenPoses }: { onOpenPoses?: () => void }
             installer_notes?: string | null;
           };
           return (
-          <div
-            key={r.id}
-            className={`rounded-xl border p-4 space-y-3 ${
-              isConstat
-                ? "border-violet-500/40 bg-violet-500/5"
-                : r.status === "in_progress"
-                ? "border-blue-500/30 bg-blue-500/5"
-                : "border-amber-500/30 bg-background"
-            }`}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold text-sm">{r.vehicle_name ?? r.vehicle_id}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t(`incident.type_${r.incident_type}`, { defaultValue: r.incident_type })}
-                  {" · "}
-                  {r.user_email ?? r.user_id}
-                </p>
-                {r.provider_name && (
+            <div
+              key={r.id}
+              className={`rounded-xl border p-4 space-y-3 ${
+                isConstat
+                  ? "border-violet-500/40 bg-violet-500/5"
+                  : r.status === "in_progress"
+                    ? "border-blue-500/30 bg-blue-500/5"
+                    : "border-amber-500/30 bg-background"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm">{r.vehicle_name ?? r.vehicle_id}</p>
                   <p className="text-xs text-muted-foreground">
-                    🔧{" "}
-                    {t("admin.dashboard.incident_provider_label", { defaultValue: "Poseur" })} :{" "}
-                    <span className="font-medium text-foreground">{r.provider_name}</span>
+                    {t(`incident.type_${r.incident_type}`, { defaultValue: r.incident_type })}
+                    {" · "}
+                    {r.user_email ?? r.user_id}
                   </p>
-                )}
-                {!r.provider_name && (
-                  <p className="text-xs text-muted-foreground italic">
-                    {t("admin.dashboard.incident_provider_none", {
-                      defaultValue: "Poseur non attribué",
-                    })}
+                  {r.provider_name && (
+                    <p className="text-xs text-muted-foreground">
+                      🔧 {t("admin.dashboard.incident_provider_label", { defaultValue: "Poseur" })}{" "}
+                      : <span className="font-medium text-foreground">{r.provider_name}</span>
+                    </p>
+                  )}
+                  {!r.provider_name && (
+                    <p className="text-xs text-muted-foreground italic">
+                      {t("admin.dashboard.incident_provider_none", {
+                        defaultValue: "Poseur non attribué",
+                      })}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(r.created_at).toLocaleString(i18n.language)}
                   </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {new Date(r.created_at).toLocaleString(i18n.language)}
-                </p>
-              </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  isConstat
-                    ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
-                    : r.status === "in_progress"
-                    ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
-                    : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                }`}
-              >
-                {t(`admin.dashboard.incident_status_${r.status}`, { defaultValue: r.status })}
-              </span>
-            </div>
-
-            {r.description && (
-              <p className="text-sm text-foreground bg-secondary/50 rounded-lg px-3 py-2">
-                {r.description}
-              </p>
-            )}
-
-            {/* Comparaison photo 3-panneaux pour les constats contradictoires */}
-            {isConstat && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = expandedId === r.id ? null : r.id;
-                    setExpandedId(next);
-                    if (next) {
-                      const allPaths = [
-                        ...(rExt.owner_report_photos ?? []),
-                        ...(rExt.installer_confirmation_photos ?? []),
-                      ];
-                      loadPhotoUrls(allPaths);
-                    }
-                  }}
-                  className="text-xs text-violet-600 dark:text-violet-400 underline-offset-2 hover:underline"
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    isConstat
+                      ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
+                      : r.status === "in_progress"
+                        ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                        : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  }`}
                 >
-                  {isExpanded ? "▲" : "▼"} {t("admin.dashboard.incident_view_photos", { defaultValue: "Voir les 3 séries de photos" })}
-                </button>
-                {isExpanded && (
-                  <div className="mt-3 space-y-3">
-                    {/* Diagnostic poseur */}
-                    {rExt.installer_diagnosis && (
-                      <div className="rounded-lg bg-violet-500/5 border border-violet-500/20 px-3 py-2 text-xs">
-                        <span className="font-medium text-violet-700 dark:text-violet-400">
-                          {t("installer_incidents.diagnosis_label")} :{" "}
-                        </span>
-                        {t(`incident.diagnosis_${rExt.installer_diagnosis}`, { defaultValue: rExt.installer_diagnosis })}
-                        {rExt.installer_notes && (
-                          <p className="mt-1 text-muted-foreground">{rExt.installer_notes}</p>
-                        )}
-                      </div>
-                    )}
-                    {/* Photos propriétaire */}
-                    {(rExt.owner_report_photos ?? []).length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1.5">📸 {t("admin.dashboard.incident_owner_photos", { defaultValue: "Photos propriétaire" })}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {(rExt.owner_report_photos ?? []).map((path) =>
-                            photoUrls[path] ? (
-                              <img key={path} src={photoUrls[path]} alt="Propriétaire" className="h-24 w-24 rounded-lg object-cover border border-border" />
-                            ) : (
-                              <div key={path} className="h-24 w-24 rounded-lg bg-secondary animate-pulse" />
-                            ),
-                          )}
-                        </div>
-                      </div>
-                    )}
-                    {/* Photos poseur */}
-                    {(rExt.installer_confirmation_photos ?? []).length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1.5">🔧 {t("admin.dashboard.incident_installer_photos", { defaultValue: "Photos poseur" })}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {(rExt.installer_confirmation_photos ?? []).map((path) =>
-                            photoUrls[path] ? (
-                              <img key={path} src={photoUrls[path]} alt="Poseur" className="h-24 w-24 rounded-lg object-cover border border-border" />
-                            ) : (
-                              <div key={path} className="h-24 w-24 rounded-lg bg-secondary animate-pulse" />
-                            ),
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  {t(`admin.dashboard.incident_status_${r.status}`, { defaultValue: r.status })}
+                </span>
               </div>
-            )}
 
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder={t("admin.dashboard.incident_note_placeholder")}
-                value={adminNotes[r.id] ?? r.admin_note ?? ""}
-                onChange={(e) =>
-                  setAdminNotes((prev) => ({ ...prev, [r.id]: e.target.value }))
-                }
-                className="flex-1 rounded-lg border border-input bg-background px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-            </div>
+              {r.description && (
+                <p className="text-sm text-foreground bg-secondary/50 rounded-lg px-3 py-2">
+                  {r.description}
+                </p>
+              )}
 
-            <div className="flex flex-wrap gap-2">
-              {/* Boutons d'arbitrage pour les constats confirmés */}
+              {/* Comparaison photo 3-panneaux pour les constats contradictoires */}
               {isConstat && (
-                <>
-                  <Button
-                    size="sm"
-                    className="bg-emerald-600 text-white hover:bg-emerald-700 text-xs"
-                    disabled={arbitrating === r.id}
-                    onClick={() => handleArbitrate(r.id, "resolved_reprint")}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = expandedId === r.id ? null : r.id;
+                      setExpandedId(next);
+                      if (next) {
+                        const allPaths = [
+                          ...(rExt.owner_report_photos ?? []),
+                          ...(rExt.installer_confirmation_photos ?? []),
+                        ];
+                        loadPhotoUrls(allPaths);
+                      }
+                    }}
+                    className="text-xs text-violet-600 dark:text-violet-400 underline-offset-2 hover:underline"
                   >
-                    {arbitrating === r.id ? <span className="h-3 w-3 animate-spin rounded-full border border-white border-t-transparent" /> : "✅"}
-                    {" "}{t("admin.dashboard.incident_btn_reprint", { defaultValue: "Valider la repose gratuite" })}
-                  </Button>
+                    {isExpanded ? "▲" : "▼"}{" "}
+                    {t("admin.dashboard.incident_view_photos", {
+                      defaultValue: "Voir les 3 séries de photos",
+                    })}
+                  </button>
+                  {isExpanded && (
+                    <div className="mt-3 space-y-3">
+                      {/* Diagnostic poseur */}
+                      {rExt.installer_diagnosis && (
+                        <div className="rounded-lg bg-violet-500/5 border border-violet-500/20 px-3 py-2 text-xs">
+                          <span className="font-medium text-violet-700 dark:text-violet-400">
+                            {t("installer_incidents.diagnosis_label")} :{" "}
+                          </span>
+                          {t(`incident.diagnosis_${rExt.installer_diagnosis}`, {
+                            defaultValue: rExt.installer_diagnosis,
+                          })}
+                          {rExt.installer_notes && (
+                            <p className="mt-1 text-muted-foreground">{rExt.installer_notes}</p>
+                          )}
+                        </div>
+                      )}
+                      {/* Photos propriétaire */}
+                      {(rExt.owner_report_photos ?? []).length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                            📸{" "}
+                            {t("admin.dashboard.incident_owner_photos", {
+                              defaultValue: "Photos propriétaire",
+                            })}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {(rExt.owner_report_photos ?? []).map((path) =>
+                              photoUrls[path] ? (
+                                <img
+                                  key={path}
+                                  src={photoUrls[path]}
+                                  alt="Propriétaire"
+                                  className="h-24 w-24 rounded-lg object-cover border border-border"
+                                />
+                              ) : (
+                                <div
+                                  key={path}
+                                  className="h-24 w-24 rounded-lg bg-secondary animate-pulse"
+                                />
+                              ),
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      {/* Photos poseur */}
+                      {(rExt.installer_confirmation_photos ?? []).length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                            🔧{" "}
+                            {t("admin.dashboard.incident_installer_photos", {
+                              defaultValue: "Photos poseur",
+                            })}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {(rExt.installer_confirmation_photos ?? []).map((path) =>
+                              photoUrls[path] ? (
+                                <img
+                                  key={path}
+                                  src={photoUrls[path]}
+                                  alt="Poseur"
+                                  className="h-24 w-24 rounded-lg object-cover border border-border"
+                                />
+                              ) : (
+                                <div
+                                  key={path}
+                                  className="h-24 w-24 rounded-lg bg-secondary animate-pulse"
+                                />
+                              ),
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder={t("admin.dashboard.incident_note_placeholder")}
+                  value={adminNotes[r.id] ?? r.admin_note ?? ""}
+                  onChange={(e) => setAdminNotes((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                  className="flex-1 rounded-lg border border-input bg-background px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {/* Boutons d'arbitrage pour les constats confirmés */}
+                {isConstat && (
+                  <>
+                    <Button
+                      size="sm"
+                      className="bg-emerald-600 text-white hover:bg-emerald-700 text-xs"
+                      disabled={arbitrating === r.id}
+                      onClick={() => handleArbitrate(r.id, "resolved_reprint")}
+                    >
+                      {arbitrating === r.id ? (
+                        <span className="h-3 w-3 animate-spin rounded-full border border-white border-t-transparent" />
+                      ) : (
+                        "✅"
+                      )}{" "}
+                      {t("admin.dashboard.incident_btn_reprint", {
+                        defaultValue: "Valider la repose gratuite",
+                      })}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-red-600 border-red-500/40 text-xs"
+                      disabled={arbitrating === r.id}
+                      onClick={() => handleArbitrate(r.id, "resolved_rejected")}
+                    >
+                      ❌{" "}
+                      {t("admin.dashboard.incident_btn_reject", {
+                        defaultValue: "Rejeter / Frais propriétaire",
+                      })}
+                    </Button>
+                  </>
+                )}
+                {r.status === "open" && (
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-red-600 border-red-500/40 text-xs"
-                    disabled={arbitrating === r.id}
-                    onClick={() => handleArbitrate(r.id, "resolved_rejected")}
+                    className="text-blue-600 border-blue-500/40 text-xs"
+                    onClick={() => handleUpdate(r.id, "in_progress")}
                   >
-                    ❌ {t("admin.dashboard.incident_btn_reject", { defaultValue: "Rejeter / Frais propriétaire" })}
+                    {t("admin.dashboard.incident_btn_take_charge")}
                   </Button>
-                </>
-              )}
-              {r.status === "open" && (
+                )}
+                {!isConstat && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-emerald-600 border-emerald-500/40 text-xs"
+                    onClick={() => handleUpdate(r.id, "closed")}
+                  >
+                    {t("admin.dashboard.incident_btn_close")}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-blue-600 border-blue-500/40 text-xs"
-                  onClick={() => handleUpdate(r.id, "in_progress")}
+                  className="text-violet-600 border-violet-500/40 text-xs"
+                  onClick={() => {
+                    if (onOpenPoses) onOpenPoses();
+                    else window.location.hash = "poses";
+                  }}
                 >
-                  {t("admin.dashboard.incident_btn_take_charge")}
+                  📷 {t("admin.dashboard.incident_btn_poses", { defaultValue: "Photos de pose" })}
                 </Button>
-              )}
-              {!isConstat && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-emerald-600 border-emerald-500/40 text-xs"
-                  onClick={() => handleUpdate(r.id, "closed")}
-                >
-                  {t("admin.dashboard.incident_btn_close")}
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                className="text-violet-600 border-violet-500/40 text-xs"
-                onClick={() => {
-                  if (onOpenPoses) onOpenPoses();
-                  else window.location.hash = "poses";
-                }}
-              >
-                📷 {t("admin.dashboard.incident_btn_poses", { defaultValue: "Photos de pose" })}
-              </Button>
+              </div>
             </div>
-          </div>
           );
         })}
       </div>

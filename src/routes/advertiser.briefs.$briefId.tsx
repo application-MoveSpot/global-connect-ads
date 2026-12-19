@@ -9,15 +9,7 @@ import { AppHeader } from "@/components/app/AppHeader";
 import { pushNotification } from "@/hooks/useNotifications";
 import { CreativeFiles } from "@/components/shared/CreativeFiles";
 import { useVehiclePhotoUrls } from "@/hooks/useVehiclePhotoUrls";
-import {
-  Wallet,
-  FileText,
-  Activity,
-  Navigation,
-  Sparkles,
-  Loader2,
-  Share2,
-} from "lucide-react";
+import { Wallet, FileText, Activity, Navigation, Sparkles, Loader2, Share2 } from "lucide-react";
 import { RouteError } from "@/components/app/RouteError";
 import { acceptBriefProposal } from "@/lib/campaigns/brief-to-campaign.server";
 import { rejectBriefProposal } from "@/lib/campaigns/brief-proposal-emails.server";
@@ -123,7 +115,13 @@ function BriefDetailPage() {
       return;
     }
     const [{ data: b }, { data: prof }] = await Promise.all([
-      supabase.from("advertiser_briefs").select("id, advertiser_id, title, description, vehicle_types, zones, start_date, end_date, days_count, budget_max, poseur_fee, audience_target, creative_files, status, created_at").eq("id", briefId).maybeSingle(),
+      supabase
+        .from("advertiser_briefs")
+        .select(
+          "id, advertiser_id, title, description, vehicle_types, zones, start_date, end_date, days_count, budget_max, poseur_fee, audience_target, creative_files, status, created_at",
+        )
+        .eq("id", briefId)
+        .maybeSingle(),
       supabase
         .from("advertiser_profiles")
         .select("account_type")
@@ -443,7 +441,10 @@ function BriefDetailPage() {
             <p className="text-xs text-muted-foreground mt-0.5">
               {t("advertiser.briefs.detail.submitted_at", {
                 date: new Date(brief.created_at).toLocaleDateString(dateLocale),
-                time: new Date(brief.created_at).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" }),
+                time: new Date(brief.created_at).toLocaleTimeString(dateLocale, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
               })}
             </p>
           </div>
@@ -468,7 +469,8 @@ function BriefDetailPage() {
           )}
           {brief.poseur_fee && (
             <div className="text-xs text-muted-foreground">
-              <strong>{t("advertiser.briefs.detail.poseur_fee_label")}</strong> {brief.poseur_fee}€ {t("advertiser.briefs.detail.poseur_fee_suffix")}
+              <strong>{t("advertiser.briefs.detail.poseur_fee_label")}</strong> {brief.poseur_fee}€{" "}
+              {t("advertiser.briefs.detail.poseur_fee_suffix")}
             </div>
           )}
           {brief.audience_target && (
@@ -801,16 +803,19 @@ function BriefDetailPage() {
                             <div className="font-semibold">
                               {v?.name ?? t("advertiser.briefs.detail.vehicle_fallback")}
                             </div>
-                            {v && brief.zones.length > 0 && !v.zones?.some((z) =>
-                              brief.zones.some((bz) =>
-                                bz.toLowerCase().includes(z.toLowerCase()) ||
-                                z.toLowerCase().includes(bz.toLowerCase())
-                              )
-                            ) && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
-                                ⚠️ {t("advertiser.briefs.detail.zone_mismatch_badge")}
-                              </span>
-                            )}
+                            {v &&
+                              brief.zones.length > 0 &&
+                              !v.zones?.some((z) =>
+                                brief.zones.some(
+                                  (bz) =>
+                                    bz.toLowerCase().includes(z.toLowerCase()) ||
+                                    z.toLowerCase().includes(bz.toLowerCase()),
+                                ),
+                              ) && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
+                                  ⚠️ {t("advertiser.briefs.detail.zone_mismatch_badge")}
+                                </span>
+                              )}
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {v?.type} {v?.format_publicitaire && `· ${v.format_publicitaire}`}

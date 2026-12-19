@@ -17,9 +17,15 @@ export const Route = createFileRoute("/admin/remboursements")({
   head: () => ({
     meta: [
       { title: "Remboursements — Admin MoveSpot" },
-      { name: "description", content: "Gestion et analyse des demandes de remboursement MoveSpot." },
+      {
+        name: "description",
+        content: "Gestion et analyse des demandes de remboursement MoveSpot.",
+      },
       { property: "og:title", content: "Remboursements — Admin MoveSpot" },
-      { property: "og:description", content: "Gestion et analyse des demandes de remboursement MoveSpot." },
+      {
+        property: "og:description",
+        content: "Gestion et analyse des demandes de remboursement MoveSpot.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex,nofollow" },
@@ -60,7 +66,13 @@ const RISK_CONFIG = {
   high: { label: "Élevé", bar: "bg-destructive", text: "text-destructive" },
 };
 
-function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary; onCopySuggestion: (note: string) => void }) {
+function RefundAIPanel({
+  mod,
+  onCopySuggestion,
+}: {
+  mod: RefundModerationSummary;
+  onCopySuggestion: (note: string) => void;
+}) {
   const [open, setOpen] = useState(true);
   const decision = DECISION_CONFIG[mod.decision];
   const risk = RISK_CONFIG[mod.risk_score];
@@ -74,9 +86,13 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
       >
         <div className="flex items-center gap-2">
           <span className="text-violet-500">✦</span>
-          <span className="text-sm font-semibold text-violet-700 dark:text-violet-400">Analyse IA</span>
+          <span className="text-sm font-semibold text-violet-700 dark:text-violet-400">
+            Analyse IA
+          </span>
           {/* Decision badge */}
-          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 ${decision.className}`}>
+          <span
+            className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 ${decision.className}`}
+          >
             <span className={`size-1.5 rounded-full ${decision.dot}`} />
             {decision.label}
           </span>
@@ -109,22 +125,34 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
           {/* Compliance */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-background/60 border border-border p-3 space-y-1">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Conformité</p>
-              <p className={`text-sm font-bold ${mod.compliance_eligible ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Conformité
+              </p>
+              <p
+                className={`text-sm font-bold ${mod.compliance_eligible ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}
+              >
                 {mod.compliance_eligible ? "✓ Éligible" : "✗ Non éligible"}
               </p>
-              <p className="text-xs text-muted-foreground leading-relaxed">{mod.compliance_reason}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {mod.compliance_reason}
+              </p>
             </div>
             <div className="rounded-lg bg-background/60 border border-border p-3 space-y-1">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Décision IA</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">{mod.decision_justification}</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Décision IA
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {mod.decision_justification}
+              </p>
             </div>
           </div>
 
           {/* Extracted facts */}
           {mod.extracted_facts.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Faits extraits</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Faits extraits
+              </p>
               <ul className="space-y-1">
                 {mod.extracted_facts.map((f, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-foreground">
@@ -139,7 +167,9 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
           {/* Policy violations */}
           {mod.policy_violations.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-destructive uppercase tracking-wide">Violations de politique</p>
+              <p className="text-xs font-semibold text-destructive uppercase tracking-wide">
+                Violations de politique
+              </p>
               <ul className="space-y-1">
                 {mod.policy_violations.map((v, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-destructive">
@@ -156,10 +186,15 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
             <div className="grid grid-cols-2 gap-3">
               {mod.risk_signals.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Signaux de risque</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Signaux de risque
+                  </p>
                   <div className="flex flex-wrap gap-1">
                     {mod.risk_signals.map((s, i) => (
-                      <span key={i} className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 rounded px-2 py-0.5">
+                      <span
+                        key={i}
+                        className="text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 rounded px-2 py-0.5"
+                      >
                         {s}
                       </span>
                     ))}
@@ -168,10 +203,15 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
               )}
               {mod.tone_flags.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Ton détecté</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Ton détecté
+                  </p>
                   <div className="flex flex-wrap gap-1">
                     {mod.tone_flags.map((f, i) => (
-                      <span key={i} className="text-xs bg-secondary border border-border rounded px-2 py-0.5">
+                      <span
+                        key={i}
+                        className="text-xs bg-secondary border border-border rounded px-2 py-0.5"
+                      >
                         {f}
                       </span>
                     ))}
@@ -195,7 +235,9 @@ function RefundAIPanel({ mod, onCopySuggestion }: { mod: RefundModerationSummary
                   Copier →
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed italic">"{mod.suggested_admin_note}"</p>
+              <p className="text-xs text-muted-foreground leading-relaxed italic">
+                "{mod.suggested_admin_note}"
+              </p>
             </div>
           )}
 
@@ -257,10 +299,7 @@ function AdminRemboursementsPage() {
     let stripeRefundId: string | undefined;
 
     if (status === "rejected") {
-      const note = window.prompt(
-        t("admin.refunds.reject_reason"),
-        suggestedNote ?? "",
-      );
+      const note = window.prompt(t("admin.refunds.reject_reason"), suggestedNote ?? "");
       if (note === null) return;
       adminNotes = note || undefined;
     }
@@ -300,7 +339,13 @@ function AdminRemboursementsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader right={<a href="/admin" className="text-sm text-muted-foreground hover:text-foreground">{t("admin.refunds.back")}</a>} />
+      <AppHeader
+        right={
+          <a href="/admin" className="text-sm text-muted-foreground hover:text-foreground">
+            {t("admin.refunds.back")}
+          </a>
+        }
+      />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <h1 className="font-display text-2xl font-bold mb-6">{t("admin.refunds.title")}</h1>
@@ -334,7 +379,9 @@ function AdminRemboursementsPage() {
         ) : loadError ? (
           <div role="alert" className="border border-destructive rounded-lg p-6 space-y-3">
             <p className="text-destructive">{loadError}</p>
-            <Button variant="outline" onClick={() => void reload()}>Réessayer</Button>
+            <Button variant="outline" onClick={() => void reload()}>
+              Réessayer
+            </Button>
           </div>
         ) : rows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
@@ -410,14 +457,18 @@ function AdminRemboursementsPage() {
                 {r.status === "pending" && (
                   <div className="flex gap-2 flex-wrap">
                     <button
-                      onClick={() => onAction(r.id, "approved", r.refund_claims_moderation?.suggested_admin_note)}
+                      onClick={() =>
+                        onAction(r.id, "approved", r.refund_claims_moderation?.suggested_admin_note)
+                      }
                       disabled={busy}
                       className="rounded-lg bg-emerald-500/15 text-emerald-700 border border-emerald-500/40 px-4 py-2 text-sm font-semibold hover:bg-emerald-500/25 disabled:opacity-50 transition"
                     >
                       {t("admin.refunds.approve")}
                     </button>
                     <button
-                      onClick={() => onAction(r.id, "rejected", r.refund_claims_moderation?.suggested_admin_note)}
+                      onClick={() =>
+                        onAction(r.id, "rejected", r.refund_claims_moderation?.suggested_admin_note)
+                      }
                       disabled={busy}
                       className="rounded-lg bg-destructive/10 text-destructive border border-destructive/30 px-4 py-2 text-sm font-semibold hover:bg-destructive/20 disabled:opacity-50 transition"
                     >

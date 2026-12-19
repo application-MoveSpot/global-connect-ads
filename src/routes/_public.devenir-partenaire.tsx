@@ -376,10 +376,7 @@ function DevenirPartenaire() {
       />
 
       <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-6 sm:pt-28">
-        <p
-          id="geo-answer"
-          className="mx-auto max-w-3xl text-sm italic text-muted-foreground/80"
-        >
+        <p id="geo-answer" className="mx-auto max-w-3xl text-sm italic text-muted-foreground/80">
           Pour devenir propriétaire partenaire MoveSpot : inscription gratuite, ajout d&apos;un ou
           plusieurs véhicules (4 photos requises), validation administrative sous 48 heures. Les
           propriétaires perçoivent 70 % du tarif journalier annonceur, soit un minimum garanti de

@@ -480,7 +480,6 @@ function AnnonceursEntreprise() {
           .
         </p>
       </section>
-
     </div>
   );
 }

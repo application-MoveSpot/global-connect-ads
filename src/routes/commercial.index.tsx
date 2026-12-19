@@ -198,8 +198,12 @@ function CommercialDashboard() {
       const res = await statementFn({ data: { year: stmtYear, month: stmtMonth } });
       if (!res.ok) return;
       const { profile: p, campaigns: camps, totalCents: tot, paidCents: paid, year, month } = res;
-      const monthName = new Date(year, month - 1, 1).toLocaleString(i18n.language, { month: "long", year: "numeric" });
-      const fmt = (cents: number) => (cents / 100).toLocaleString(i18n.language, { style: "currency", currency: "EUR" });
+      const monthName = new Date(year, month - 1, 1).toLocaleString(i18n.language, {
+        month: "long",
+        year: "numeric",
+      });
+      const fmt = (cents: number) =>
+        (cents / 100).toLocaleString(i18n.language, { style: "currency", currency: "EUR" });
 
       const rows = camps
         .map(
@@ -608,7 +612,9 @@ ${
                 className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 {[now.getFullYear() - 1, now.getFullYear()].map((y) => (
-                  <option key={y} value={y}>{y}</option>
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
                 ))}
               </select>
             </div>
@@ -695,10 +701,10 @@ ${
                 <Check className="w-4 h-4" />
                 {t("commercial.dashboard.legal_saved")}
               </>
+            ) : legalSaving ? (
+              t("commercial.dashboard.legal_saving")
             ) : (
-              legalSaving
-                ? t("commercial.dashboard.legal_saving")
-                : t("commercial.dashboard.legal_save_btn")
+              t("commercial.dashboard.legal_save_btn")
             )}
           </button>
         </section>
@@ -714,7 +720,9 @@ ${
           {profile && (
             <p className="text-sm text-muted-foreground">
               {t("commercial.dashboard.cgu_accepted_on", {
-                date: new Date(profile.cgu_accepted_at ?? profile.created_at).toLocaleDateString(i18n.language),
+                date: new Date(profile.cgu_accepted_at ?? profile.created_at).toLocaleDateString(
+                  i18n.language,
+                ),
               })}
             </p>
           )}

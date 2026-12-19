@@ -31,9 +31,7 @@ function ContratPoseurs() {
       updatedAt="25 novembre 2026"
     >
       <LegalSection title="Parties">
-        <p>
-          Le présent contrat est conclu entre :
-        </p>
+        <p>Le présent contrat est conclu entre :</p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
             <strong>MoveSpot</strong>, exploitée par Garry PALERME, Entrepreneur individuel (EI) —
@@ -115,9 +113,7 @@ function ContratPoseurs() {
       </LegalSection>
 
       <LegalSection title="Article 4 — Obligations de qualité et de sécurité">
-        <p>
-          Le Prestataire s'engage à :
-        </p>
+        <p>Le Prestataire s'engage à :</p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
             Utiliser exclusivement des supports vinyle conformes aux spécifications transmises par
@@ -132,12 +128,12 @@ function ContratPoseurs() {
             décollée ou un impact susceptible d'aggraver les dommages lors du retrait ;
           </li>
           <li>
-            Signaler à MoveSpot par écrit tout défaut préexistant constaté sur le véhicule avant
-            de débuter l'intervention ;
+            Signaler à MoveSpot par écrit tout défaut préexistant constaté sur le véhicule avant de
+            débuter l'intervention ;
           </li>
           <li>
-            Respecter les règles de sécurité applicables (port des EPI, intervention sur voie
-            privée ou zone sécurisée).
+            Respecter les règles de sécurité applicables (port des EPI, intervention sur voie privée
+            ou zone sécurisée).
           </li>
         </ul>
       </LegalSection>
@@ -150,8 +146,8 @@ function ContratPoseurs() {
           <a href="mailto:contact@move-spot.com" className="text-primary hover:underline">
             contact@move-spot.com
           </a>{" "}
-          ou via la messagerie de son espace Prestataire, en indiquant le motif et en proposant
-          une date de remplacement dans les quarante-huit (48) heures.
+          ou via la messagerie de son espace Prestataire, en indiquant le motif et en proposant une
+          date de remplacement dans les quarante-huit (48) heures.
         </p>
         <p className="mt-2">
           <strong>Absence injustifiée (no-show).</strong> Est considérée comme absence injustifiée
@@ -161,32 +157,33 @@ function ContratPoseurs() {
         </p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
-            <strong>Aucun honoraire</strong> n'est dû au Prestataire pour la mission concernée,
-            y compris les frais de déplacement éventuellement engagés ;
+            <strong>Aucun honoraire</strong> n'est dû au Prestataire pour la mission concernée, y
+            compris les frais de déplacement éventuellement engagés ;
           </li>
           <li>
             Le Prestataire demeure <strong>responsable des supports vinyles</strong> déjà confiés
-            par MoveSpot et doit les restituer en parfait état dans un délai de quarante-huit
-            (48) heures. À défaut, leur valeur est retenue sur les prochains honoraires dus
-            ou fait l'objet d'une facturation séparée ;
+            par MoveSpot et doit les restituer en parfait état dans un délai de quarante-huit (48)
+            heures. À défaut, leur valeur est retenue sur les prochains honoraires dus ou fait
+            l'objet d'une facturation séparée ;
           </li>
           <li>
-            MoveSpot peut <strong>suspendre temporairement le compte</strong> du Prestataire sur
-            la Plateforme, réaffecter la mission à un autre prestataire disponible, et imputer
-            les éventuels frais de réaffectation d'urgence sur les sommes dues au Prestataire ;
+            MoveSpot peut <strong>suspendre temporairement le compte</strong> du Prestataire sur la
+            Plateforme, réaffecter la mission à un autre prestataire disponible, et imputer les
+            éventuels frais de réaffectation d'urgence sur les sommes dues au Prestataire ;
           </li>
           <li>
-            En cas de récidive (deux absences injustifiées sur une période de douze mois),
-            MoveSpot peut résilier le présent contrat avec effet immédiat, sans indemnité,
-            conformément à l'article 9.
+            En cas de récidive (deux absences injustifiées sur une période de douze mois), MoveSpot
+            peut résilier le présent contrat avec effet immédiat, sans indemnité, conformément à
+            l'article 9.
           </li>
         </ul>
         <p className="mt-2">
           Le Prestataire reconnaît que le décompte de la durée de la campagne publicitaire associée
-          ne prend effet qu'à compter de la <strong>validation des photographies de pose effective</strong>{" "}
-          par MoveSpot. Toute absence retardant la pose n'entraîne aucune prolongation automatique
-          de la campagne ni aucune obligation d'indemnisation de MoveSpot envers l'annonceur ou le
-          propriétaire du véhicule du fait du Prestataire.
+          ne prend effet qu'à compter de la{" "}
+          <strong>validation des photographies de pose effective</strong> par MoveSpot. Toute
+          absence retardant la pose n'entraîne aucune prolongation automatique de la campagne ni
+          aucune obligation d'indemnisation de MoveSpot envers l'annonceur ou le propriétaire du
+          véhicule du fait du Prestataire.
         </p>
       </LegalSection>
 
@@ -204,8 +201,8 @@ function ContratPoseurs() {
         </p>
         <p className="mt-2">
           Le Prestataire est responsable de ses obligations fiscales et sociales (déclaration de
-          chiffre d'affaires, cotisations, TVA le cas échéant). MoveSpot ne procède à aucune
-          retenue à la source.
+          chiffre d'affaires, cotisations, TVA le cas échéant). MoveSpot ne procède à aucune retenue
+          à la source.
         </p>
       </LegalSection>
 
@@ -218,8 +215,8 @@ function ContratPoseurs() {
           sans réponse sous quarante-huit (48) heures.
         </p>
         <p className="mt-2">
-          Le Prestataire exonère expressément MoveSpot de toute responsabilité pour les accidents
-          ou dommages survenus lors de ses déplacements vers ou depuis le lieu d'intervention.
+          Le Prestataire exonère expressément MoveSpot de toute responsabilité pour les accidents ou
+          dommages survenus lors de ses déplacements vers ou depuis le lieu d'intervention.
         </p>
       </LegalSection>
 
@@ -251,13 +248,13 @@ function ContratPoseurs() {
 
       <LegalSection title="Article 10 — Droit applicable et litiges">
         <p>
-          Le présent contrat est régi par le droit français. Tout litige sera soumis à la
-          compétence des tribunaux de Pointe-à-Pitre (Guadeloupe), sauf disposition légale
-          impérative contraire.
+          Le présent contrat est régi par le droit français. Tout litige sera soumis à la compétence
+          des tribunaux de Pointe-à-Pitre (Guadeloupe), sauf disposition légale impérative
+          contraire.
         </p>
         <p className="mt-2">
           En cas de litige, les parties s'engagent à rechercher une solution amiable avant toute
-          saisine juridictionnelle. Contact : {" "}
+          saisine juridictionnelle. Contact :{" "}
           <a href="mailto:contact@move-spot.com" className="text-primary hover:underline">
             contact@move-spot.com
           </a>

@@ -15,7 +15,10 @@ import { SiretField, type SiretCheck } from "@/components/shared/SiretField";
 import { RouteError } from "@/components/app/RouteError";
 import { resolveReferralCode } from "@/lib/commercial/commercial.functions";
 import { safeInternalPath } from "@/lib/security/safe-return-url";
-import { resolveAdvertiserInviteCode, linkAdvertiserReferral } from "@/lib/referral/advertiser-referral.functions";
+import {
+  resolveAdvertiserInviteCode,
+  linkAdvertiserReferral,
+} from "@/lib/referral/advertiser-referral.functions";
 import { sendAdvertiserWelcomeEmail } from "@/lib/email/email.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
 import { generateAdvertiserInscriptionSuggestion } from "@/lib/ai/advertiser-inscription-assistant.functions";
@@ -27,9 +30,15 @@ type Search = { redirect?: string; ref?: string; invite?: string; mode?: "signin
 export const Route = createFileRoute("/advertiser/inscription")({
   head: () => ({
     meta: [
-      { name: "description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      {
+        name: "description",
+        content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires.",
+      },
       { property: "og:title", content: "Inscription annonceur — MoveSpot" },
-      { property: "og:description", content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires." },
+      {
+        property: "og:description",
+        content: "Créez votre compte annonceur MoveSpot pour lancer vos campagnes publicitaires.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Inscription annonceur — MoveSpot" },
@@ -467,7 +476,9 @@ function AnnonceurInscription() {
               <div
                 className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-400"
                 dangerouslySetInnerHTML={{
-                  __html: t("advertiser.inscription.referral_banner", { name: htmlEscape(commercialName) }),
+                  __html: t("advertiser.inscription.referral_banner", {
+                    name: htmlEscape(commercialName),
+                  }),
                 }}
               />
             )}

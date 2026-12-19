@@ -252,7 +252,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
   // Le serveur utilise toujours le français. Le premier rendu navigateur doit
   // être identique ; la langue détectée est appliquée juste après l’hydratation.
   // useTranslation() re-rend ensuite le shell lors d’un changement de langue.
-  const lang = !hydrated || isPromoStudio ? "fr" : i18n.resolvedLanguage ?? "fr";
+  const lang = !hydrated || isPromoStudio ? "fr" : (i18n.resolvedLanguage ?? "fr");
 
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
@@ -334,11 +334,17 @@ function RootComponent() {
           <AppUpdateGuard />
           <LanguageAuditGuard />
           {!isPromoStudio && <StatusBanner />}
-          {isPromoStudio ? <BetaGuard><Outlet /></BetaGuard> : <AppBrandShell>
+          {isPromoStudio ? (
             <BetaGuard>
               <Outlet />
             </BetaGuard>
-          </AppBrandShell>}
+          ) : (
+            <AppBrandShell>
+              <BetaGuard>
+                <Outlet />
+              </BetaGuard>
+            </AppBrandShell>
+          )}
           {!isPromoStudio && <CookieBanner />}
         </RegionProvider>
       </QueryClientProvider>

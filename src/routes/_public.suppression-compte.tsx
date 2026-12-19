@@ -6,11 +6,19 @@ export const Route = createFileRoute("/_public/suppression-compte")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Suppression de compte — MoveSpot" },
-      { property: "og:description", content: "Procédure de suppression de votre compte MoveSpot et de vos données personnelles." },
+      {
+        property: "og:description",
+        content:
+          "Procédure de suppression de votre compte MoveSpot et de vos données personnelles.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Suppression de compte — MoveSpot" },
-      { name: "description", content: "Procédure de suppression de votre compte MoveSpot et de vos données personnelles." },
+      {
+        name: "description",
+        content:
+          "Procédure de suppression de votre compte MoveSpot et de vos données personnelles.",
+      },
       { name: "robots", content: "noindex, follow" },
     ],
   }),
@@ -59,7 +67,9 @@ function SuppressionComptePage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">Suppression de compte</h1>
-            <p className="text-sm text-muted-foreground">MoveSpot — Garry PALERME, Entrepreneur Individuel</p>
+            <p className="text-sm text-muted-foreground">
+              MoveSpot — Garry PALERME, Entrepreneur Individuel
+            </p>
           </div>
         </div>
 
@@ -124,9 +134,7 @@ function SuppressionComptePage() {
                   className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                 />
               </div>
-              {error && (
-                <p className="text-xs text-destructive">{error}</p>
-              )}
+              {error && <p className="text-xs text-destructive">{error}</p>}
               <button
                 type="submit"
                 disabled={sending || !email.trim()}
@@ -143,7 +151,9 @@ function SuppressionComptePage() {
         <div className="rounded-2xl border border-border bg-card p-6 mb-6">
           <div className="flex justify-center items-center text-center gap-2 mb-4">
             <Clock className="w-5 h-5 text-muted-foreground" />
-            <h2 className="font-semibold text-foreground">Ce qui se passe lors de la suppression</h2>
+            <h2 className="font-semibold text-foreground">
+              Ce qui se passe lors de la suppression
+            </h2>
           </div>
 
           <div className="space-y-3 text-sm">
@@ -169,16 +179,16 @@ function SuppressionComptePage() {
                   </p>
                   <ul className="list-disc list-inside text-amber-700 dark:text-amber-400 space-y-0.5 text-xs">
                     <li>
-                      Données de facturation et transactions financières —{" "}
-                      <strong>10 ans</strong> (art. L.123-22 C.com., obligation comptable)
+                      Données de facturation et transactions financières — <strong>10 ans</strong>{" "}
+                      (art. L.123-22 C.com., obligation comptable)
                     </li>
                     <li>
                       Récapitulatifs fiscaux DAC7 transmis à l'administration —{" "}
                       <strong>6 ans</strong> (art. L.102 B LPF)
                     </li>
                     <li>
-                      Logs de connexion et données de sécurité —{" "}
-                      <strong>1 an</strong> (art. R. 10-13 CPCE)
+                      Logs de connexion et données de sécurité — <strong>1 an</strong> (art. R.
+                      10-13 CPCE)
                     </li>
                   </ul>
                 </div>
@@ -186,10 +196,10 @@ function SuppressionComptePage() {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              <strong>Solde restant :</strong> tout solde positif dans votre portefeuille
-              MoveSpot doit être viré avant la suppression. Si vous ne pouvez pas vous
-              connecter, mentionnez-le dans votre demande et nous vous recontacterons pour
-              procéder au virement.
+              <strong>Solde restant :</strong> tout solde positif dans votre portefeuille MoveSpot
+              doit être viré avant la suppression. Si vous ne pouvez pas vous connecter,
+              mentionnez-le dans votre demande et nous vous recontacterons pour procéder au
+              virement.
             </p>
           </div>
         </div>
@@ -209,8 +219,8 @@ function SuppressionComptePage() {
             </a>
           </p>
           <p className="mt-2 text-xs">
-            Conformément au RGPD (Règlement UE 2016/679) et à la loi Informatique et Libertés,
-            vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et
+            Conformément au RGPD (Règlement UE 2016/679) et à la loi Informatique et Libertés, vous
+            disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et
             d'opposition sur vos données personnelles. En cas de réponse insatisfaisante, vous
             pouvez introduire une réclamation auprès de la{" "}
             <a

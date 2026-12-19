@@ -1,4 +1,11 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate, type ParsedLocation } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  redirect,
+  useLocation,
+  useNavigate,
+  type ParsedLocation,
+} from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -289,7 +296,13 @@ function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader right={<button onClick={logout} className="text-sm text-muted-foreground hover:text-foreground">{t("admin.dashboard.logout")}</button>} />
+      <AppHeader
+        right={
+          <button onClick={logout} className="text-sm text-muted-foreground hover:text-foreground">
+            {t("admin.dashboard.logout")}
+          </button>
+        }
+      />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <h1 className="font-display text-2xl font-bold mb-6">{t("admin.dashboard.title")}</h1>

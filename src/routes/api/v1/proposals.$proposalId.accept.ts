@@ -20,7 +20,8 @@ export const Route = createFileRoute("/api/v1/proposals/$proposalId/accept")({
 
         if (!proposal) return apiJson({ error: "Proposal not found" }, 404);
 
-        const brief = (proposal as { advertiser_briefs: { advertiser_id: string } }).advertiser_briefs;
+        const brief = (proposal as { advertiser_briefs: { advertiser_id: string } })
+          .advertiser_briefs;
         if (brief.advertiser_id !== auth.userId) {
           return apiJson({ error: "Proposal not found" }, 404);
         }

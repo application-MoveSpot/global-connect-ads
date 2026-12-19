@@ -44,7 +44,8 @@ export const Route = createFileRoute("/driver/espace")({
       { title: "Espace chauffeur / poseur — MoveSpot" },
       {
         name: "description",
-        content: "Gérez votre profil prestataire MoveSpot et vos reversements automatiques sur IBAN.",
+        content:
+          "Gérez votre profil prestataire MoveSpot et vos reversements automatiques sur IBAN.",
       },
       { property: "og:title", content: "Espace chauffeur / poseur — MoveSpot" },
       {

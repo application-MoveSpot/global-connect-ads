@@ -38,7 +38,8 @@ function ProviderDashboard() {
     { open: false, quoteId: null },
   );
   const navigate = useNavigate();
-  const { loading, profile, quotes, vehicleMap, load, submitImpossibleReport } = useProviderDashboard();
+  const { loading, profile, quotes, vehicleMap, load, submitImpossibleReport } =
+    useProviderDashboard();
 
   const openImpossibleModal = (id: string) => setImpossibleModal({ open: true, quoteId: id });
 

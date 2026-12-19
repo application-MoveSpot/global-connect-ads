@@ -43,8 +43,8 @@ function ContratCreatifs() {
             (Guadeloupe, France), ci-après « MoveSpot » ou « la Plateforme » ;
           </li>
           <li>
-            <strong>Le Prestataire Créatif</strong> : toute personne physique ou morale inscrite
-            sur la Plateforme en qualité de graphiste ou de vidéaste indépendant, ci-après « le
+            <strong>Le Prestataire Créatif</strong> : toute personne physique ou morale inscrite sur
+            la Plateforme en qualité de graphiste ou de vidéaste indépendant, ci-après « le
             Prestataire ».
           </li>
         </ul>
@@ -55,21 +55,21 @@ function ContratCreatifs() {
         <p>
           MoveSpot est un <strong>outil numérique de mise en relation</strong> entre utilisateurs
           indépendants (Annonceurs, Propriétaires de véhicules, Poseurs, Graphistes et Vidéastes).
-          MoveSpot n'est en aucun cas un employeur, un recruteur, un mandataire de recrutement ni
-          un donneur d'ordre.
+          MoveSpot n'est en aucun cas un employeur, un recruteur, un mandataire de recrutement ni un
+          donneur d'ordre.
         </p>
         <p className="mt-2">
           Le contrat de prestation se forme{" "}
-          <strong>directement et exclusivement entre l'Annonceur et le Prestataire</strong>. MoveSpot
-          ne devient pas partie à ce contrat et n'engage pas sa responsabilité au titre de son
-          exécution. MoveSpot agit en qualité d'intermédiaire technique, sans lien de subordination
-          ni relation d'emploi avec le Prestataire, qui intervient en tant que professionnel
-          indépendant.
+          <strong>directement et exclusivement entre l'Annonceur et le Prestataire</strong>.
+          MoveSpot ne devient pas partie à ce contrat et n'engage pas sa responsabilité au titre de
+          son exécution. MoveSpot agit en qualité d'intermédiaire technique, sans lien de
+          subordination ni relation d'emploi avec le Prestataire, qui intervient en tant que
+          professionnel indépendant.
         </p>
         <p className="mt-2">
-          Le Prestataire est libre d'accepter ou de refuser toute demande d'Annonceur, de fixer
-          ses propres tarifs et de travailler pour d'autres clients en dehors de la Plateforme.
-          MoveSpot ne lui impose aucune exclusivité.
+          Le Prestataire est libre d'accepter ou de refuser toute demande d'Annonceur, de fixer ses
+          propres tarifs et de travailler pour d'autres clients en dehors de la Plateforme. MoveSpot
+          ne lui impose aucune exclusivité.
         </p>
       </LegalSection>
 
@@ -113,8 +113,8 @@ function ContratCreatifs() {
           </strong>{" "}
           Par dérogation à l'alinéa précédent, le Prestataire inscrit en qualité de{" "}
           <strong>micro-entrepreneur</strong> n'ayant sélectionné{" "}
-          <strong>aucun service de pose physique de covering ou de vinyle sur véhicule</strong> peut,
-          en lieu et place d'une attestation d'assurance RC Pro, fournir à MoveSpot une{" "}
+          <strong>aucun service de pose physique de covering ou de vinyle sur véhicule</strong>{" "}
+          peut, en lieu et place d'une attestation d'assurance RC Pro, fournir à MoveSpot une{" "}
           <strong>attestation sur l'honneur</strong> (formulaire disponible dans son espace
           Prestataire) déclarant :
         </p>
@@ -139,9 +139,7 @@ function ContratCreatifs() {
 
       {/* ── Article 4 ────────────────────────────────────────────────────── */}
       <LegalSection title="Article 4 — Obligations spécifiques des graphistes">
-        <p>
-          Le Prestataire graphiste s'engage à :
-        </p>
+        <p>Le Prestataire graphiste s'engage à :</p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
             Livrer des fichiers conformes aux gabarits (templates) et spécifications techniques
@@ -180,9 +178,7 @@ function ContratCreatifs() {
 
       {/* ── Article 5 ────────────────────────────────────────────────────── */}
       <LegalSection title="Article 5 — Obligations spécifiques des vidéastes">
-        <p>
-          Le Prestataire vidéaste s'engage à :
-        </p>
+        <p>Le Prestataire vidéaste s'engage à :</p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
             Livrer des fichiers aux formats et résolutions convenus avec l'Annonceur (H.264/MP4,
@@ -191,10 +187,9 @@ function ContratCreatifs() {
           <li>
             Respecter l'ensemble de la réglementation applicable à l'utilisation de{" "}
             <strong>drones (aéronefs télépilotés)</strong>, notamment : détention du brevet de
-            télépilote (arrêté du 18 mai 2018), déclaration de l'activité auprès de la DGAC,
-            respect des zones de vol autorisées (SIA, Géoportail), couverture par une assurance
-            drone spécifique couvrant les dommages aux tiers (art. L. 6131-1 du Code des
-            transports) ;
+            télépilote (arrêté du 18 mai 2018), déclaration de l'activité auprès de la DGAC, respect
+            des zones de vol autorisées (SIA, Géoportail), couverture par une assurance drone
+            spécifique couvrant les dommages aux tiers (art. L. 6131-1 du Code des transports) ;
           </li>
           <li>
             Ne pas filmer des personnes physiques identifiables sans leur consentement écrit
@@ -222,16 +217,16 @@ function ContratCreatifs() {
       {/* ── Article 6 ────────────────────────────────────────────────────── */}
       <LegalSection title="Article 6 — Cession des droits de propriété intellectuelle">
         <p>
-          Dès validation de la livraison finale par l'Annonceur via la Plateforme et confirmation
-          du paiement effectif de la mission créative (statut « payée » de la mission dans le
-          système MoveSpot), le Prestataire cède à{" "}
-          <strong>l'Annonceur</strong> (et non à MoveSpot) les droits de propriété intellectuelle
-          sur la création livrée, dans les conditions suivantes :
+          Dès validation de la livraison finale par l'Annonceur via la Plateforme et confirmation du
+          paiement effectif de la mission créative (statut « payée » de la mission dans le système
+          MoveSpot), le Prestataire cède à <strong>l'Annonceur</strong> (et non à MoveSpot) les
+          droits de propriété intellectuelle sur la création livrée, dans les conditions suivantes :
         </p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
             <strong>Étendue</strong> : droits d'exploitation, de reproduction, d'adaptation et de
-            représentation publique à des fins publicitaires liées à la campagne MoveSpot concernée ;
+            représentation publique à des fins publicitaires liées à la campagne MoveSpot concernée
+            ;
           </li>
           <li>
             <strong>Territoire</strong> : monde entier ;
@@ -241,16 +236,16 @@ function ContratCreatifs() {
             sauf durée plus courte expressément convenue entre les parties ;
           </li>
           <li>
-            <strong>Droit moral</strong> : le Prestataire conserve son droit à la paternité
-            (mention optionnelle de son nom). Il ne peut s'opposer aux modifications nécessaires à
+            <strong>Droit moral</strong> : le Prestataire conserve son droit à la paternité (mention
+            optionnelle de son nom). Il ne peut s'opposer aux modifications nécessaires à
             l'adaptation publicitaire de la création (recadrage, ajout d'un logo, déclinaison de
             format) dès lors que celles-ci ne dénaturent pas l'œuvre.
           </li>
         </ul>
         <p className="mt-2">
           MoveSpot se réserve uniquement un droit limité d'utilisation des aperçus et vignettes de
-          la création à des fins promotionnelles de la Plateforme (portfolio, page d'exemples),
-          sauf opposition expresse du Prestataire ou de l'Annonceur.
+          la création à des fins promotionnelles de la Plateforme (portfolio, page d'exemples), sauf
+          opposition expresse du Prestataire ou de l'Annonceur.
         </p>
       </LegalSection>
 
@@ -285,9 +280,7 @@ function ContratCreatifs() {
 
       {/* ── Article 8 ────────────────────────────────────────────────────── */}
       <LegalSection title="Article 8 — Responsabilité et garantie">
-        <p>
-          Le Prestataire garantit à l'Annonceur que les créations livrées :
-        </p>
+        <p>Le Prestataire garantit à l'Annonceur que les créations livrées :</p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>ne contrefont aucun droit de propriété intellectuelle tiers ;</li>
           <li>
@@ -331,9 +324,9 @@ function ContratCreatifs() {
         </p>
         <p className="mt-2">
           Chaque partie peut mettre fin à la relation par email avec un préavis de{" "}
-          <strong>quinze (15) jours</strong>. MoveSpot peut procéder à une résiliation ou
-          suspension immédiate et sans indemnité en cas de : défaut d'assurance RC Pro, violation du
-          présent contrat, fourniture de créations contrefaisantes ou illicites, contournement de la
+          <strong>quinze (15) jours</strong>. MoveSpot peut procéder à une résiliation ou suspension
+          immédiate et sans indemnité en cas de : défaut d'assurance RC Pro, violation du présent
+          contrat, fourniture de créations contrefaisantes ou illicites, contournement de la
           Plateforme, comportement frauduleux ou atteinte à la réputation de MoveSpot.
         </p>
       </LegalSection>

@@ -30,7 +30,11 @@ export const Route = createFileRoute("/mentions-legales")({
 function MentionsLegales() {
   const { t } = useTranslation();
   return (
-    <LegalPage eyebrow={t("mentions.eyebrow")} title={t("mentions.title")} updatedAt="11 novembre 2026">
+    <LegalPage
+      eyebrow={t("mentions.eyebrow")}
+      title={t("mentions.title")}
+      updatedAt="11 novembre 2026"
+    >
       <LegalSection title={t("mentions.s_editor")}>
         <p>
           La plateforme MoveSpot (ci-après « le Site ») est éditée par{" "}
@@ -127,8 +131,8 @@ function MentionsLegales() {
         </ul>
 
         <p className="mt-4">
-          <strong>Hébergement de la base de données, de l'authentification et du stockage</strong>{" "}
-          — Les données sont hébergées par <strong>Supabase Inc.</strong>
+          <strong>Hébergement de la base de données, de l'authentification et du stockage</strong> —
+          Les données sont hébergées par <strong>Supabase Inc.</strong>
         </p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
@@ -155,14 +159,14 @@ function MentionsLegales() {
       <LegalSection title={t("mentions.s_ip")}>
         <p>
           Le nom commercial <strong>MoveSpot</strong> est exploité par Garry PALERME (EI) et
-          rattaché au SIREN mentionné ci-dessus. À ce jour, il ne fait pas l'objet
-          d'un dépôt de marque auprès de l'INPI : son usage commercial est légal, mais ne confère
-          pas de droit exclusif au titre du droit des marques.
+          rattaché au SIREN mentionné ci-dessus. À ce jour, il ne fait pas l'objet d'un dépôt de
+          marque auprès de l'INPI : son usage commercial est légal, mais ne confère pas de droit
+          exclusif au titre du droit des marques.
         </p>
         <p>
           Les contenus éditoriaux propres au Site (textes, choix graphiques, identité visuelle,
-          structure des pages) sont la propriété de MoveSpot et sont protégés par le
-          droit d'auteur dès leur création (article L.111-1 du Code de la propriété intellectuelle).
+          structure des pages) sont la propriété de MoveSpot et sont protégés par le droit d'auteur
+          dès leur création (article L.111-1 du Code de la propriété intellectuelle).
         </p>
         <p>
           Le Site a été conçu et développé à l'aide de la plateforme{" "}
@@ -233,8 +237,8 @@ function MentionsLegales() {
           </li>
           <li>
             <strong>Notifications SMS</strong> : <strong>Brevo (Sendinblue SAS)</strong> (7 rue de
-            Madrid, 75008 Paris, France — https://www.brevo.com) — envoi des SMS de confirmation
-            aux chauffeurs lors de la planification d'une installation publicitaire.
+            Madrid, 75008 Paris, France — https://www.brevo.com) — envoi des SMS de confirmation aux
+            chauffeurs lors de la planification d'une installation publicitaire.
           </li>
           <li>
             <strong>Infrastructure applicative</strong> : <strong>Supabase Inc.</strong> — base de
@@ -246,8 +250,8 @@ function MentionsLegales() {
 
       <LegalSection title={t("mentions.s_mediation")}>
         <p>
-          Conformément aux articles L.612-1 et L.616-1 du Code de la consommation, MoveSpot
-          adhère au service de médiation du{" "}
+          Conformément aux articles L.612-1 et L.616-1 du Code de la consommation, MoveSpot adhère
+          au service de médiation du{" "}
           <strong>
             Centre de la Médiation de la Consommation de Conciliateurs de Justice (CM2C)
           </strong>
@@ -317,14 +321,14 @@ function MentionsLegales() {
 
       <LegalSection title="Licences open source">
         <p>
-          Le Site intègre des composants et bibliothèques open source tiers, utilisés conformément
-          à leurs licences respectives. Les principales licences présentes sont :
+          Le Site intègre des composants et bibliothèques open source tiers, utilisés conformément à
+          leurs licences respectives. Les principales licences présentes sont :
         </p>
         <ul className="list-disc pl-6 space-y-2 mt-2">
           <li>
-            <strong>MIT</strong> : React, Vite, TanStack Router / Query / Start, shadcn/ui,
-            Tailwind CSS, Lucide React, Radix UI, react-hook-form, Zod, Sonner, date-fns, Turf.js,
-            Leaflet, react-i18next.
+            <strong>MIT</strong> : React, Vite, TanStack Router / Query / Start, shadcn/ui, Tailwind
+            CSS, Lucide React, Radix UI, react-hook-form, Zod, Sonner, date-fns, Turf.js, Leaflet,
+            react-i18next.
           </li>
           <li>
             <strong>Apache 2.0</strong> : AI SDK (`ai`, `@ai-sdk/openai-compatible`).

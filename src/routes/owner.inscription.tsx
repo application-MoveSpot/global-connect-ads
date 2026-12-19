@@ -22,9 +22,15 @@ export const Route = createFileRoute("/owner/inscription")({
   }),
   head: () => ({
     meta: [
-      { name: "description", content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules." },
+      {
+        name: "description",
+        content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules.",
+      },
       { property: "og:title", content: "Inscription propriétaire — MoveSpot" },
-      { property: "og:description", content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules." },
+      {
+        property: "og:description",
+        content: "Créez votre compte propriétaire MoveSpot et inscrivez vos véhicules.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Inscription propriétaire — MoveSpot" },
@@ -548,7 +554,12 @@ function InscriptionPage() {
                 placeholder={market === "US" ? "(555) 123-4567" : "06 12 34 56 78"}
                 maxLength={30}
               />
-              <Input label={t("owner.inscription.city_label")} value={city} onChange={setCity} maxLength={100} />
+              <Input
+                label={t("owner.inscription.city_label")}
+                value={city}
+                onChange={setCity}
+                maxLength={100}
+              />
               <div>
                 <label className="block text-sm font-medium mb-1.5">
                   {t("owner.inscription.bio_label")}

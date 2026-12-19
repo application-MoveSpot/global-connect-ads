@@ -13,7 +13,10 @@ export const Route = createFileRoute("/provider/connexion")({
     meta: [
       { name: "description", content: "Connectez-vous à votre espace prestataire MoveSpot." },
       { property: "og:title", content: "Connexion prestataire — MoveSpot" },
-      { property: "og:description", content: "Connectez-vous à votre espace prestataire MoveSpot." },
+      {
+        property: "og:description",
+        content: "Connectez-vous à votre espace prestataire MoveSpot.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Connexion prestataire — MoveSpot" },
@@ -104,8 +107,12 @@ function ProviderLoginPage() {
       </header>
 
       <main className="max-w-md mx-auto px-4 py-16">
-        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("provider.connexion.title")}</h1>
-        <p className="text-center text-sm text-muted-foreground mb-8">{t("provider.connexion.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">
+          {t("provider.connexion.title")}
+        </h1>
+        <p className="text-center text-sm text-muted-foreground mb-8">
+          {t("provider.connexion.subtitle")}
+        </p>
 
         <form
           onSubmit={handleSubmit}

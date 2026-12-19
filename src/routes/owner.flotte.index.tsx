@@ -156,8 +156,11 @@ function FleetPage() {
   const activeNow = positions.length;
   const occupancyRate =
     approvedCount > 0 ? Math.round((activeCampaigns.length / approvedCount) * 100) : 0;
-  const PARTNER_SHARE = 0.70;
-  const monthlyRevenue = activeCampaigns.reduce((s, c) => s + (c.total_price ?? 0) * PARTNER_SHARE, 0);
+  const PARTNER_SHARE = 0.7;
+  const monthlyRevenue = activeCampaigns.reduce(
+    (s, c) => s + (c.total_price ?? 0) * PARTNER_SHARE,
+    0,
+  );
 
   // Map
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -363,7 +366,10 @@ function FleetPage() {
                   <Upload className="h-3.5 w-3.5" />
                   {t("owner.flotte.import_csv_btn", { defaultValue: "Import CSV" })}
                 </Link>
-                <Link to="/owner/vehicules/nouveau" className="text-sm text-primary hover:underline">
+                <Link
+                  to="/owner/vehicules/nouveau"
+                  className="text-sm text-primary hover:underline"
+                >
                   {t("owner.flotte.vehicles_add")}
                 </Link>
               </div>

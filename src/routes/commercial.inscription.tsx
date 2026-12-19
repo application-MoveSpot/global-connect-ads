@@ -308,7 +308,13 @@ function CommercialInscription() {
                 onChange={setCompany}
                 maxLength={200}
               />
-              <Field label={t("common.phone")} type="tel" value={phone} onChange={setPhone} maxLength={30} />
+              <Field
+                label={t("common.phone")}
+                type="tel"
+                value={phone}
+                onChange={setPhone}
+                maxLength={30}
+              />
               <Field
                 label={t("commercial.inscription.city_label")}
                 value={city}

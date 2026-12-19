@@ -12,7 +12,10 @@ export const Route = createFileRoute("/kit")({
           "Kit média et ressources partenaires MoveSpot : présentation, tarifs, chiffres clés et contacts.",
       },
       { property: "og:title", content: "Kit média MoveSpot" },
-      { property: "og:description", content: "Présentation, tarifs, chiffres clés et ressources partenaires MoveSpot." },
+      {
+        property: "og:description",
+        content: "Présentation, tarifs, chiffres clés et ressources partenaires MoveSpot.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -82,7 +85,10 @@ function KitMedia() {
               },
               { value: "14 jours", label: "essai gratuit annonceur", sub: "sans CB requise" },
             ].map(({ value, label, sub }) => (
-              <div key={label} className="rounded-xl border border-border p-4 text-center flex flex-col gap-1">
+              <div
+                key={label}
+                className="rounded-xl border border-border p-4 text-center flex flex-col gap-1"
+              >
                 <span className="text-2xl font-black">{value}</span>
                 <span className="text-sm font-medium leading-tight">{label}</span>
                 <span className="text-xs text-muted-foreground leading-tight">{sub}</span>

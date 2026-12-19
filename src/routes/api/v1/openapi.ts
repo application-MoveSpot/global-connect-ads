@@ -16,7 +16,8 @@ const spec = {
       BearerAuth: {
         type: "http",
         scheme: "bearer",
-        description: "API key prefixed with `ms_`. Generate one at move-spot.com/annonceur/parametres.",
+        description:
+          "API key prefixed with `ms_`. Generate one at move-spot.com/annonceur/parametres.",
       },
     },
     schemas: {
@@ -91,7 +92,10 @@ const spec = {
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
     },
@@ -101,7 +105,11 @@ const spec = {
         summary: "List ad briefs",
         description: "Returns a paginated list of the advertiser's ad briefs.",
         parameters: [
-          { name: "status", in: "query", schema: { type: "string", enum: ["open", "closed", "fulfilled", "cancelled"] } },
+          {
+            name: "status",
+            in: "query",
+            schema: { type: "string", enum: ["open", "closed", "fulfilled", "cancelled"] },
+          },
           { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
           { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
         ],
@@ -122,13 +130,17 @@ const spec = {
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
       post: {
         operationId: "createBrief",
         summary: "Create an ad brief",
-        description: "Creates a new advertising brief. Vehicle owners will be able to submit proposals.",
+        description:
+          "Creates a new advertising brief. Vehicle owners will be able to submit proposals.",
         requestBody: {
           required: true,
           content: {
@@ -143,10 +155,21 @@ const spec = {
                   end_date: { type: "string", format: "date", description: "YYYY-MM-DD" },
                   budget_max: { type: "number", description: "Maximum budget in euros" },
                   vehicle_count: { type: "integer", default: 1 },
-                  vehicle_types: { type: "array", items: { type: "string" }, description: "e.g. taxi, vtc, camionnette" },
-                  zones: { type: "array", items: { type: "string" }, description: "City or zone names" },
+                  vehicle_types: {
+                    type: "array",
+                    items: { type: "string" },
+                    description: "e.g. taxi, vtc, camionnette",
+                  },
+                  zones: {
+                    type: "array",
+                    items: { type: "string" },
+                    description: "City or zone names",
+                  },
                   audience_target: { type: "string" },
-                  ad_format: { type: "string", description: "e.g. covering intégral, sticker latéral" },
+                  ad_format: {
+                    type: "string",
+                    description: "e.g. covering intégral, sticker latéral",
+                  },
                 },
               },
             },
@@ -155,10 +178,23 @@ const spec = {
         responses: {
           "201": {
             description: "Created brief",
-            content: { "application/json": { schema: { type: "object", properties: { brief: { $ref: "#/components/schemas/Brief" } } } } },
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: { brief: { $ref: "#/components/schemas/Brief" } },
+                },
+              },
+            },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          "422": { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+          "422": {
+            description: "Validation error",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
     },
@@ -167,18 +203,36 @@ const spec = {
         operationId: "listProposals",
         summary: "List proposals for a brief",
         description: "Returns all proposals submitted by vehicle owners for the given brief.",
-        parameters: [{ name: "briefId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          {
+            name: "briefId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
         responses: {
           "200": {
             description: "List of proposals",
             content: {
               "application/json": {
-                schema: { type: "object", properties: { proposals: { type: "array", items: { $ref: "#/components/schemas/Proposal" } } } },
+                schema: {
+                  type: "object",
+                  properties: {
+                    proposals: { type: "array", items: { $ref: "#/components/schemas/Proposal" } },
+                  },
+                },
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          "404": { description: "Brief not found", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+          "404": {
+            description: "Brief not found",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
     },
@@ -186,8 +240,16 @@ const spec = {
       post: {
         operationId: "acceptProposal",
         summary: "Accept a proposal",
-        description: "Accepts a pending proposal from a vehicle owner. The proposal must belong to one of your briefs.",
-        parameters: [{ name: "proposalId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        description:
+          "Accepts a pending proposal from a vehicle owner. The proposal must belong to one of your briefs.",
+        parameters: [
+          {
+            name: "proposalId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
         responses: {
           "200": {
             description: "Proposal accepted",
@@ -195,14 +257,27 @@ const spec = {
               "application/json": {
                 schema: {
                   type: "object",
-                  properties: { ok: { type: "boolean" }, proposal_id: { type: "string" }, status: { type: "string" } },
+                  properties: {
+                    ok: { type: "boolean" },
+                    proposal_id: { type: "string" },
+                    status: { type: "string" },
+                  },
                 },
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          "404": { description: "Proposal not found", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          "409": { description: "Proposal already processed", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+          "404": {
+            description: "Proposal not found",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+          "409": {
+            description: "Proposal already processed",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
     },
@@ -216,17 +291,26 @@ const spec = {
             description: "List of keys",
             content: {
               "application/json": {
-                schema: { type: "object", properties: { keys: { type: "array", items: { $ref: "#/components/schemas/ApiKey" } } } },
+                schema: {
+                  type: "object",
+                  properties: {
+                    keys: { type: "array", items: { $ref: "#/components/schemas/ApiKey" } },
+                  },
+                },
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
       post: {
         operationId: "createApiKey",
         summary: "Create a new API key",
-        description: "Generates a new API key. The raw key is returned once and cannot be retrieved again. Maximum 5 active keys.",
+        description:
+          "Generates a new API key. The raw key is returned once and cannot be retrieved again. Maximum 5 active keys.",
         requestBody: {
           content: {
             "application/json": {
@@ -236,18 +320,29 @@ const spec = {
         },
         responses: {
           "201": {
-            description: "New API key — save the key value immediately, it will not be shown again.",
+            description:
+              "New API key — save the key value immediately, it will not be shown again.",
             content: {
               "application/json": {
                 schema: {
                   type: "object",
-                  properties: { key: { type: "string", description: "Full API key (ms_...)" }, prefix: { type: "string" }, name: { type: "string" } },
+                  properties: {
+                    key: { type: "string", description: "Full API key (ms_...)" },
+                    prefix: { type: "string" },
+                    name: { type: "string" },
+                  },
                 },
               },
             },
           },
-          "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-          "409": { description: "Maximum keys reached", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+          "409": {
+            description: "Maximum keys reached",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
         },
       },
     },

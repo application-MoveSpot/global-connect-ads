@@ -222,14 +222,17 @@ function ProviderProfilPage() {
                     }`}
                   >
                     <span className="block font-medium">{svc.label}</span>
-                    <span className="text-xs text-muted-foreground font-normal">{svc.description}</span>
+                    <span className="text-xs text-muted-foreground font-normal">
+                      {svc.description}
+                    </span>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Showreel / portfolio vidéo — visible uniquement pour créatifs */}
-            {(services.includes("video_publicitaire") || services.includes("creation_graphique")) && (
+            {(services.includes("video_publicitaire") ||
+              services.includes("creation_graphique")) && (
               <div>
                 <label className="block text-sm font-medium mb-1.5">
                   Showreel / portfolio en ligne{" "}

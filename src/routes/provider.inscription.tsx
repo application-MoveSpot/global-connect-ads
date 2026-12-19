@@ -20,19 +20,25 @@ import { generateProviderSuggestion } from "@/lib/ai/provider-assistant.function
 import { verifyProviderDocs } from "@/lib/ai/provider-doc-verify.functions";
 import { AiAssistantPanel } from "@/components/shared/AiAssistantPanel";
 import { PROVIDER_SERVICES, type ProviderServiceKey } from "@/lib/providers/provider-services";
-import {
-  ProviderDocUpload,
-  type DocUploadState,
-} from "@/components/provider/ProviderDocUpload";
+import { ProviderDocUpload, type DocUploadState } from "@/components/provider/ProviderDocUpload";
 import { RouteError } from "@/components/app/RouteError";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/provider/inscription")({
   head: () => ({
     meta: [
-      { name: "description", content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot." },
-      { property: "og:title", content: "Inscription poseur / atelier covering & signalétique — MoveSpot" },
-      { property: "og:description", content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot." },
+      {
+        name: "description",
+        content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot.",
+      },
+      {
+        property: "og:title",
+        content: "Inscription poseur / atelier covering & signalétique — MoveSpot",
+      },
+      {
+        property: "og:description",
+        content: "Inscrivez votre atelier de covering et signalétique sur MoveSpot.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Inscription poseur / atelier covering & signalétique — MoveSpot" },
@@ -279,15 +285,33 @@ function ProviderSignupPage() {
     const isProduction = import.meta.env.VITE_APP_MODE === "production";
     const isCreativeOnly = services.length > 0 && services.every((s) => s !== "covering_vehicule");
     if (isProduction) {
-      if (!docKbis) { setError(t("provider.inscription.error.missing_kbis")); return; }
-      if (!isCreativeOnly) {
-        if (!docRcPro) { setError(t("provider.inscription.error.missing_rc_pro")); return; }
-        if (!rcProExpiry) { setError(t("provider.inscription.error.missing_rc_pro_expiry")); return; }
-        if (new Date(rcProExpiry) < new Date()) { setError(t("provider.inscription.error.rc_pro_expired")); return; }
-      } else if (!rcProHonorAttestation) {
-        setError("Cochez l'attestation sur l'honneur concernant votre responsabilité civile professionnelle."); return;
+      if (!docKbis) {
+        setError(t("provider.inscription.error.missing_kbis"));
+        return;
       }
-      if (!docRib) { setError(t("provider.inscription.error.missing_rib")); return; }
+      if (!isCreativeOnly) {
+        if (!docRcPro) {
+          setError(t("provider.inscription.error.missing_rc_pro"));
+          return;
+        }
+        if (!rcProExpiry) {
+          setError(t("provider.inscription.error.missing_rc_pro_expiry"));
+          return;
+        }
+        if (new Date(rcProExpiry) < new Date()) {
+          setError(t("provider.inscription.error.rc_pro_expired"));
+          return;
+        }
+      } else if (!rcProHonorAttestation) {
+        setError(
+          "Cochez l'attestation sur l'honneur concernant votre responsabilité civile professionnelle.",
+        );
+        return;
+      }
+      if (!docRib) {
+        setError(t("provider.inscription.error.missing_rib"));
+        return;
+      }
     }
     const phoneTrim = phone.trim();
     if (phoneTrim && !/^[+\d][\d\s().-]{7,19}$/.test(phoneTrim)) {
@@ -400,8 +424,12 @@ function ProviderSignupPage() {
         <div className="mx-auto flex w-fit max-w-full items-center justify-center text-center rounded-full border border-primary/40 bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary mb-3">
           Poseur / Atelier covering &amp; signalétique
         </div>
-        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("provider.inscription.title")}</h1>
-        <p className="text-center text-sm text-muted-foreground mb-3">{t("provider.inscription.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">
+          {t("provider.inscription.title")}
+        </h1>
+        <p className="text-center text-sm text-muted-foreground mb-3">
+          {t("provider.inscription.subtitle")}
+        </p>
         <ul className="mb-6 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
           <li className="rounded-full border border-border bg-card px-3 py-1">
             Pose validée sur 4 photos
@@ -516,7 +544,14 @@ function ProviderSignupPage() {
               maxLength={200}
               placeholder="Raison sociale, ou nom commercial pour une entreprise individuelle"
             />
-            <SiretField value={siretCheck} onChange={(v) => { setSiretCheck(v); if (v.verified) setError(""); }} required />
+            <SiretField
+              value={siretCheck}
+              onChange={(v) => {
+                setSiretCheck(v);
+                if (v.verified) setError("");
+              }}
+              required
+            />
             <Input
               label={t("provider.inscription.fullname_label")}
               value={fullName}
@@ -736,7 +771,9 @@ function ProviderSignupPage() {
 
             {/* Documents justificatifs */}
             {sessionEmail && (
-              <div className={`space-y-4 rounded-xl border p-4 ${import.meta.env.VITE_APP_MODE === "production" ? "border-primary/30 bg-primary/5" : "border-amber-500/30 bg-amber-500/5"}`}>
+              <div
+                className={`space-y-4 rounded-xl border p-4 ${import.meta.env.VITE_APP_MODE === "production" ? "border-primary/30 bg-primary/5" : "border-amber-500/30 bg-amber-500/5"}`}
+              >
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">
                     {t("provider.inscription.docs_title")}
@@ -746,7 +783,10 @@ function ProviderSignupPage() {
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {import.meta.env.VITE_APP_MODE === "production"
-                      ? t("provider.inscription.docs_subtitle_production", "Kbis, RC Pro et RIB obligatoires. L'IA vérifiera l'authenticité avant soumission.")
+                      ? t(
+                          "provider.inscription.docs_subtitle_production",
+                          "Kbis, RC Pro et RIB obligatoires. L'IA vérifiera l'authenticité avant soumission.",
+                        )
                       : t("provider.inscription.docs_subtitle")}
                   </p>
                 </div>
@@ -883,7 +923,11 @@ function ProviderSignupPage() {
               disabled={loading || aiVerifying}
               className="w-full rounded-full bg-primary text-primary-foreground py-3 font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
-              {aiVerifying ? "Vérification IA en cours…" : loading ? t("common.sending") : t("provider.inscription.submit_btn")}
+              {aiVerifying
+                ? "Vérification IA en cours…"
+                : loading
+                  ? t("common.sending")
+                  : t("provider.inscription.submit_btn")}
             </button>
           </form>
         )}

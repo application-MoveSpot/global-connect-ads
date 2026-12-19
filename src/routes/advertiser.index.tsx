@@ -28,10 +28,7 @@ import { AdvertiserReports } from "@/components/advertiser/AdvertiserReports";
 import { AdvertiserCreativeMissions } from "@/components/advertiser/AdvertiserCreativeMissions";
 import { AdvertiserChatWidget } from "@/components/advertiser/AdvertiserChatWidget";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import {
-  useAdvertiserDashboard,
-  type AdvertiserReq,
-} from "@/hooks/useAdvertiserDashboard";
+import { useAdvertiserDashboard, type AdvertiserReq } from "@/hooks/useAdvertiserDashboard";
 import { CampaignCancellationDialog } from "@/components/advertiser/CampaignCancellationDialog";
 
 type Step = {
@@ -422,15 +419,14 @@ function AnnonceurDashboard() {
                     {!["cancelled", "cancellation_pending", "completed"].includes(r.status) &&
                       (() => {
                         const daysElapsed = r.start_date
-                          ? Math.floor(
-                              (Date.now() - new Date(r.start_date).getTime()) / 86_400_000,
-                            )
+                          ? Math.floor((Date.now() - new Date(r.start_date).getTime()) / 86_400_000)
                           : 0;
                         const dailyRateCents = Math.round((r.spot_price ?? 0) * 100);
                         const amortDays = computeAmortizationDays(
                           {
                             installer: r.installer_total_cost_cents,
-                            creative: r.creative_ownership === "movespot" ? r.creative_cost_cents : null,
+                            creative:
+                              r.creative_ownership === "movespot" ? r.creative_cost_cents : null,
                           },
                           dailyRateCents,
                         );
@@ -481,7 +477,9 @@ function AnnonceurDashboard() {
         </section>
 
         <section className="mt-16">
-          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">{t("advertiser.map_title")}</h2>
+          <h2 className="mb-2 font-display text-3xl font-bold leading-tight tracking-tight">
+            {t("advertiser.map_title")}
+          </h2>
           <p className="text-sm text-muted-foreground mb-4">{t("advertiser.map_desc")}</p>
           <MobilityMap />
         </section>
@@ -499,7 +497,10 @@ function AnnonceurDashboard() {
           campaign={cancelingCampaign}
           open={!!cancelingCampaign}
           onClose={() => setCancelingCampaign(null)}
-          onDone={() => { setCancelingCampaign(null); loadWithRetry(); }}
+          onDone={() => {
+            setCancelingCampaign(null);
+            loadWithRetry();
+          }}
         />
       )}
       <FAQChatbot
@@ -870,7 +871,9 @@ function AnalyticsDashboard({ requests }: { requests: AdvertiserReq[] }) {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {t("advertiser.analytics.campaigns_count")}
           </p>
-          <p className="font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">{done.length}</p>
+          <p className="font-display text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+            {done.length}
+          </p>
         </div>
         <div className="rounded-3xl border border-primary/30 bg-primary/5 p-6 text-center space-y-2">
           <p className="text-xs uppercase tracking-widest text-muted-foreground">

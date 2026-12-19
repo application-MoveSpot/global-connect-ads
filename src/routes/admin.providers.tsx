@@ -69,9 +69,7 @@ type ImpossibleInstall = {
 };
 
 async function signDoc(path: string): Promise<string> {
-  const { data } = await supabase.storage
-    .from("provider-documents")
-    .createSignedUrl(path, 300);
+  const { data } = await supabase.storage.from("provider-documents").createSignedUrl(path, 300);
   return data?.signedUrl ?? "#";
 }
 
@@ -181,7 +179,13 @@ function AdminProvidersPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader right={<Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">{t("admin.back")}</Link>} />
+      <AppHeader
+        right={
+          <Link to="/admin" className="text-sm text-muted-foreground hover:text-foreground">
+            {t("admin.back")}
+          </Link>
+        }
+      />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <h1 className="font-display text-3xl font-bold mb-6">{t("admin.providers.title")}</h1>
 
@@ -396,34 +400,56 @@ function AdminProvidersPage() {
                         {t("admin.providers.docs_title")}
                       </div>
                       {p.docs_ai_status && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          p.docs_ai_status === "verified"
-                            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                            p.docs_ai_status === "verified"
+                              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                              : p.docs_ai_status === "rejected"
+                                ? "bg-destructive/15 text-destructive"
+                                : p.docs_ai_status === "verifying"
+                                  ? "bg-blue-500/20 text-blue-700 dark:text-blue-300"
+                                  : "bg-secondary text-muted-foreground"
+                          }`}
+                        >
+                          {p.docs_ai_status === "verified"
+                            ? "✓ IA vérifié"
                             : p.docs_ai_status === "rejected"
-                              ? "bg-destructive/15 text-destructive"
+                              ? "✗ IA rejeté"
                               : p.docs_ai_status === "verifying"
-                                ? "bg-blue-500/20 text-blue-700 dark:text-blue-300"
-                                : "bg-secondary text-muted-foreground"
-                        }`}>
-                          {p.docs_ai_status === "verified" ? "✓ IA vérifié" :
-                           p.docs_ai_status === "rejected" ? "✗ IA rejeté" :
-                           p.docs_ai_status === "verifying" ? "⏳ Vérification…" :
-                           "⏳ En attente IA"}
+                                ? "⏳ Vérification…"
+                                : "⏳ En attente IA"}
                         </span>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {p.kbis_url && (
-                        <DocLink path={p.kbis_url} label={t("admin.providers.doc_kbis")} aiResult={p.docs_ai_report?.kbis} />
+                        <DocLink
+                          path={p.kbis_url}
+                          label={t("admin.providers.doc_kbis")}
+                          aiResult={p.docs_ai_report?.kbis}
+                        />
                       )}
                       {p.rc_pro_url && (
-                        <DocLink path={p.rc_pro_url} label={t("admin.providers.doc_rc_pro")} expiry={p.rc_pro_expiry} aiResult={p.docs_ai_report?.rc_pro} />
+                        <DocLink
+                          path={p.rc_pro_url}
+                          label={t("admin.providers.doc_rc_pro")}
+                          expiry={p.rc_pro_expiry}
+                          aiResult={p.docs_ai_report?.rc_pro}
+                        />
                       )}
                       {p.rib_url && (
-                        <DocLink path={p.rib_url} label={t("admin.providers.doc_rib")} aiResult={p.docs_ai_report?.rib} />
+                        <DocLink
+                          path={p.rib_url}
+                          label={t("admin.providers.doc_rib")}
+                          aiResult={p.docs_ai_report?.rib}
+                        />
                       )}
                       {p.id_doc_url && (
-                        <DocLink path={p.id_doc_url} label={t("admin.providers.doc_id")} aiResult={p.docs_ai_report?.id_doc} />
+                        <DocLink
+                          path={p.id_doc_url}
+                          label={t("admin.providers.doc_id")}
+                          aiResult={p.docs_ai_report?.id_doc}
+                        />
                       )}
                     </div>
                   </div>
@@ -451,20 +477,25 @@ function AdminProvidersPage() {
                   />
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
-                  {p.status !== "approved" && (() => {
-                    const isProduction = import.meta.env.VITE_APP_MODE === "production";
-                    const needsAi = isProduction && p.docs_ai_status !== "verified";
-                    return (
-                      <button
-                        onClick={() => !needsAi && setStatus(p.user_id, "approved")}
-                        disabled={needsAi}
-                        title={needsAi ? "En mode production, l'approbation nécessite que l'IA ait vérifié les documents." : undefined}
-                        className="rounded-lg bg-signal/20 text-signal border border-signal/40 px-3 py-1.5 text-sm font-semibold hover:bg-signal/30 disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        {t("admin.providers.approve")}
-                      </button>
-                    );
-                  })()}
+                  {p.status !== "approved" &&
+                    (() => {
+                      const isProduction = import.meta.env.VITE_APP_MODE === "production";
+                      const needsAi = isProduction && p.docs_ai_status !== "verified";
+                      return (
+                        <button
+                          onClick={() => !needsAi && setStatus(p.user_id, "approved")}
+                          disabled={needsAi}
+                          title={
+                            needsAi
+                              ? "En mode production, l'approbation nécessite que l'IA ait vérifié les documents."
+                              : undefined
+                          }
+                          className="rounded-lg bg-signal/20 text-signal border border-signal/40 px-3 py-1.5 text-sm font-semibold hover:bg-signal/30 disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          {t("admin.providers.approve")}
+                        </button>
+                      );
+                    })()}
                   {p.status !== "rejected" && (
                     <button
                       onClick={() => setStatus(p.user_id, "rejected")}
@@ -541,15 +572,19 @@ function DocLink({
         {label}
         {expiry && (
           <span className="text-[10px] text-muted-foreground">
-            {expired ? "(expirée)" : expiringSoon ? `(J-${daysLeft})` : `(${new Date(expiry).toLocaleDateString("fr-FR")})`}
+            {expired
+              ? "(expirée)"
+              : expiringSoon
+                ? `(J-${daysLeft})`
+                : `(${new Date(expiry).toLocaleDateString("fr-FR")})`}
           </span>
         )}
-        {aiResult && (
-          <span className="text-[10px]">{aiResult.ok ? "✓" : "✗"}</span>
-        )}
+        {aiResult && <span className="text-[10px]">{aiResult.ok ? "✓" : "✗"}</span>}
       </a>
       {aiResult && (
-        <span className={`text-[10px] px-1 ${aiResult.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+        <span
+          className={`text-[10px] px-1 ${aiResult.ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}
+        >
           {aiResult.reason}
         </span>
       )}
