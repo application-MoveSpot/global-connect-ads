@@ -105,8 +105,9 @@ PME, organisateurs) pour une offre en lien avec leur activité.
 5. **Information dès le premier message** : qui écrit (MoveSpot EI), pourquoi, d'où vient le contact (source), comment s'opposer (répondre STOP), lien `move-spot.com/confidentialite`. Chaque modèle de première touche ci-dessous contient cette mention.
 6. **Opposition** : « STOP », « non », « ne me contactez plus » → arrêt immédiat de la séquence, inscription dans la liste d'opposition (identifiant + date, rien de plus), plus jamais recontacté, aucune relance à M+3.
 7. **Droits** : toute demande d'accès, de rectification ou d'effacement est transmise au fondateur et traitée (`/confidentialite`) ; ne jamais la refuser ni la contourner.
-8. **Conservation** : données prospects 3 ans à compter du dernier contact (`/confidentialite`), puis suppression. La liste d'opposition est conservée pour que l'opposition reste respectée.
+8. **Conservation** : données prospects 3 ans à compter de la collecte ou du dernier contact **émanant du prospect** (réponse, demande), pas de nos propres relances (`/confidentialite`), puis suppression. La liste d'opposition est conservée pour que l'opposition reste respectée.
 9. **CRM** : champs minimaux seulement, aucune capture d'écran de profil privé ; toute sortie masque l'e-mail (3 premiers caractères + `***@` + domaine).
+10. **Règles des plateformes** (à vérifier dans leurs conditions) : WhatsApp, n'écrire qu'aux personnes qui ont écrit en premier ; LinkedIn, aucun outil d'export ni d'automatisation ; Facebook, aucun envoi en masse.
 
 ---
 
@@ -115,7 +116,7 @@ PME, organisateurs) pour une offre en lien avec leur activité.
 ### Séquence Propriétaire — 5 touches
 
 ```
-TOUCHE 1 (J0) — Premier contact (WhatsApp ou Facebook DM)
+TOUCHE 1 (J0) — Premier contact (Facebook DM ou e-mail pro ; WhatsApp seulement si la personne a écrit en premier)
 "Bonjour [Prénom], je m'appelle [X] de MoveSpot.
 Vous êtes [taxi/VTC] sur [zone] — est-ce que vous seriez
 intéressé par un complément de revenu entre vos courses ?
@@ -209,7 +210,7 @@ qui gèrent des flottes taxi/VTC en [zone]. Vous toucheriez
 70% de nos commissions sur chaque véhicule référencé.
 Intéressé d'en savoir plus ?"
 
-TOUCHE 2 (J5) — Email après connexion acceptée
+TOUCHE 2 (dès l'acceptation de la connexion, J5 au plus tard) — Email après connexion acceptée
 Objet : "MoveSpot x [Coopérative/Association] — partenariat"
 "[Prénom], merci pour la connexion.
 En détail : chaque véhicule de votre réseau référencé
