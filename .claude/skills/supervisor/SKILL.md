@@ -63,7 +63,7 @@ Superviseur central de tous les agents MoveSpot. Reçoit n'importe quelle demand
 ### Domaine RH & Organisation
 | Agent | Commande | Rôle clé |
 |---|---|---|
-| RH | `/rh` | Recrutement, contrats, management d'équipe |
+| RH | `/rh` | Statut des indépendants (poseurs, propriétaires), requalification, contrats de prestation — MoveSpot ne recrute pas |
 | Secrétaire | `/secretaire` | Administratif, agenda, comptes-rendus |
 
 ### Domaine Spécialisé / Outils
