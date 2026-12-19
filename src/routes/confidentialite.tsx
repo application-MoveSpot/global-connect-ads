@@ -223,7 +223,10 @@ function Privacy() {
             d'exécution).
           </li>
           <li>Données comptables et de paiement : 10 ans (obligation légale).</li>
-          <li>Données prospects : 3 ans à compter du dernier contact.</li>
+          <li>
+            Données prospects : 3 ans à compter de la collecte ou du dernier contact émanant du
+            prospect, puis suppression.
+          </li>
           <li>Logs techniques : 12 mois maximum.</li>
         </ul>
       </LegalSection>
@@ -472,6 +475,54 @@ function Privacy() {
           Le fournisseur d'IA principal est <strong>Anthropic PBC</strong> (San Francisco, CA,
           États-Unis), encadré par des Clauses Contractuelles Types (SCC) de la Commission
           européenne et un DPA garantissant ces engagements.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Prospection commerciale (professionnels)">
+        <p>
+          MoveSpot peut contacter des professionnels (taxis, VTC, food trucks, entreprises,
+          organisateurs d'événements) pour leur présenter son offre, lorsque cette offre est en
+          rapport avec leur activité professionnelle. Les particuliers ne sont pas démarchés.
+        </p>
+        <ul className="list-disc pl-6 space-y-2 mt-2">
+          <li>
+            <strong>Finalité et base légale</strong> : prospection commerciale auprès de
+            professionnels, fondée sur l'intérêt légitime de MoveSpot à développer son activité
+            (art. 6.1.f RGPD), dans le respect de votre droit de vous y opposer à tout moment.
+          </li>
+          <li>
+            <strong>Données</strong> : nom, activité professionnelle, zone d'activité, canal
+            professionnel par lequel vous êtes joignable, source du contact, statut et dates des
+            échanges. Aucune donnée sensible n'est collectée.
+          </li>
+          <li>
+            <strong>Source</strong> : sources publiques professionnelles (page ou annonce
+            professionnelle, fiche d'entreprise, annuaire) ou votre propre démarche. MoveSpot
+            n'extrait pas de listes de membres de groupes et n'achète pas de fichiers de contacts.
+          </li>
+          <li>
+            <strong>Destinataires</strong> : MoveSpot et ses sous-traitants techniques listés
+            ci-dessous. Ces données sont utilisées uniquement pour cette finalité.
+          </li>
+          <li>
+            <strong>Durée</strong> : 3 ans à compter de la collecte ou du dernier contact émanant de
+            vous (réponse, demande), puis suppression.
+          </li>
+          <li>
+            <strong>Information</strong> : vous êtes informé de ce traitement, de la source de vos
+            données et de votre droit d'opposition au plus tard dans le premier message que nous
+            vous adressons.
+          </li>
+          <li>
+            <strong>Opposition</strong> : à tout moment et sans frais, en répondant « STOP » à un
+            message de MoveSpot ou en écrivant à contact@move-spot.com. Vous ne serez plus contacté
+            ; pour que votre opposition reste respectée, un identifiant minimal et la date de votre
+            demande sont conservés dans une liste d'opposition.
+          </li>
+        </ul>
+        <p className="mt-2">
+          Vos autres droits (accès, rectification, effacement, limitation) et la possibilité
+          d'introduire une réclamation auprès de la CNIL sont décrits plus haut.
         </p>
       </LegalSection>
 
