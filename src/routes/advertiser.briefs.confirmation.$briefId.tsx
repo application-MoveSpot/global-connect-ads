@@ -105,7 +105,13 @@ function ConfirmationPage() {
   if (isIndividual) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader right={<Link to="/advertiser" className="text-sm text-muted-foreground hover:text-foreground">{t("advertiser.briefs_confirm.back")}</Link>} />
+        <AppHeader
+          right={
+            <Link to="/advertiser" className="text-sm text-muted-foreground hover:text-foreground">
+              {t("advertiser.briefs_confirm.back")}
+            </Link>
+          }
+        />
 
         <main className="max-w-2xl mx-auto px-4 py-12">
           <div className="text-center mb-10">
@@ -200,7 +206,13 @@ function ConfirmationPage() {
   // Version entreprise
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader right={<Link to="/advertiser" className="text-sm text-muted-foreground hover:text-foreground">{t("advertiser.briefs_confirm.back")}</Link>} />
+      <AppHeader
+        right={
+          <Link to="/advertiser" className="text-sm text-muted-foreground hover:text-foreground">
+            {t("advertiser.briefs_confirm.back")}
+          </Link>
+        }
+      />
       <main className="max-w-2xl mx-auto px-4 py-12 text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/15 mb-6">
           <Zap className="w-8 h-8 text-emerald-600" />

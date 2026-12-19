@@ -173,11 +173,18 @@ function WalletPage() {
       const r = await fetchTransactions({ data: { kind: "all", page: 0, pageSize: 5000 } });
       const rows = r.transactions as WalletTx[];
       const balanceEur = (balanceCents / 100).toFixed(2);
-      const totalTopup = (rows.filter((tx) => tx.kind === "topup").reduce((s, tx) => s + tx.amount_cents, 0) / 100).toFixed(2);
-      const totalSpent = Math.abs(rows.filter((tx) => tx.kind === "campaign_debit").reduce((s, tx) => s + tx.amount_cents, 0) / 100).toFixed(2);
-      const burnLine = analytics.burnRateEurPerDay > 0
-        ? `<div><label>Burn rate moyen</label><div class="val">${analytics.burnRateEurPerDay.toFixed(2)} €/j</div></div>`
-        : "";
+      const totalTopup = (
+        rows.filter((tx) => tx.kind === "topup").reduce((s, tx) => s + tx.amount_cents, 0) / 100
+      ).toFixed(2);
+      const totalSpent = Math.abs(
+        rows
+          .filter((tx) => tx.kind === "campaign_debit")
+          .reduce((s, tx) => s + tx.amount_cents, 0) / 100,
+      ).toFixed(2);
+      const burnLine =
+        analytics.burnRateEurPerDay > 0
+          ? `<div><label>Burn rate moyen</label><div class="val">${analytics.burnRateEurPerDay.toFixed(2)} €/j</div></div>`
+          : "";
       const rowsHtml = rows
         .map((tx) => {
           const sign = tx.amount_cents >= 0;
@@ -210,7 +217,11 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
 <tbody>${rowsHtml}</tbody></table>
 </body></html>`;
       const w = window.open("", "_blank");
-      if (w) { w.document.write(html); w.document.close(); w.print(); }
+      if (w) {
+        w.document.write(html);
+        w.document.close();
+        w.print();
+      }
     } finally {
       setTxLoading(false);
     }
@@ -270,8 +281,12 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
             </button>
             <div className="flex flex-col items-center gap-1 pb-2 border-b border-border">
               <Receipt className="h-8 w-8 text-primary mb-1" />
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Reçu de transaction</p>
-              <p className={`text-2xl font-bold tabular-nums ${selectedTx.amount_cents >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                Reçu de transaction
+              </p>
+              <p
+                className={`text-2xl font-bold tabular-nums ${selectedTx.amount_cents >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}
+              >
                 {selectedTx.amount_cents >= 0 ? "+" : ""}
                 {fmt(fromEurCents(selectedTx.amount_cents))}
               </p>
@@ -279,11 +294,16 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Date</dt>
-                <dd className="font-medium">{new Date(selectedTx.created_at).toLocaleString(locale)}</dd>
+                <dd className="font-medium">
+                  {new Date(selectedTx.created_at).toLocaleString(locale)}
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Type</dt>
-                <dd>{t(`wallet.tx_label.${selectedTx.kind}` as Parameters<typeof t>[0]) ?? selectedTx.kind}</dd>
+                <dd>
+                  {t(`wallet.tx_label.${selectedTx.kind}` as Parameters<typeof t>[0]) ??
+                    selectedTx.kind}
+                </dd>
               </div>
               {selectedTx.description && (
                 <div className="flex justify-between gap-4">
@@ -293,12 +313,16 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
               )}
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Référence</dt>
-                <dd className="font-mono text-xs text-muted-foreground truncate max-w-[180px]">{selectedTx.id}</dd>
+                <dd className="font-mono text-xs text-muted-foreground truncate max-w-[180px]">
+                  {selectedTx.id}
+                </dd>
               </div>
               {selectedTx.stripe_payment_intent_id && (
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Stripe PI</dt>
-                  <dd className="font-mono text-xs text-muted-foreground truncate max-w-[180px]">{selectedTx.stripe_payment_intent_id}</dd>
+                  <dd className="font-mono text-xs text-muted-foreground truncate max-w-[180px]">
+                    {selectedTx.stripe_payment_intent_id}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -355,7 +379,11 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
               }`}
             >
               <span className="text-base mt-0.5" aria-hidden>
-                {(analytics.daysRemaining ?? 99) < 7 ? "🔴" : (analytics.daysRemaining ?? 99) < 14 ? "🟠" : "🟢"}
+                {(analytics.daysRemaining ?? 99) < 7
+                  ? "🔴"
+                  : (analytics.daysRemaining ?? 99) < 14
+                    ? "🟠"
+                    : "🟢"}
               </span>
               <div>
                 <p className="font-semibold">
@@ -387,7 +415,8 @@ td{padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}
                 ]
               : [50, 100, 250, 500, 1000].map((v) => ({ v, label: `${v} €` }))
             ).map(({ v, label }) => {
-              const isAiRec = analytics.recommendedTopupEur === v && analytics.recommendedTopupEur > 0;
+              const isAiRec =
+                analytics.recommendedTopupEur === v && analytics.recommendedTopupEur > 0;
               return (
                 <button
                   key={v}

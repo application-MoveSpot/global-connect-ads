@@ -53,7 +53,8 @@ export const Route = createFileRoute("/promo-poseur")({
       { property: "og:title", content: "MoveSpot — Film vertical Poseurs & ateliers covering" },
       {
         property: "og:description",
-        content: "Animation 9:16 de 35 secondes avec sous-titres, à télécharger pour les réseaux sociaux.",
+        content:
+          "Animation 9:16 de 35 secondes avec sous-titres, à télécharger pour les réseaux sociaux.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -123,8 +124,14 @@ function VanPhoto({
     clipPath: `inset(0 ${(1 - cover) * 100}% 0 0 round ${6 * k}px)`,
   };
   return (
-    <div className="relative overflow-hidden bg-muted" style={{ width, height, borderRadius: 24 * k }}>
-      <div className="absolute inset-0" style={{ transform: `scale(${zoom})`, transformOrigin: "60% 45%" }}>
+    <div
+      className="relative overflow-hidden bg-muted"
+      style={{ width, height, borderRadius: 24 * k }}
+    >
+      <div
+        className="absolute inset-0"
+        style={{ transform: `scale(${zoom})`, transformOrigin: "60% 45%" }}
+      >
         <img
           src={vanPhoto}
           crossOrigin="anonymous"
@@ -135,7 +142,10 @@ function VanPhoto({
         />
         {/* L'adhésif épouse les ombres de la tôle (fusion en multiplication). */}
         <div className="absolute bg-primary" style={{ ...panel, mixBlendMode: "multiply" }} />
-        <div className="absolute text-primary-foreground" style={{ ...panel, opacity: lettering ? 1 : 0 }}>
+        <div
+          className="absolute text-primary-foreground"
+          style={{ ...panel, opacity: lettering ? 1 : 0 }}
+        >
           <div
             className="absolute font-display font-bold"
             style={{ left: 30 * k, top: 34 * k, fontSize: 64 * k, lineHeight: 1 }}
@@ -186,7 +196,10 @@ function SceneAccroche({ t }: { t: number }) {
       </div>
       <div className="absolute" style={{ left: 60, right: 60, top: 1316 }}>
         <div className="flex items-center justify-center" style={{ gap: 16 }}>
-          <span className="font-display font-bold" style={{ fontSize: 40, ...rise(prog(t, 2.5, 3.1), 30) }}>
+          <span
+            className="font-display font-bold"
+            style={{ fontSize: 40, ...rise(prog(t, 2.5, 3.1), 30) }}
+          >
             Inscris ton atelier
           </span>
           {POSEUR_DOCUMENTS.map((doc, i) => (
@@ -246,10 +259,16 @@ function SceneMissions({ t }: { t: number }) {
         <div className="flex items-center" style={{ gap: 28 }}>
           <VanPhoto width={300} cover={1} />
           <div className="min-w-0 flex-1">
-            <div className="font-mono uppercase text-primary" style={{ fontSize: 26, letterSpacing: 4 }}>
+            <div
+              className="font-mono uppercase text-primary"
+              style={{ fontSize: 26, letterSpacing: 4 }}
+            >
               Dans ta zone
             </div>
-            <div className="font-display font-bold" style={{ fontSize: 56, lineHeight: 1.05, marginTop: 8 }}>
+            <div
+              className="font-display font-bold"
+              style={{ fontSize: 56, lineHeight: 1.05, marginTop: 8 }}
+            >
               Nouvelle mission de pose
             </div>
           </div>
@@ -334,14 +353,24 @@ function SceneValidation({ t }: { t: number }) {
         <VanPhoto width={720} cover={prog(t, 18, 20)} flash={flash}>
           <div
             className="absolute flex items-center rounded-full bg-foreground font-display font-bold text-background"
-            style={{ right: 16, top: 16, gap: 10, fontSize: 28, padding: "10px 18px", ...rise(verdict, -30) }}
+            style={{
+              right: 16,
+              top: 16,
+              gap: 10,
+              fontSize: 28,
+              padding: "10px 18px",
+              ...rise(verdict, -30),
+            }}
           >
             <Check className="text-primary" style={{ width: 44, height: 44 }} strokeWidth={3.5} />
             Validation sous 48&nbsp;h ouvrées
           </div>
         </VanPhoto>
       </div>
-      <div className="absolute grid grid-cols-2" style={{ left: 60, right: 60, top: 1100, gap: 16 }}>
+      <div
+        className="absolute grid grid-cols-2"
+        style={{ left: 60, right: 60, top: 1100, gap: 16 }}
+      >
         {POSEUR_PHOTOS.map(({ view, label, detail }, i) => {
           const p = prog(t, SHOT_START + i * SHOT_GAP, SHOT_START + i * SHOT_GAP + 0.4);
           return (
@@ -353,15 +382,29 @@ function SceneValidation({ t }: { t: number }) {
                 <PoseurPhotoDiagram view={view} />
                 <span
                   className="absolute grid place-items-center rounded-full bg-primary text-primary-foreground"
-                  style={{ right: 8, bottom: 8, width: 44, height: 44, opacity: p, transform: `scale(${0.4 + 0.6 * p})` }}
+                  style={{
+                    right: 8,
+                    bottom: 8,
+                    width: 44,
+                    height: 44,
+                    opacity: p,
+                    transform: `scale(${0.4 + 0.6 * p})`,
+                  }}
                 >
                   <Check style={{ width: 30, height: 30 }} strokeWidth={4} />
                 </span>
               </div>
-              <div className="text-center font-display font-bold" style={{ fontSize: 28, marginTop: 8 }}>
+              <div
+                className="text-center font-display font-bold"
+                style={{ fontSize: 28, marginTop: 8 }}
+              >
                 {label}
               </div>
-              {detail && <div className="text-center text-muted-foreground" style={{ fontSize: 24 }}>{detail}</div>}
+              {detail && (
+                <div className="text-center text-muted-foreground" style={{ fontSize: 24 }}>
+                  {detail}
+                </div>
+              )}
             </div>
           );
         })}
@@ -394,7 +437,12 @@ function ScenePaiement({ t }: { t: number }) {
         className="light-band absolute grid place-items-center rounded-[48px] bg-background"
         style={{ left: 380, top: 200, width: 320, height: 320, ...rise(prog(t, 27.3, 28.2), 40) }}
       >
-        <img src={officialLogo.url} crossOrigin="anonymous" alt="MoveSpot" style={{ height: 240, width: "auto" }} />
+        <img
+          src={officialLogo.url}
+          crossOrigin="anonymous"
+          alt="MoveSpot"
+          style={{ height: 240, width: "auto" }}
+        />
       </div>
       <div className="absolute" style={{ left: 80, right: 80, top: 580 }}>
         <h2
@@ -408,7 +456,12 @@ function ScenePaiement({ t }: { t: number }) {
             <div
               key={title}
               className="flex items-center rounded-3xl border-2 border-primary"
-              style={{ gap: 28, padding: "26px 30px", marginBottom: 24, ...rise(prog(t, at, at + 0.8), 40) }}
+              style={{
+                gap: 28,
+                padding: "26px 30px",
+                marginBottom: 24,
+                ...rise(prog(t, at, at + 0.8), 40),
+              }}
             >
               <span
                 className="grid shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"
@@ -431,7 +484,10 @@ function ScenePaiement({ t }: { t: number }) {
           <div className="font-display font-semibold" style={{ fontSize: 48, marginTop: 20 }}>
             Rejoins
           </div>
-          <div className="font-display font-bold text-primary" style={{ fontSize: 112, lineHeight: 1.1 }}>
+          <div
+            className="font-display font-bold text-primary"
+            style={{ fontSize: 112, lineHeight: 1.1 }}
+          >
             move-spot.com
           </div>
         </div>
@@ -459,7 +515,12 @@ function Film({ t }: { t: number }) {
 
       {sequence !== "paiement" && (
         <div className="light-band absolute" style={{ left: 90, top: 120 }}>
-          <img src={officialLogo.url} crossOrigin="anonymous" alt="" style={{ height: 120, width: "auto" }} />
+          <img
+            src={officialLogo.url}
+            crossOrigin="anonymous"
+            alt=""
+            style={{ height: 120, width: "auto" }}
+          />
         </div>
       )}
 
@@ -476,7 +537,11 @@ function Film({ t }: { t: number }) {
       {wipe !== null && (
         <div
           className="absolute inset-y-0 bg-primary"
-          style={{ left: 0, width: "130%", transform: `translateX(${-115 + wipe * 230}%) skewX(-8deg)` }}
+          style={{
+            left: 0,
+            width: "130%",
+            transform: `translateX(${-115 + wipe * 230}%) skewX(-8deg)`,
+          }}
         />
       )}
     </div>

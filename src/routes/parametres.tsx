@@ -49,7 +49,9 @@ function ParametresPage() {
   const [marketingLoading, setMarketingLoading] = useState(false);
 
   useEffect(() => {
-    fetchMarketing().then((res: { marketing_consent: boolean }) => setMarketingConsent(res.marketing_consent)).catch(() => {});
+    fetchMarketing()
+      .then((res: { marketing_consent: boolean }) => setMarketingConsent(res.marketing_consent))
+      .catch(() => {});
   }, []);
 
   const handleMarketingToggle = async (value: boolean) => {
@@ -183,9 +185,7 @@ function ParametresPage() {
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              {exportLoading
-                ? t("parametres.export_loading")
-                : t("parametres.export_btn")}
+              {exportLoading ? t("parametres.export_loading") : t("parametres.export_btn")}
             </button>
             <p className="mt-1.5 text-[11px] text-muted-foreground/60">
               {t("parametres.export_hint")}

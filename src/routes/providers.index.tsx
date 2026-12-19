@@ -16,58 +16,59 @@ import { PublicFooter } from "@/components/shared/PublicFooter";
 export const Route = createFileRoute("/providers/")({
   component: ProvidersDirectory,
   errorComponent: ({ error }: { error: Error }) => <RouteError error={error} />,
-  head: () => buildSeoHead({
-    title: "Annuaire des poseurs de covering & marquage véhicule | MoveSpot",
-    description:
-      "Trouvez un professionnel certifié pour l'impression et la pose de publicité adhésive (covering, micro-perforé, magnétique) sur véhicule.",
-    path: "/providers",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "CollectionPage",
-          "@id": "https://move-spot.com/providers#page",
-          url: "https://move-spot.com/providers",
-          name: "Annuaire des poseurs de covering & marquage véhicule — MoveSpot",
-          description:
-            "Annuaire des professionnels certifiés MoveSpot : covering adhésif, micro-perforé, magnétique — impression et pose sur tout type de véhicule.",
-          isPartOf: { "@id": "https://move-spot.com/#website" },
-        },
-        {
-          "@type": "Service",
-          name: "Covering et habillage de véhicules publicitaires",
-          description:
-            "Impression et pose d'habillage publicitaire sur tout type de véhicule : food truck, van, taxi, camion LED, scooter de livraison.",
-          provider: { "@id": "https://move-spot.com/#organization" },
-          areaServed: { "@type": "Country", name: "France" },
-          serviceType: "Impression covering véhicule",
-          category: "Publicité extérieure",
-          hasOfferCatalog: {
-            "@type": "OfferCatalog",
-            name: "Prestations covering",
-            itemListElement: [
-              {
-                "@type": "Offer",
-                itemOffered: { "@type": "Service", name: "Impression covering adhésif" },
-              },
-              {
-                "@type": "Offer",
-                itemOffered: { "@type": "Service", name: "Pose et dépose d'habillage" },
-              },
-              {
-                "@type": "Offer",
-                itemOffered: { "@type": "Service", name: "Création graphique publicitaire" },
-              },
-              {
-                "@type": "Offer",
-                itemOffered: { "@type": "Service", name: "Production vidéo publicitaire" },
-              },
-            ],
+  head: () =>
+    buildSeoHead({
+      title: "Annuaire des poseurs de covering & marquage véhicule | MoveSpot",
+      description:
+        "Trouvez un professionnel certifié pour l'impression et la pose de publicité adhésive (covering, micro-perforé, magnétique) sur véhicule.",
+      path: "/providers",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://move-spot.com/providers#page",
+            url: "https://move-spot.com/providers",
+            name: "Annuaire des poseurs de covering & marquage véhicule — MoveSpot",
+            description:
+              "Annuaire des professionnels certifiés MoveSpot : covering adhésif, micro-perforé, magnétique — impression et pose sur tout type de véhicule.",
+            isPartOf: { "@id": "https://move-spot.com/#website" },
           },
-        },
-      ],
-    },
-  }),
+          {
+            "@type": "Service",
+            name: "Covering et habillage de véhicules publicitaires",
+            description:
+              "Impression et pose d'habillage publicitaire sur tout type de véhicule : food truck, van, taxi, camion LED, scooter de livraison.",
+            provider: { "@id": "https://move-spot.com/#organization" },
+            areaServed: { "@type": "Country", name: "France" },
+            serviceType: "Impression covering véhicule",
+            category: "Publicité extérieure",
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: "Prestations covering",
+              itemListElement: [
+                {
+                  "@type": "Offer",
+                  itemOffered: { "@type": "Service", name: "Impression covering adhésif" },
+                },
+                {
+                  "@type": "Offer",
+                  itemOffered: { "@type": "Service", name: "Pose et dépose d'habillage" },
+                },
+                {
+                  "@type": "Offer",
+                  itemOffered: { "@type": "Service", name: "Création graphique publicitaire" },
+                },
+                {
+                  "@type": "Offer",
+                  itemOffered: { "@type": "Service", name: "Production vidéo publicitaire" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }),
 });
 
 type Provider = {
@@ -93,7 +94,7 @@ function ProvidersDirectory() {
   const [searching, setSearching] = useState(false);
   const [mode, setMode] = useState<"keyword" | "semantic">("keyword");
   const [q, setQ] = useState("");
-  const [serviceFilter, setServiceFilter] = useState<ProviderServiceKey | "">("" );
+  const [serviceFilter, setServiceFilter] = useState<ProviderServiceKey | "">("");
   const [isAdvertiser, setIsAdvertiser] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -114,7 +115,9 @@ function ProvidersDirectory() {
     (async () => {
       const { data } = await supabase
         .from("public_provider_profiles")
-        .select("user_id, company, full_name, description, coverage_areas, pricing_info, logo_url, website, services")
+        .select(
+          "user_id, company, full_name, description, coverage_areas, pricing_info, logo_url, website, services",
+        )
         .order("created_at", { ascending: false });
       const providers = (data as Provider[]) ?? [];
       setAllProviders(providers);
@@ -133,16 +136,18 @@ function ProvidersDirectory() {
     if (trimmed.length < 3) {
       setMode("keyword");
       setFiltered(
-        allProviders.filter((p) => {
-          if (serviceFilter && !p.services?.includes(serviceFilter)) return false;
-          if (!trimmed) return true;
-          const s = trimmed.toLowerCase();
-          return (
-            p.company.toLowerCase().includes(s) ||
-            p.description?.toLowerCase().includes(s) ||
-            p.coverage_areas?.some((z) => z.toLowerCase().includes(s))
-          );
-        }).map((p) => ({ ...p, similarity: undefined }))
+        allProviders
+          .filter((p) => {
+            if (serviceFilter && !p.services?.includes(serviceFilter)) return false;
+            if (!trimmed) return true;
+            const s = trimmed.toLowerCase();
+            return (
+              p.company.toLowerCase().includes(s) ||
+              p.description?.toLowerCase().includes(s) ||
+              p.coverage_areas?.some((z) => z.toLowerCase().includes(s))
+            );
+          })
+          .map((p) => ({ ...p, similarity: undefined })),
       );
       return;
     }
@@ -171,7 +176,7 @@ function ProvidersDirectory() {
                 p.description?.toLowerCase().includes(s) ||
                 p.coverage_areas?.some((z) => z.toLowerCase().includes(s))
               );
-            })
+            }),
           );
           return;
         }
@@ -191,7 +196,9 @@ function ProvidersDirectory() {
       }
     }, DEBOUNCE_MS);
 
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, [q, serviceFilter, allProviders]);
 
   return (
@@ -218,8 +225,12 @@ function ProvidersDirectory() {
         </div>
       </header>
       <main id="main-content" className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("providers.annuaire.title")}</h1>
-        <p className="text-center text-sm text-muted-foreground mb-6">{t("providers.annuaire.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">
+          {t("providers.annuaire.title")}
+        </h1>
+        <p className="text-center text-sm text-muted-foreground mb-6">
+          {t("providers.annuaire.subtitle")}
+        </p>
 
         <div className="relative mb-3">
           <input
@@ -235,7 +246,9 @@ function ProvidersDirectory() {
         {mode === "semantic" && !searching && (
           <div className="flex items-center gap-1.5 text-xs text-primary mb-4 font-medium">
             <Sparkles className="h-3.5 w-3.5" />
-            {t("providers.annuaire.ai_search_active", { defaultValue: "Recherche intelligente IA activée ✨" })}
+            {t("providers.annuaire.ai_search_active", {
+              defaultValue: "Recherche intelligente IA activée ✨",
+            })}
           </div>
         )}
 

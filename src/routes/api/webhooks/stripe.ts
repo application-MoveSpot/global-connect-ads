@@ -18,8 +18,7 @@ async function verifyVigilanceWebhook(
   req: Request,
 ): Promise<{ id: string; type: string; data: { object: unknown } }> {
   const secret =
-    process.env["STRIPE_VIGILANCE_WEBHOOK_SECRET"] ??
-    process.env["STRIPE_WEBHOOK_SECRET"];
+    process.env["STRIPE_VIGILANCE_WEBHOOK_SECRET"] ?? process.env["STRIPE_WEBHOOK_SECRET"];
   if (!secret) throw new Error("STRIPE_VIGILANCE_WEBHOOK_SECRET non configuré");
 
   const signature = req.headers.get("stripe-signature");

@@ -5,12 +5,13 @@ import { useTranslation } from "react-i18next";
 import { buildSeoHead } from "@/components/SEO";
 
 export const Route = createFileRoute("/_public/commencer")({
-  head: () => buildSeoHead({
-    title: "Inscrire son véhicule ou lancer une campagne pub | MoveSpot",
-    description:
-      "Rejoignez MoveSpot en tant qu'annonceur, propriétaire de véhicule (voiture, VTC, van, utilitaire) ou poseur de covering certifié.",
-    path: "/commencer",
-  }),
+  head: () =>
+    buildSeoHead({
+      title: "Inscrire son véhicule ou lancer une campagne pub | MoveSpot",
+      description:
+        "Rejoignez MoveSpot en tant qu'annonceur, propriétaire de véhicule (voiture, VTC, van, utilitaire) ou poseur de covering certifié.",
+      path: "/commencer",
+    }),
   component: CommencerPage,
 });
 

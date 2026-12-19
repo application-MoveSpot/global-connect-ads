@@ -255,13 +255,16 @@ function FacturePage() {
               not to associations acting on a non-commercial basis (account_type !== 'association') */}
           {profile.siret && profile.account_type !== "association" && (
             <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 mb-8">
-              <strong>Mention applicable aux seules relations inter-professionnelles (art.
-              L. 441-10 C. com.)</strong> — En application de l&apos;article L. 441-10 du Code de
-              commerce, tout retard de paiement entre professionnels entraîne de plein droit des
-              pénalités de retard calculées au taux légal en vigueur, ainsi qu&apos;une{" "}
-              <strong>indemnité forfaitaire de 40 € pour frais de recouvrement</strong> (décret
-              n° 2012-1115 du 2 octobre 2012). Cette clause ne s&apos;applique pas aux associations
-              loi 1901 agissant à titre non lucratif.
+              <strong>
+                Mention applicable aux seules relations inter-professionnelles (art. L. 441-10 C.
+                com.)
+              </strong>{" "}
+              — En application de l&apos;article L. 441-10 du Code de commerce, tout retard de
+              paiement entre professionnels entraîne de plein droit des pénalités de retard
+              calculées au taux légal en vigueur, ainsi qu&apos;une{" "}
+              <strong>indemnité forfaitaire de 40 € pour frais de recouvrement</strong> (décret n°
+              2012-1115 du 2 octobre 2012). Cette clause ne s&apos;applique pas aux associations loi
+              1901 agissant à titre non lucratif.
             </div>
           )}
 

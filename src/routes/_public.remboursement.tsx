@@ -6,7 +6,10 @@ export const Route = createFileRoute("/_public/remboursement")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Politique de remboursement — MoveSpot" },
-      { property: "og:description", content: "Conditions et procédure de remboursement MoveSpot pour les annonceurs." },
+      {
+        property: "og:description",
+        content: "Conditions et procédure de remboursement MoveSpot pour les annonceurs.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Politique de remboursement — MoveSpot" },

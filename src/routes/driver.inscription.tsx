@@ -30,7 +30,8 @@ export const Route = createFileRoute("/driver/inscription")({
       { property: "og:title", content: "Inscription chauffeur / poseur — MoveSpot" },
       {
         property: "og:description",
-        content: "Créez votre compte prestataire MoveSpot et recevez vos paiements automatiquement.",
+        content:
+          "Créez votre compte prestataire MoveSpot et recevez vos paiements automatiquement.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -555,7 +556,13 @@ function ChauffeurInscription() {
                     required
                   />
                 ) : (
-                  <SiretField value={siret} onChange={(v) => { setSiret(v); if (v.verified) setError(""); }} />
+                  <SiretField
+                    value={siret}
+                    onChange={(v) => {
+                      setSiret(v);
+                      if (v.verified) setError("");
+                    }}
+                  />
                 ))}
 
               {error && <Err msg={error} />}

@@ -1,4 +1,9 @@
-import { FinalCta, PageHero, brandPrimaryCta, brandSecondaryCta } from "@/components/shared/BrandPage";
+import {
+  FinalCta,
+  PageHero,
+  brandPrimaryCta,
+  brandSecondaryCta,
+} from "@/components/shared/BrandPage";
 import { ArrowRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,12 +18,14 @@ export const Route = createFileRoute("/_public/campagnes")({
       { title: "Vos campagnes, vos résultats, en un coup d'œil — MoveSpot" },
       {
         name: "description",
-        content: "Les campagnes qui roulent en ce moment sur MoveSpot. La prochaine peut être la vôtre.",
+        content:
+          "Les campagnes qui roulent en ce moment sur MoveSpot. La prochaine peut être la vôtre.",
       },
       { property: "og:title", content: "Vos campagnes, vos résultats — MoveSpot" },
       {
         property: "og:description",
-        content: "Les campagnes qui roulent en ce moment sur MoveSpot. La prochaine peut être la vôtre.",
+        content:
+          "Les campagnes qui roulent en ce moment sur MoveSpot. La prochaine peut être la vôtre.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -101,7 +108,6 @@ function CampagnesPage() {
             ))}
           </div>
         )}
-
       </main>
       <FinalCta title={t("campaigns.page.join_title")} subtitle={t("campaigns.page.join_subtitle")}>
         <Link to="/advertiser/inscription" className={brandPrimaryCta}>

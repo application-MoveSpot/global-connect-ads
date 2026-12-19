@@ -7,10 +7,7 @@ import { ReceiptText } from "lucide-react";
 
 export const Route = createFileRoute("/advertiser/factures")({
   head: () => ({
-    meta: [
-      { title: "Mes factures — MoveSpot" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "Mes factures — MoveSpot" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: FacturesPage,
   errorComponent: RouteError,
@@ -38,7 +35,8 @@ function FacturesPage() {
           <div>
             <h1 className="text-2xl font-bold font-display">Mes factures</h1>
             <p className="text-sm text-muted-foreground">
-              Toutes vos factures PDF générées automatiquement à l&apos;activation d&apos;une campagne.
+              Toutes vos factures PDF générées automatiquement à l&apos;activation d&apos;une
+              campagne.
             </p>
           </div>
         </div>

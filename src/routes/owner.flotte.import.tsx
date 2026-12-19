@@ -34,9 +34,7 @@ function parseCsvPreview(raw: string): { headers: string[]; rows: string[][] } {
   const lines = raw.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return { headers: [], rows: [] };
   const headers = lines[0].split(",").map((h) => h.trim());
-  const rows = lines
-    .slice(1, 11)
-    .map((line) => line.split(",").map((c) => c.trim()));
+  const rows = lines.slice(1, 11).map((line) => line.split(",").map((c) => c.trim()));
   return { headers, rows };
 }
 
@@ -117,7 +115,9 @@ function ImportPage() {
             className="text-sm text-muted-foreground mb-3"
             dangerouslySetInnerHTML={{ __html: t("owner.flotte.import.format_desc") }}
           />
-          <pre className="text-xs bg-secondary/40 p-3 rounded-lg overflow-x-auto">{EXAMPLE.split("\n")[0]}</pre>
+          <pre className="text-xs bg-secondary/40 p-3 rounded-lg overflow-x-auto">
+            {EXAMPLE.split("\n")[0]}
+          </pre>
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <button
               type="button"
@@ -125,7 +125,9 @@ function ImportPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium border border-border rounded-lg px-3 py-1.5 hover:bg-secondary transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
-              {t("owner.flotte.import.download_template", { defaultValue: "Télécharger le modèle CSV" })}
+              {t("owner.flotte.import.download_template", {
+                defaultValue: "Télécharger le modèle CSV",
+              })}
             </button>
           </div>
         </div>
@@ -182,7 +184,8 @@ function ImportPage() {
                               <span
                                 className={cn(
                                   "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                                  CONDITION_STYLES[cell] ?? "bg-secondary text-secondary-foreground",
+                                  CONDITION_STYLES[cell] ??
+                                    "bg-secondary text-secondary-foreground",
                                 )}
                               >
                                 {cell.charAt(0).toUpperCase() + cell.slice(1)}

@@ -152,7 +152,9 @@ function DevenirPoseur() {
 
       {/* Étapes */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-10">Comment ça marche</h2>
+        <h2 className="text-center font-display text-3xl md:text-4xl font-bold mb-10">
+          Comment ça marche
+        </h2>
         <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {STEPS.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-border bg-card p-6">

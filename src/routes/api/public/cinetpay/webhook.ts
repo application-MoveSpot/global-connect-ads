@@ -78,9 +78,12 @@ export const Route = createFileRoute("/api/public/cinetpay/webhook")({
           const tolerance = 2; // EUR cents, for rounding differences only.
           if (
             tx.currency.toLowerCase() !== "xof" ||
-            !Number.isFinite(tx.amount) || tx.amount <= 0 ||
-            !Number.isSafeInteger(verifiedEurCents) || verifiedEurCents <= 0 ||
-            !Number.isSafeInteger(amountEurCents) || amountEurCents <= 0 ||
+            !Number.isFinite(tx.amount) ||
+            tx.amount <= 0 ||
+            !Number.isSafeInteger(verifiedEurCents) ||
+            verifiedEurCents <= 0 ||
+            !Number.isSafeInteger(amountEurCents) ||
+            amountEurCents <= 0 ||
             Math.abs(amountEurCents - verifiedEurCents) > tolerance
           ) {
             captureServerException(

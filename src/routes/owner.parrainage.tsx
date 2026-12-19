@@ -7,10 +7,7 @@ import { OwnerReferral } from "@/components/owner/OwnerReferral";
 
 export const Route = createFileRoute("/owner/parrainage")({
   head: () => ({
-    meta: [
-      { title: "Parrainage — MoveSpot" },
-      { name: "robots", content: "noindex,nofollow" },
-    ],
+    meta: [{ title: "Parrainage — MoveSpot" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: ParrainagePage,
   errorComponent: RouteError,

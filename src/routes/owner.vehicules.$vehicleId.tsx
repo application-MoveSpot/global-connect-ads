@@ -267,7 +267,6 @@ function EditVehiclePage() {
           </h1>
           <p className="text-sm text-muted-foreground mb-6">{t("owner.vehicules.modifier.desc")}</p>
 
-
           <div className="mb-6">
             <AiAssistantPanel
               open={aiPanelOpen}

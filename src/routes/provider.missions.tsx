@@ -8,7 +8,18 @@
 
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Calendar, MapPin, Clock, ChevronRight, Bell, Loader2, Tag, Images, ExternalLink, Palette } from "lucide-react";
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  ChevronRight,
+  Bell,
+  Loader2,
+  Tag,
+  Images,
+  ExternalLink,
+  Palette,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrRefreshSession } from "@/integrations/supabase/session";
 import { LogoLink } from "@/components/app/LogoLink";
@@ -16,8 +27,17 @@ import { RouteError } from "@/components/app/RouteError";
 import { PoseImpossibleModal } from "@/components/provider/PoseImpossibleModal";
 import { ValidateInstallationModal } from "@/components/provider/ValidateInstallationModal";
 import { ProviderVinylIncidents } from "@/components/provider/ProviderVinylIncidents";
-import { useMyMissions, useAvailableMissions, useAcceptMission, useMissionProofs } from "@/hooks/useMissions";
-import { useMyCreativeMissions, useStartCreativeMission, useDeliverCreativeMission } from "@/hooks/useCreativeMissions";
+import {
+  useMyMissions,
+  useAvailableMissions,
+  useAcceptMission,
+  useMissionProofs,
+} from "@/hooks/useMissions";
+import {
+  useMyCreativeMissions,
+  useStartCreativeMission,
+  useDeliverCreativeMission,
+} from "@/hooks/useCreativeMissions";
 import { DeliverCreativeModal } from "@/components/provider/DeliverCreativeModal";
 import {
   MISSION_STATUS_LABELS,
@@ -66,7 +86,9 @@ function ProviderMissionsPage() {
     userId ?? "",
   );
   const { data: myMissions = [], isLoading: myLoading, refetch } = useMyMissions(userId ?? "");
-  const { data: creativeMissions = [], isLoading: creativeLoading } = useMyCreativeMissions(userId ?? "");
+  const { data: creativeMissions = [], isLoading: creativeLoading } = useMyCreativeMissions(
+    userId ?? "",
+  );
   const acceptMutation = useAcceptMission();
   const startCreativeMutation = useStartCreativeMission();
   const [deliverModal, setDeliverModal] = useState<CreativeMission | null>(null);
@@ -182,9 +204,15 @@ function ProviderMissionsPage() {
           >
             <Palette className="h-4 w-4" />
             Missions créatives
-            {creativeMissions.filter((m) => ["accepted", "in_progress", "revision_requested"].includes(m.status)).length > 0 && (
+            {creativeMissions.filter((m) =>
+              ["accepted", "in_progress", "revision_requested"].includes(m.status),
+            ).length > 0 && (
               <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 text-[10px] font-semibold">
-                {creativeMissions.filter((m) => ["accepted", "in_progress", "revision_requested"].includes(m.status)).length}
+                {
+                  creativeMissions.filter((m) =>
+                    ["accepted", "in_progress", "revision_requested"].includes(m.status),
+                  ).length
+                }
               </span>
             )}
           </button>
@@ -295,7 +323,9 @@ function ProviderMissionsPage() {
                     mission={m}
                     onDeliver={() => setDeliverModal(m)}
                     onStart={() => startCreativeMutation.mutate(m.id)}
-                    isStarting={startCreativeMutation.isPending && startCreativeMutation.variables === m.id}
+                    isStarting={
+                      startCreativeMutation.isPending && startCreativeMutation.variables === m.id
+                    }
                   />
                 ))}
               </div>
@@ -305,10 +335,7 @@ function ProviderMissionsPage() {
       </main>
 
       {deliverModal && (
-        <DeliverCreativeModal
-          mission={deliverModal}
-          onClose={() => setDeliverModal(null)}
-        />
+        <DeliverCreativeModal mission={deliverModal} onClose={() => setDeliverModal(null)} />
       )}
 
       {impossibleModal.open && impossibleModal.mission && (
@@ -561,9 +588,7 @@ function PhotoReviewPanel({ missionId }: { missionId: string }) {
 
       {expanded && (
         <div className="mt-3 space-y-3">
-          {isLoading && (
-            <p className="text-xs text-muted-foreground">Chargement des photos…</p>
-          )}
+          {isLoading && <p className="text-xs text-muted-foreground">Chargement des photos…</p>}
           {!isLoading && proofs && proofs.length === 0 && (
             <p className="text-xs text-muted-foreground">
               Aucune photo enregistrée pour cette mission.
@@ -646,138 +671,139 @@ function MissionCard({
   const statusColor = MISSION_STATUS_COLORS[mission.status] ?? "text-gray-600 bg-gray-100";
   const typeLabel = MISSION_TYPE_LABELS[mission.mission_type] ?? mission.mission_type;
 
-  const canValidate =
-    mission.status === "in_progress" && mission.mission_type === "pose";
+  const canValidate = mission.status === "in_progress" && mission.mission_type === "pose";
 
   return (
     <>
-    {validateOpen && (
-      <ValidateInstallationModal
-        missionId={mission.id}
-        missionType={mission.mission_type}
-        payeeUserId={mission.payee_user_id ?? ""}
-        adFormat={mission.campaign?.ad_format}
-        emplacementSupport={mission.campaign?.emplacement_support}
-        onSuccess={() => setValidateOpen(false)}
-        onCancel={() => setValidateOpen(false)}
-      />
-    )}
-    <div className="rounded-xl border border-border bg-card p-5">
-      <div className="flex items-start gap-3 justify-between mb-3">
-        <div className="min-w-0">
-          <div className="font-semibold text-sm">
-            {typeLabel} — <span className="font-mono text-xs">{mission.id.slice(0, 8)}</span>
+      {validateOpen && (
+        <ValidateInstallationModal
+          missionId={mission.id}
+          missionType={mission.mission_type}
+          payeeUserId={mission.payee_user_id ?? ""}
+          adFormat={mission.campaign?.ad_format}
+          emplacementSupport={mission.campaign?.emplacement_support}
+          onSuccess={() => setValidateOpen(false)}
+          onCancel={() => setValidateOpen(false)}
+        />
+      )}
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-start gap-3 justify-between mb-3">
+          <div className="min-w-0">
+            <div className="font-semibold text-sm">
+              {typeLabel} — <span className="font-mono text-xs">{mission.id.slice(0, 8)}</span>
+            </div>
+            {mission.campaign?.title && (
+              <div className="text-xs font-medium text-foreground/80 mt-0.5">
+                {mission.campaign.title}
+              </div>
+            )}
+            {mission.location_address && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+                <MapPin className="h-3 w-3 shrink-0" />
+                {mission.location_address}
+                {mission.location_city && `, ${mission.location_city}`}
+              </div>
+            )}
+            <CampaignPlacementBadge mission={mission} />
           </div>
-          {mission.campaign?.title && (
-            <div className="text-xs font-medium text-foreground/80 mt-0.5">
-              {mission.campaign.title}
-            </div>
-          )}
-          {mission.location_address && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
-              <MapPin className="h-3 w-3 shrink-0" />
-              {mission.location_address}
-              {mission.location_city && `, ${mission.location_city}`}
-            </div>
-          )}
-          <CampaignPlacementBadge mission={mission} />
+          <span
+            className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}
+          >
+            {statusLabel}
+          </span>
         </div>
-        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}>
-          {statusLabel}
-        </span>
-      </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-muted-foreground mb-4">
-        {mission.scheduled_date && (
-          <div className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 shrink-0" />
-            {new Date(mission.scheduled_date).toLocaleDateString("fr-FR", {
-              weekday: "short",
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })}
-          </div>
-        )}
-        {mission.scheduled_time_slot && (
-          <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 shrink-0" />
-            {
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-muted-foreground mb-4">
+          {mission.scheduled_date && (
+            <div className="flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
+              {new Date(mission.scheduled_date).toLocaleDateString("fr-FR", {
+                weekday: "short",
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })}
+            </div>
+          )}
+          {mission.scheduled_time_slot && (
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 shrink-0" />
               {
-                matin: "Matin",
-                apres_midi: "Après-midi",
-                journee: "Journée",
-                flexible: "Flexible",
-              }[mission.scheduled_time_slot]
-            }
-          </div>
-        )}
-        <div className="flex items-center gap-1.5">
-          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-          Rémunération : {(mission.fee_cents / 100).toFixed(2)} €
-        </div>
-      </div>
-
-      {/* Alerte pose impossible déjà signalée */}
-      {mission.status === "failed_technical_impossible" && (
-        <div className="rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-700 p-3 text-sm text-rose-700 dark:text-rose-300">
-          <p className="font-semibold">Pose impossible signalée (art. 15bis)</p>
-          {(mission as unknown as { pose_impossible_reason?: string }).pose_impossible_reason && (
-            <p className="mt-1 text-xs opacity-80">
-              Motif :{" "}
-              {(mission as unknown as { pose_impossible_reason?: string }).pose_impossible_reason}
-            </p>
+                {
+                  matin: "Matin",
+                  apres_midi: "Après-midi",
+                  journee: "Journée",
+                  flexible: "Flexible",
+                }[mission.scheduled_time_slot]
+              }
+            </div>
           )}
-          <p className="mt-1 text-xs opacity-70">
-            Remboursement annonceur en cours de traitement — délai : 7 jours ouvrés.
-          </p>
+          <div className="flex items-center gap-1.5">
+            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+            Rémunération : {(mission.fee_cents / 100).toFixed(2)} €
+          </div>
         </div>
-      )}
 
-      {/* Bouton signalement — visible uniquement dans la fenêtre 24h */}
-      {canReportImpossible && (
-        <div className="border-t border-border pt-3 mt-1">
-          <button
-            onClick={() => onReportImpossible!(mission)}
-            className="rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/40 px-4 py-2 text-sm font-semibold hover:bg-rose-500/20 transition"
-          >
-            ⚠️ Signaler une pose impossible
-          </button>
-          <p className="text-xs text-muted-foreground mt-1.5">
-            Délai : 24h après la date de pose prévue (art. 15bis CGU)
-          </p>
-        </div>
-      )}
-
-      {/* Délai dépassé — bouton désactivé avec explication */}
-      {onReportImpossible !== null &&
-        ["assigned", "en_route", "in_progress"].includes(mission.status) &&
-        !isWithin24h() && (
-          <div className="border-t border-border pt-3 mt-1">
-            <p className="text-xs text-muted-foreground">
-              Délai de signalement dépassé (art. 15bis — 24h après la date prévue). Contactez
-              MoveSpot par email si nécessaire.
+        {/* Alerte pose impossible déjà signalée */}
+        {mission.status === "failed_technical_impossible" && (
+          <div className="rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-700 p-3 text-sm text-rose-700 dark:text-rose-300">
+            <p className="font-semibold">Pose impossible signalée (art. 15bis)</p>
+            {(mission as unknown as { pose_impossible_reason?: string }).pose_impossible_reason && (
+              <p className="mt-1 text-xs opacity-80">
+                Motif :{" "}
+                {(mission as unknown as { pose_impossible_reason?: string }).pose_impossible_reason}
+              </p>
+            )}
+            <p className="mt-1 text-xs opacity-70">
+              Remboursement annonceur en cours de traitement — délai : 7 jours ouvrés.
             </p>
           </div>
         )}
 
-      {/* Bouton valider la pose */}
-      {canValidate && (
-        <div className="border-t border-border pt-3 mt-1">
-          <button
-            onClick={() => setValidateOpen(true)}
-            className="w-full sm:w-auto rounded-lg bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 text-sm font-semibold transition"
-          >
-            📸 Valider la pose (4 photos)
-          </button>
-        </div>
-      )}
+        {/* Bouton signalement — visible uniquement dans la fenêtre 24h */}
+        {canReportImpossible && (
+          <div className="border-t border-border pt-3 mt-1">
+            <button
+              onClick={() => onReportImpossible!(mission)}
+              className="rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/40 px-4 py-2 text-sm font-semibold hover:bg-rose-500/20 transition"
+            >
+              ⚠️ Signaler une pose impossible
+            </button>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Délai : 24h après la date de pose prévue (art. 15bis CGU)
+            </p>
+          </div>
+        )}
 
-      {/* Photos envoyées — consultables après soumission */}
-      {(mission.status === "pending_validation" || mission.status === "validated") && (
-        <PhotoReviewPanel missionId={mission.id} />
-      )}
-    </div>
+        {/* Délai dépassé — bouton désactivé avec explication */}
+        {onReportImpossible !== null &&
+          ["assigned", "en_route", "in_progress"].includes(mission.status) &&
+          !isWithin24h() && (
+            <div className="border-t border-border pt-3 mt-1">
+              <p className="text-xs text-muted-foreground">
+                Délai de signalement dépassé (art. 15bis — 24h après la date prévue). Contactez
+                MoveSpot par email si nécessaire.
+              </p>
+            </div>
+          )}
+
+        {/* Bouton valider la pose */}
+        {canValidate && (
+          <div className="border-t border-border pt-3 mt-1">
+            <button
+              onClick={() => setValidateOpen(true)}
+              className="w-full sm:w-auto rounded-lg bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 text-sm font-semibold transition"
+            >
+              📸 Valider la pose (4 photos)
+            </button>
+          </div>
+        )}
+
+        {/* Photos envoyées — consultables après soumission */}
+        {(mission.status === "pending_validation" || mission.status === "validated") && (
+          <PhotoReviewPanel missionId={mission.id} />
+        )}
+      </div>
     </>
   );
 }

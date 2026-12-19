@@ -5,7 +5,11 @@ export const Route = createFileRoute("/advertiser/conseil-ia")({
   head: () => ({
     meta: [
       { title: "Conseil IA Multi-Modèles — MoveSpot" },
-      { name: "description", content: "Analysez votre brief publicitaire avec un comité de trois experts IA (Claude, GPT-4o, Gemini) et une synthèse Chairman." },
+      {
+        name: "description",
+        content:
+          "Analysez votre brief publicitaire avec un comité de trois experts IA (Claude, GPT-4o, Gemini) et une synthèse Chairman.",
+      },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

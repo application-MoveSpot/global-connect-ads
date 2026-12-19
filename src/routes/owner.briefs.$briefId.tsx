@@ -336,7 +336,8 @@ function BriefDetailPage() {
           )}
           {brief.poseur_fee && (
             <div className="text-xs text-muted-foreground">
-              <strong>{t("owner.briefs.detail.poseur_fee")}</strong> {brief.poseur_fee}€ {t("owner.briefs.detail.poseur_fee_suffix")}
+              <strong>{t("owner.briefs.detail.poseur_fee")}</strong> {brief.poseur_fee}€{" "}
+              {t("owner.briefs.detail.poseur_fee_suffix")}
             </div>
           )}
           {brief.audience_target && (
@@ -409,20 +410,26 @@ function BriefDetailPage() {
                     </option>
                   ))}
                 </select>
-                {vehicleId && brief.zones.length > 0 && (() => {
-                  const sel = availableVehicles.find((v) => v.id === vehicleId);
-                  const overlap = sel?.zones?.some((z) =>
-                    brief.zones.some((bz) => bz.toLowerCase().includes(z.toLowerCase()) || z.toLowerCase().includes(bz.toLowerCase()))
-                  );
-                  if (!overlap) {
-                    return (
-                      <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
-                        ⚠️ {t("owner.briefs.detail.zone_mismatch_warning")}
-                      </p>
+                {vehicleId &&
+                  brief.zones.length > 0 &&
+                  (() => {
+                    const sel = availableVehicles.find((v) => v.id === vehicleId);
+                    const overlap = sel?.zones?.some((z) =>
+                      brief.zones.some(
+                        (bz) =>
+                          bz.toLowerCase().includes(z.toLowerCase()) ||
+                          z.toLowerCase().includes(bz.toLowerCase()),
+                      ),
                     );
-                  }
-                  return null;
-                })()}
+                    if (!overlap) {
+                      return (
+                        <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                          ⚠️ {t("owner.briefs.detail.zone_mismatch_warning")}
+                        </p>
+                      );
+                    }
+                    return null;
+                  })()}
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
@@ -440,7 +447,10 @@ function BriefDetailPage() {
                   min={1}
                   step="0.01"
                   value={price}
-                  onChange={(e) => { setPrice(e.target.value); setAiFilledPrice(false); }}
+                  onChange={(e) => {
+                    setPrice(e.target.value);
+                    setAiFilledPrice(false);
+                  }}
                   required
                   className={`w-full rounded-lg border bg-card px-4 py-2.5 transition ${aiFilledPrice ? "border-primary/60 ring-1 ring-primary/30" : "border-border"}`}
                 />

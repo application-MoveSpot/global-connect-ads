@@ -9,11 +9,19 @@ export const Route = createFileRoute("/_public/brief/$briefId")({
   head: () => ({
     meta: [
       { title: "Brief publicitaire — MoveSpot" },
-      { name: "description", content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot." },
+      {
+        name: "description",
+        content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot.",
+      },
       { property: "og:title", content: "Brief publicitaire — MoveSpot" },
-      { property: "og:description", content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot." },
+      {
+        property: "og:description",
+        content: "Consultez le brief publicitaire et proposez votre véhicule sur MoveSpot.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },{ name: "robots", content: "noindex,nofollow" }],
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
   }),
   component: PublicBriefPage,
   errorComponent: ({ error }: { error: Error }) => <RouteError error={error} />,

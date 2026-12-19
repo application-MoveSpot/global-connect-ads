@@ -286,7 +286,8 @@ function NewBriefPage() {
       if (d.audience) setAudience(d.audience as string);
       if (d.autreVehicleNote) setAutreVehicleNote(d.autreVehicleNote as string);
       if (d.adFormat) setAdFormat(d.adFormat as typeof adFormat);
-      if (d.emplacementSupport) setEmplacementSupport(d.emplacementSupport as typeof emplacementSupport);
+      if (d.emplacementSupport)
+        setEmplacementSupport(d.emplacementSupport as typeof emplacementSupport);
       if (d.brandColor) setBrandColor(d.brandColor as string);
       // Market is now always EU — restore country sub-selection
       if (d.euCountry && TARGET_COUNTRIES.some((c) => c.id === d.euCountry)) {
@@ -1545,9 +1546,7 @@ function NewBriefPage() {
                   <button
                     type="button"
                     key={e.v}
-                    onClick={() =>
-                      setEmplacementSupport((cur) => (cur === e.v ? null : e.v))
-                    }
+                    onClick={() => setEmplacementSupport((cur) => (cur === e.v ? null : e.v))}
                     className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                       emplacementSupport === e.v
                         ? "bg-amber-500 text-white border-amber-500"
@@ -1560,8 +1559,8 @@ function NewBriefPage() {
               </div>
               <p className="text-xs text-muted-foreground mt-1.5">
                 Précisez sur quelle surface du véhicule l&apos;adhésif doit être posé. Cette
-                information sera transmise au poseur et vérifiée par l&apos;IA lors de la
-                validation des photos.
+                information sera transmise au poseur et vérifiée par l&apos;IA lors de la validation
+                des photos.
               </p>
             </Field>
           )}

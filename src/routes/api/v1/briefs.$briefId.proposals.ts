@@ -23,7 +23,9 @@ export const Route = createFileRoute("/api/v1/briefs/$briefId/proposals")({
 
         const { data, error } = await supabaseAdmin
           .from("brief_proposals")
-          .select("id, status, price_per_day, message, vehicle_id, owner_id, created_at, updated_at")
+          .select(
+            "id, status, price_per_day, message, vehicle_id, owner_id, created_at, updated_at",
+          )
           .eq("brief_id", briefId)
           .order("created_at", { ascending: false });
 

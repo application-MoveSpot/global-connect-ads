@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_public/previsionnel")({
       },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Prévisionnel 5 ans — MoveSpot" },
-      { property: "og:description", content: "Prévisionnel financier MoveSpot sur 5 ans, version imprimable." },
+      {
+        property: "og:description",
+        content: "Prévisionnel financier MoveSpot sur 5 ans, version imprimable.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -354,7 +357,9 @@ function PrevisionnelPage() {
         </section>
 
         <section className="mb-10 avoid-break">
-          <h2 className="text-center font-display text-2xl font-bold mb-4">Formules d'abonnement</h2>
+          <h2 className="text-center font-display text-2xl font-bold mb-4">
+            Formules d'abonnement
+          </h2>
           <PrevisionnelFormules />
         </section>
 

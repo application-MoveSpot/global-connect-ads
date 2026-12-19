@@ -155,17 +155,41 @@ export const Route = createFileRoute("/api/admin/cron/enforce")({
           vehicle_id: string | null;
           user_id: string | null;
         }>;
-        const vehicleIds = [...new Set(overdueList.map((c) => c.vehicle_id).filter(Boolean) as string[])];
+        const vehicleIds = [
+          ...new Set(overdueList.map((c) => c.vehicle_id).filter(Boolean) as string[]),
+        ];
         const { data: vehicleRows } = vehicleIds.length
-          ? await supabaseAdmin.from("vehicles").select("id, name, driver_id, owner_id").in("id", vehicleIds)
+          ? await supabaseAdmin
+              .from("vehicles")
+              .select("id, name, driver_id, owner_id")
+              .in("id", vehicleIds)
           : { data: [] };
-        const vehicleMap = new Map((vehicleRows ?? []).map((v) => [v.id as string, v as { id: string; name: string; driver_id: string | null; owner_id: string }]));
+        const vehicleMap = new Map(
+          (vehicleRows ?? []).map((v) => [
+            v.id as string,
+            v as { id: string; name: string; driver_id: string | null; owner_id: string },
+          ]),
+        );
 
-        const driverIds = [...new Set((vehicleRows ?? []).map((v) => (v as { driver_id: string | null }).driver_id).filter(Boolean) as string[])];
+        const driverIds = [
+          ...new Set(
+            (vehicleRows ?? [])
+              .map((v) => (v as { driver_id: string | null }).driver_id)
+              .filter(Boolean) as string[],
+          ),
+        ];
         const { data: driverRows } = driverIds.length
-          ? await supabaseAdmin.from("drivers").select("id, full_name, email, user_id").in("id", driverIds)
+          ? await supabaseAdmin
+              .from("drivers")
+              .select("id, full_name, email, user_id")
+              .in("id", driverIds)
           : { data: [] };
-        const driverMap = new Map((driverRows ?? []).map((d) => [d.id as string, d as { id: string; full_name: string; email: string | null; user_id: string | null }]));
+        const driverMap = new Map(
+          (driverRows ?? []).map((d) => [
+            d.id as string,
+            d as { id: string; full_name: string; email: string | null; user_id: string | null },
+          ]),
+        );
 
         await Promise.allSettled(
           overdueList.map(async (cr) => {

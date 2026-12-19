@@ -85,7 +85,11 @@ function AdminCommerciauxPage() {
                   </p>
                   {r.legal_status && (
                     <p className="text-xs text-muted-foreground">
-                      {t(`commercial.dashboard.legal_status_${r.legal_status}` as Parameters<typeof t>[0])}
+                      {t(
+                        `commercial.dashboard.legal_status_${r.legal_status}` as Parameters<
+                          typeof t
+                        >[0],
+                      )}
                       {r.legal_address && <> · {r.legal_address}</>}
                     </p>
                   )}

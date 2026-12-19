@@ -249,8 +249,12 @@ function PartnerSignupPage() {
         </div>
       </header>
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="text-center font-display text-3xl font-bold mb-2">{t("partner.inscription.title")}</h1>
-        <p className="text-center text-sm text-muted-foreground mb-6">{t("partner.inscription.subtitle")}</p>
+        <h1 className="text-center font-display text-3xl font-bold mb-2">
+          {t("partner.inscription.title")}
+        </h1>
+        <p className="text-center text-sm text-muted-foreground mb-6">
+          {t("partner.inscription.subtitle")}
+        </p>
 
         {step === "auth" ? (
           <form
@@ -261,14 +265,20 @@ function PartnerSignupPage() {
             <div className="flex gap-2 text-sm mb-2">
               <button
                 type="button"
-                onClick={() => { setMode("signup"); setError(""); }}
+                onClick={() => {
+                  setMode("signup");
+                  setError("");
+                }}
                 className={`px-3 py-1.5 rounded-full ${mode === "signup" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
               >
                 {t("auth.sign_up_btn")}
               </button>
               <button
                 type="button"
-                onClick={() => { setMode("signin"); setError(""); }}
+                onClick={() => {
+                  setMode("signin");
+                  setError("");
+                }}
                 className={`px-3 py-1.5 rounded-full ${mode === "signin" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
               >
                 {t("auth.have_account")}

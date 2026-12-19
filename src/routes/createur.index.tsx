@@ -4,7 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/app/AppHeader";
 import { LogoLink } from "@/components/app/LogoLink";
 import { RouteError } from "@/components/app/RouteError";
-import { Video, Image, FileText, Clock, CheckCircle, AlertCircle, ExternalLink } from "lucide-react";
+import {
+  Video,
+  Image,
+  FileText,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  ExternalLink,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/createur/")({
@@ -50,10 +58,26 @@ const SPECIALTY_LABELS: Record<string, string> = {
 };
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  pending:    { label: "En cours",       color: "text-amber-600 bg-amber-50 dark:bg-amber-950/30",  icon: Clock },
-  active:     { label: "Active",         color: "text-green-600 bg-green-50 dark:bg-green-950/30",  icon: CheckCircle },
-  completed:  { label: "Terminée",       color: "text-blue-600 bg-blue-50 dark:bg-blue-950/30",     icon: CheckCircle },
-  cancelled:  { label: "Résiliée",       color: "text-red-600 bg-red-50 dark:bg-red-950/30",        icon: AlertCircle },
+  pending: {
+    label: "En cours",
+    color: "text-amber-600 bg-amber-50 dark:bg-amber-950/30",
+    icon: Clock,
+  },
+  active: {
+    label: "Active",
+    color: "text-green-600 bg-green-50 dark:bg-green-950/30",
+    icon: CheckCircle,
+  },
+  completed: {
+    label: "Terminée",
+    color: "text-blue-600 bg-blue-50 dark:bg-blue-950/30",
+    icon: CheckCircle,
+  },
+  cancelled: {
+    label: "Résiliée",
+    color: "text-red-600 bg-red-50 dark:bg-red-950/30",
+    icon: AlertCircle,
+  },
 };
 
 function fmtEur(cents: number | null | undefined) {
@@ -63,7 +87,11 @@ function fmtEur(cents: number | null | undefined) {
 
 function fmtDate(d: string | null) {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(d).toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function CreateurDashboard() {
@@ -74,8 +102,13 @@ function CreateurDashboard() {
 
   useEffect(() => {
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
       const { data: prof } = await supabase
         .from("createur_profiles")
@@ -83,12 +116,18 @@ function CreateurDashboard() {
         .eq("user_id", user.id)
         .maybeSingle();
 
-      if (!prof) { setNotFound(true); setLoading(false); return; }
+      if (!prof) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
       setProfile(prof as CreateurProfile);
 
       const { data: camps } = await supabase
         .from("campaign_requests")
-        .select("id, spot_name, company, start_date, end_date, creative_cost_cents, creative_ownership, creative_payout_status, status, ad_format, creative_files")
+        .select(
+          "id, spot_name, company, start_date, end_date, creative_cost_cents, creative_ownership, creative_payout_status, status, ad_format, creative_files",
+        )
         .eq("createur_user_id", user.id)
         .order("created_at", { ascending: false });
 
@@ -110,24 +149,28 @@ function CreateurDashboard() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6">
         <LogoLink />
-        <p className="text-muted-foreground text-center">Aucun profil créateur trouvé pour ce compte.</p>
-        <Link to="/createur/inscription" className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold">
+        <p className="text-muted-foreground text-center">
+          Aucun profil créateur trouvé pour ce compte.
+        </p>
+        <Link
+          to="/createur/inscription"
+          className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold"
+        >
           Créer mon profil
         </Link>
       </div>
     );
   }
 
-  const pendingPayouts = campaigns.filter(c => c.creative_payout_status === "pending");
+  const pendingPayouts = campaigns.filter((c) => c.creative_payout_status === "pending");
   const totalEarned = campaigns
-    .filter(c => c.creative_payout_status === "paid")
+    .filter((c) => c.creative_payout_status === "paid")
     .reduce((s, c) => s + (c.creative_cost_cents ?? 0), 0);
 
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-
         {/* En-tête profil */}
         <div className="rounded-2xl border border-border bg-card p-5 flex items-start justify-between gap-4">
           <div>
@@ -135,14 +178,19 @@ function CreateurDashboard() {
             <h1 className="text-xl font-bold">{profile?.full_name}</h1>
             {profile?.company && <p className="text-sm text-muted-foreground">{profile.company}</p>}
             <div className="flex flex-wrap gap-1.5 mt-2">
-              {profile?.specialties.map(s => (
-                <span key={s} className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-medium">
+              {profile?.specialties.map((s) => (
+                <span
+                  key={s}
+                  className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-medium"
+                >
                   {SPECIALTY_LABELS[s] ?? s}
                 </span>
               ))}
             </div>
           </div>
-          <span className={`text-xs font-semibold rounded-full px-2.5 py-1 ${profile?.status === "approved" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"}`}>
+          <span
+            className={`text-xs font-semibold rounded-full px-2.5 py-1 ${profile?.status === "approved" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"}`}
+          >
             {profile?.status === "approved" ? "✓ Approuvé" : "En attente"}
           </span>
         </div>
@@ -180,7 +228,10 @@ function CreateurDashboard() {
             <p className="text-xs text-blue-700 dark:text-blue-400 mb-3">
               Connectez Stripe pour recevoir vos virements automatiquement.
             </p>
-            <Link to="/createur/inscription" className="text-xs font-semibold text-blue-700 dark:text-blue-300 underline">
+            <Link
+              to="/createur/inscription"
+              className="text-xs font-semibold text-blue-700 dark:text-blue-300 underline"
+            >
               Finaliser mon inscription →
             </Link>
           </div>
@@ -197,7 +248,7 @@ function CreateurDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {campaigns.map(c => {
+              {campaigns.map((c) => {
                 const cfg = STATUS_CONFIG[c.status] ?? STATUS_CONFIG.pending;
                 const Icon = cfg.icon;
                 return (
@@ -207,8 +258,11 @@ function CreateurDashboard() {
                         <p className="font-semibold text-sm">{c.spot_name}</p>
                         <p className="text-xs text-muted-foreground">{c.company}</p>
                       </div>
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${cfg.color}`}>
-                        <Icon className="h-3 w-3" />{cfg.label}
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${cfg.color}`}
+                      >
+                        <Icon className="h-3 w-3" />
+                        {cfg.label}
                       </span>
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-xs">
@@ -226,18 +280,24 @@ function CreateurDashboard() {
                       </div>
                     </div>
                     {c.creative_payout_status && c.creative_payout_status !== "none" && (
-                      <div className={`text-xs font-medium rounded-lg px-3 py-1.5 ${c.creative_payout_status === "paid" ? "bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-400" : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"}`}>
-                        {c.creative_payout_status === "paid" ? "✓ Virement effectué" : "⏳ Virement en attente"}
+                      <div
+                        className={`text-xs font-medium rounded-lg px-3 py-1.5 ${c.creative_payout_status === "paid" ? "bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-400" : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"}`}
+                      >
+                        {c.creative_payout_status === "paid"
+                          ? "✓ Virement effectué"
+                          : "⏳ Virement en attente"}
                       </div>
                     )}
                     {c.creative_ownership === "movespot" && (
                       <p className="text-[11px] text-muted-foreground">
-                        📁 Livrables conservés par MoveSpot — réutilisation possible sur d'autres campagnes.
+                        📁 Livrables conservés par MoveSpot — réutilisation possible sur d'autres
+                        campagnes.
                       </p>
                     )}
                     {c.creative_files.length > 0 && (
                       <p className="text-[11px] text-primary font-medium">
-                        {c.creative_files.length} fichier{c.creative_files.length > 1 ? "s" : ""} livré{c.creative_files.length > 1 ? "s" : ""}
+                        {c.creative_files.length} fichier{c.creative_files.length > 1 ? "s" : ""}{" "}
+                        livré{c.creative_files.length > 1 ? "s" : ""}
                       </p>
                     )}
                   </div>

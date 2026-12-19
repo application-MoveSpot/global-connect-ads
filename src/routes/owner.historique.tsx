@@ -112,9 +112,7 @@ function HistoriquePage() {
           ...r,
           vehicle_name: r.vehicle_id ? (vehicleMap[r.vehicle_id] ?? null) : null,
           owner_net:
-            r.owner_amount_cents != null
-              ? r.owner_amount_cents / 100
-              : (r.total_price ?? 0) * 0.7,
+            r.owner_amount_cents != null ? r.owner_amount_cents / 100 : (r.total_price ?? 0) * 0.7,
         })),
       );
       setLoading(false);
@@ -257,7 +255,9 @@ function HistoriquePage() {
           <div className="rounded-2xl border border-border bg-card p-10 text-center flex flex-col items-center gap-3">
             <Wallet className="w-10 h-10 text-muted-foreground/40" />
             <p className="text-base font-semibold">{t("owner.historique.empty")}</p>
-            <p className="text-muted-foreground text-sm max-w-sm">{t("owner.historique.empty_hint")}</p>
+            <p className="text-muted-foreground text-sm max-w-sm">
+              {t("owner.historique.empty_hint")}
+            </p>
             <Link to="/owner" className="mt-2 inline-block text-sm text-primary underline">
               {t("owner.historique.empty_link")}
             </Link>
