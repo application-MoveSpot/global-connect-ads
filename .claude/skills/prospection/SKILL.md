@@ -311,6 +311,7 @@ Je reste disponible si vous avez des questions.
 - [ ] La séquence de touche est adaptée au canal (WhatsApp ≠ email ≠ LinkedIn)
 - [ ] L'objection principale du segment est anticipée
 - [ ] Le statut CRM est mis à jour après chaque interaction
+- [ ] Zéro témoignage inventé dans les séquences de contact
 - [ ] Aucune mention de fêtes religieuses dans les exemples de campagne
 - [ ] Spécificités Guadeloupe intégrées si contexte 971
 
