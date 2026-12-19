@@ -3,6 +3,42 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminMFA } from "@/integrations/supabase/admin-auth-middleware";
 
+// ⚠️ Forme attendue par l'export. Les requêtes « campagnes » et « commissions » ci-dessous lisent des
+// colonnes absentes de la base (campaign_requests.advertiser_id, campaign_metrics.owner_payout_cents…) :
+// en production, ces requêtes échouent et l'erreur est ignorée, ce qui donne des listes vides.
+// À corriger dans une PR dédiée (décision comptable : quelles colonnes font foi).
+type CampaignJoinRow = {
+  id: string;
+  created_at: string;
+  status: string;
+  payment_status: string;
+  spot_name: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  total_price: number | null;
+  advertiser_id: string;
+  advertiser_profiles?: {
+    full_name?: string;
+    company?: string | null;
+    siret?: string | null;
+  } | null;
+  vehicles?: {
+    name?: string;
+    owner_id?: string;
+    owner_profiles?: { full_name?: string } | null;
+  } | null;
+};
+
+type CommissionJoinRow = {
+  id: string;
+  created_at: string;
+  campaign_request_id: string;
+  owner_payout_cents: number | null;
+  platform_commission_cents: number | null;
+  driver_bonus_cents: number | null;
+  provider_payout_cents: number | null;
+};
+
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export type AuditExportResult = {
@@ -90,7 +126,7 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
     const dateToInclusive = dateTo + "T23:59:59Z";
 
     // ── Campagnes ──
-    const { data: campaigns } = await supabaseAdmin
+    const { data: campaignsRaw } = await supabaseAdmin
       .from("campaign_requests")
       .select(
         `
@@ -103,21 +139,25 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       .gte("created_at", dateFrom)
       .lte("created_at", dateToInclusive)
       .order("created_at");
+    const campaigns = campaignsRaw as unknown as CampaignJoinRow[] | null;
 
     // Compte GPS par campagne
-    const campaignIds = (campaigns ?? []).map((c: any) => c.id);
+    const campaignIds = (campaigns ?? []).map((c) => c.id);
     const gpsCounts: Record<string, number> = {};
     if (campaignIds.length > 0) {
-      const { data: gpsBuckets } = await supabaseAdmin
+      // ⚠️ total_gps_points n'existe pas en base (la colonne s'appelle points_total, par jour).
+      const { data: gpsRaw } = await supabaseAdmin
         .from("campaign_metrics")
         .select("campaign_request_id, total_gps_points")
         .in("campaign_request_id", campaignIds);
+      const gpsBuckets = gpsRaw as unknown as
+        { campaign_request_id: string; total_gps_points: number | null }[] | null;
       for (const b of gpsBuckets ?? []) {
-        gpsCounts[(b as any).campaign_request_id] = (b as any).total_gps_points ?? 0;
+        gpsCounts[b.campaign_request_id] = b.total_gps_points ?? 0;
       }
     }
 
-    const campaignRows: AuditCampaignRow[] = (campaigns ?? []).map((c: any) => ({
+    const campaignRows: AuditCampaignRow[] = (campaigns ?? []).map((c) => ({
       id: c.id,
       createdAt: c.created_at,
       status: c.status,
@@ -143,7 +183,7 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       .order("created_at");
 
     // Résolution des noms utilisateurs (batch)
-    const userIds = [...new Set((walletTxs ?? []).map((t: any) => t.user_id).filter(Boolean))];
+    const userIds = [...new Set((walletTxs ?? []).map((t) => t.user_id).filter(Boolean))];
     const userNames: Record<string, { name: string; siret: string | null }> = {};
     if (userIds.length > 0) {
       const { data: advProfiles } = await supabaseAdmin
@@ -151,11 +191,11 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
         .select("user_id, full_name, siret")
         .in("user_id", userIds);
       for (const p of advProfiles ?? []) {
-        userNames[(p as any).user_id] = { name: (p as any).full_name, siret: (p as any).siret };
+        userNames[p.user_id] = { name: p.full_name, siret: p.siret };
       }
     }
 
-    const walletRows: AuditWalletRow[] = (walletTxs ?? []).map((t: any) => ({
+    const walletRows: AuditWalletRow[] = (walletTxs ?? []).map((t) => ({
       id: t.id,
       createdAt: t.created_at,
       type: t.kind,
@@ -174,7 +214,7 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       .lte("created_at", dateToInclusive)
       .order("created_at");
 
-    const transferRows: AuditTransferRow[] = (transfers ?? []).map((t: any) => ({
+    const transferRows: AuditTransferRow[] = (transfers ?? []).map((t) => ({
       id: t.id,
       createdAt: t.created_at,
       reference: t.reference,
@@ -185,7 +225,7 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
     }));
 
     // ── Commissions ──
-    const { data: commissions } = await supabaseAdmin
+    const { data: commissionsRaw } = await supabaseAdmin
       .from("campaign_metrics")
       .select(
         "id, created_at, campaign_request_id, owner_payout_cents, platform_commission_cents, driver_bonus_cents, provider_payout_cents",
@@ -193,8 +233,9 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
       .gte("created_at", dateFrom)
       .lte("created_at", dateToInclusive)
       .order("created_at");
+    const commissions = commissionsRaw as unknown as CommissionJoinRow[] | null;
 
-    const commissionRows: AuditCommissionRow[] = (commissions ?? []).map((c: any) => ({
+    const commissionRows: AuditCommissionRow[] = (commissions ?? []).map((c) => ({
       id: c.id,
       createdAt: c.created_at,
       campaignId: c.campaign_request_id,
@@ -220,9 +261,8 @@ export const adminExportAuditData = createServerFn({ method: "POST" })
         totalRevenueCents: totalRevenue,
         totalCommissionsCents: totalCommissions,
         totalTransfersCents: totalTransfers,
-        uniqueAdvertisers: new Set(campaigns?.map((c: any) => c.advertiser_id)).size,
-        uniqueOwners: new Set(campaigns?.map((c: any) => c.vehicles?.owner_id).filter(Boolean))
-          .size,
+        uniqueAdvertisers: new Set(campaigns?.map((c) => c.advertiser_id)).size,
+        uniqueOwners: new Set(campaigns?.map((c) => c.vehicles?.owner_id).filter(Boolean)).size,
       },
       campaigns: campaignRows,
       walletTransactions: walletRows,
@@ -280,7 +320,7 @@ export const adminDetectGpsFraud = createServerFn({ method: "POST" })
     }
 
     for (const [vehicleId, pts] of Object.entries(byVehicle)) {
-      const vehicleName = (pts[0] as any).vehicles?.name ?? vehicleId.slice(0, 8);
+      const vehicleName = pts[0].vehicles?.name ?? vehicleId.slice(0, 8);
 
       // ── Anomalie de vitesse (haversine entre points consécutifs) ──
       for (let i = 1; i < pts.length; i++) {
@@ -393,10 +433,10 @@ export const adminDetectIdentityFraud = createServerFn({ method: "POST" })
 
     const siretMap: Record<string, string[]> = {};
     for (const p of advProfiles ?? []) {
-      if (!(p as any).siret) continue;
-      const s = (p as any).siret.replace(/\s/g, "");
+      if (!p.siret) continue;
+      const s = p.siret.replace(/\s/g, "");
       if (!siretMap[s]) siretMap[s] = [];
-      siretMap[s].push((p as any).user_id);
+      siretMap[s].push(p.user_id);
     }
     for (const [siret, userIds] of Object.entries(siretMap)) {
       if (userIds.length > 1) {
@@ -419,8 +459,7 @@ export const adminDetectIdentityFraud = createServerFn({ method: "POST" })
 
     const userTotals: Record<string, number> = {};
     for (const tx of recentTxs ?? []) {
-      userTotals[(tx as any).user_id] =
-        (userTotals[(tx as any).user_id] ?? 0) + ((tx as any).amount_cents ?? 0);
+      userTotals[tx.user_id] = (userTotals[tx.user_id] ?? 0) + (tx.amount_cents ?? 0);
     }
     for (const [userId, total] of Object.entries(userTotals)) {
       if (total > 1000000) {
